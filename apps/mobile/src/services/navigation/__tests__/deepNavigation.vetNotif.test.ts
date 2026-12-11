@@ -96,12 +96,47 @@ describe("navigateFromGenericPushData (inbox / stack nav)", () => {
     });
   });
 
-  it("garde le chat pour feed_composition_adjustment (bouton Appliquer)", () => {
+  it("ouvre le détail composition pour feed_composition_adjustment (Appliquer sur le détail)", () => {
     const navigate = jest.fn();
     const result = navigateFromGenericPushData({ navigate } as never, {
       type: "feed_composition_adjustment",
       farmId: "farm-1",
+      farmName: "Ferme Test",
       compositionId: "comp-1",
+      roomId: "room-1",
+      proposalId: "prop-1"
+    });
+    expect(result).toBe(true);
+    expect(navigate).toHaveBeenCalledWith("FeedCompositionDetail", {
+      farmId: "farm-1",
+      farmName: "Ferme Test",
+      compositionId: "comp-1"
+    });
+    expect(navigate).not.toHaveBeenCalledWith("ChatRoom", expect.anything());
+  });
+
+  it("ouvre le détail composition pour feed_composition_adjustment_rejected (côté véto)", () => {
+    const navigate = jest.fn();
+    const result = navigateFromGenericPushData({ navigate } as never, {
+      type: "feed_composition_adjustment_rejected",
+      farmId: "farm-1",
+      farmName: "Ferme Test",
+      compositionId: "comp-1",
+      proposalId: "prop-1"
+    });
+    expect(result).toBe(true);
+    expect(navigate).toHaveBeenCalledWith("FeedCompositionDetail", {
+      farmId: "farm-1",
+      farmName: "Ferme Test",
+      compositionId: "comp-1"
+    });
+  });
+
+  it("repli chat si la notif composition n'a pas de compositionId", () => {
+    const navigate = jest.fn();
+    const result = navigateFromGenericPushData({ navigate } as never, {
+      type: "feed_composition_adjustment",
+      farmId: "farm-1",
       roomId: "room-1"
     });
     expect(result).toBe(true);

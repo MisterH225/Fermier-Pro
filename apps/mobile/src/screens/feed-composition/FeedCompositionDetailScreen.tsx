@@ -1,6 +1,8 @@
+import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -19,17 +21,25 @@ import { FormulationResultCard } from "../../components/feed-composition/Formula
 import { useSession } from "../../context/SessionContext";
 import { useScrollBottomPad } from "../../hooks/useScrollBottomPad";
 import {
+  applyCompositionAdjustment,
+  fetchChatMessages,
   fetchFarm,
   getFeedComposition,
+  rejectCompositionAdjustment,
   listFarmCompositionVeterinarians,
   postFeedCompositionExplain,
   previewCompositionAdjustment,
   proposeCompositionAdjustment,
   requestCompositionVetReview,
   reviewFeedComposition,
+  type ChatMessageDto,
+  type CompositionOpenAdjustmentDto,
   type FeedFormulateResultDto,
   type FeedNutritionResultDto
 } from "../../lib/api";
+import { parseChatImageMessage } from "../../lib/chatImageMessage";
+import { chatMessagePreviewText } from "../../lib/messaging/chatRoomDisplay";
+import { formatPrivacyDisplayName } from "../../lib/userDisplay";
 import { formatApiError } from "../../lib/apiErrors";
 import {
   buildLocalFactualExplanation,
@@ -38,7 +48,10 @@ import {
 import {
   asRationLines,
   computeDailyIntakeKg,
+  formatKg,
+  formatPct,
   formatXof,
+  rationLineName,
   readPositiveInputNumber,
   stageLabelFr,
   statusLabelFr
@@ -58,11 +71,16 @@ import {
 } from "../../theme/mobileTheme";
 import { vetStackScreenOptions } from "../../theme/vetTheme";
 
+/** Aperçu du fil : 3 derniers messages (requête légère, clé distincte du chat complet). */
+const THREAD_PREVIEW_TAKE = 3;
+const ADJUSTMENT_PREVIEW_LINES = 6;
+
 type Props = NativeStackScreenProps<RootStackParamList, "FeedCompositionDetail">;
 
 export function FeedCompositionDetailScreen({ navigation, route }: Props) {
   const { farmId, farmName, compositionId } = route.params;
-  const { accessToken, activeProfileId, authMe } = useSession();
+  const { t } = useTranslation();
+  const { accessToken, activeProfileId, authMe, clientFeatures } = useSession();
   const qc = useQueryClient();
   const myId = authMe?.user.id;
   /** Navbar flottante + FAB + marge pour la zone d’actions véto. */
@@ -195,9 +213,38 @@ export function FeedCompositionDetailScreen({ navigation, route }: Props) {
 
   const explanation = cachedExplanation ?? explainQ.data ?? null;
 
+  const chatRoomId = detailQ.data?.chatRoomId ?? null;
+  const threadPreviewKey = [
+    "chatMessagesPreview",
+    chatRoomId,
+    activeProfileId
+  ] as const;
+  const threadPreviewQ = useQuery({
+    queryKey: threadPreviewKey,
+    queryFn: () =>
+      fetchChatMessages(accessToken, chatRoomId!, activeProfileId, {
+        take: THREAD_PREVIEW_TAKE
+      }),
+    enabled: Boolean(accessToken && chatRoomId && clientFeatures.chat)
+  });
+
+  /** Retour du chat / d’une autre page : rafraîchir ration, proposition et aperçu. */
+  const firstFocusRef = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocusRef.current) {
+        firstFocusRef.current = false;
+        return;
+      }
+      void qc.invalidateQueries({ queryKey: ["feed-composition", compositionId] });
+      void qc.invalidateQueries({ queryKey: ["chatMessagesPreview"] });
+    }, [qc, compositionId])
+  );
+
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ["feed-composition", compositionId] });
     void qc.invalidateQueries({ queryKey: ["feed-compositions", farmId] });
+    void qc.invalidateQueries({ queryKey: ["chatMessagesPreview"] });
   };
 
   const sendMut = useMutation({
@@ -270,25 +317,72 @@ export function FeedCompositionDetailScreen({ navigation, route }: Props) {
     onSuccess: () => {
       setAdjustOpen(false);
       invalidate();
-      const roomId = detailQ.data?.chatRoomId;
-      Alert.alert("Ajustement proposé", "La nouvelle version est dans le fil.", [
-        {
-          text: "Voir le fil",
-          onPress: () => {
-            if (roomId) {
-              navigation.navigate("ChatRoom", {
-                roomId,
-                headline: "Composition — avis véto",
-                farmId
-              });
-            }
-          }
-        },
-        { text: "OK" }
-      ]);
+      Alert.alert(
+        t("feedCompositionDetail.adjustment.proposedTitle"),
+        t("feedCompositionDetail.adjustment.proposedBody")
+      );
     },
     onError: (err) => Alert.alert("Erreur", formatApiError(err))
   });
+
+  const applyMut = useMutation({
+    mutationFn: (proposalId: string) =>
+      applyCompositionAdjustment(
+        accessToken!,
+        compositionId,
+        { proposalId },
+        activeProfileId
+      ),
+    onSuccess: () => {
+      invalidate();
+      void qc.invalidateQueries({ queryKey: ["feed-composition-explain", compositionId] });
+      if (chatRoomId) {
+        void qc.invalidateQueries({ queryKey: ["chatMessages", chatRoomId] });
+      }
+      Alert.alert(
+        t("feedCompositionDetail.adjustment.appliedTitle"),
+        t("feedCompositionDetail.adjustment.appliedBody")
+      );
+    },
+    onError: (err) => Alert.alert(t("common.error"), formatApiError(err))
+  });
+
+  const rejectMut = useMutation({
+    mutationFn: (proposalId: string) =>
+      rejectCompositionAdjustment(
+        accessToken!,
+        compositionId,
+        proposalId,
+        undefined,
+        activeProfileId
+      ),
+    onSuccess: () => {
+      invalidate();
+      if (chatRoomId) {
+        void qc.invalidateQueries({ queryKey: ["chatMessages", chatRoomId] });
+      }
+      Alert.alert(
+        t("feedCompositionDetail.adjustment.rejectedTitle"),
+        t("feedCompositionDetail.adjustment.rejectedBody")
+      );
+    },
+    onError: (err) => Alert.alert(t("common.error"), formatApiError(err))
+  });
+
+  const onRejectAdjustment = (proposalId: string) => {
+    Alert.alert(
+      t("feedCompositionDetail.adjustment.rejectConfirmTitle"),
+      t("feedCompositionDetail.adjustment.rejectConfirmBody"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("feedCompositionDetail.adjustment.reject"),
+          style: "destructive",
+          onPress: () => rejectMut.mutate(proposalId)
+        }
+      ]
+    );
+  };
 
   if (detailQ.isPending) {
     return (
@@ -345,6 +439,10 @@ export function FeedCompositionDetailScreen({ navigation, route }: Props) {
     (row.status === "vet_review" || row.status === "validated");
   const discussTone: CompositionUiTone =
     isVetProfile || isAssociatedVet ? "vet" : "producer";
+  const openAdjustment =
+    row.status === "vet_review" ? row.openAdjustment ?? null : null;
+  const canActOnAdjustment = !isVetProfile && !isAssociatedVet;
+  const adjustmentBusy = applyMut.isPending || rejectMut.isPending;
 
   const showOrderButton =
     !isVetProfile &&
@@ -433,6 +531,18 @@ export function FeedCompositionDetailScreen({ navigation, route }: Props) {
             tone={tone}
           />
 
+          {openAdjustment ? (
+            <OpenAdjustmentCard
+              adjustment={openAdjustment}
+              currentCostXof={row.totalCostXof}
+              ui={ui}
+              canAct={canActOnAdjustment}
+              busy={adjustmentBusy}
+              onApply={() => applyMut.mutate(openAdjustment.proposalId)}
+              onReject={() => onRejectAdjustment(openAdjustment.proposalId)}
+            />
+          ) : null}
+
           {row.status === "draft" && !isVetProfile ? (
             <>
               <Pressable
@@ -462,10 +572,22 @@ export function FeedCompositionDetailScreen({ navigation, route }: Props) {
             </>
           ) : null}
 
+          {canDiscuss && clientFeatures.chat ? (
+            <ThreadPreview
+              messages={threadPreviewQ.data}
+              loading={threadPreviewQ.isPending}
+              failed={threadPreviewQ.isError}
+              myUserId={myId}
+              ui={ui}
+            />
+          ) : null}
+
           {canDiscuss ? (
             <Pressable
               style={[styles.primaryBtn, { backgroundColor: ui.accent }]}
               testID="discuss-with-peer"
+              accessibilityRole="button"
+              accessibilityLabel={compositionDiscussLabel(discussTone)}
               onPress={() =>
                 navigation.navigate("ChatRoom", {
                   roomId: row.chatRoomId!,
@@ -586,6 +708,284 @@ export function FeedCompositionDetailScreen({ navigation, route }: Props) {
   );
 }
 
+type CompositionUi = ReturnType<typeof compositionUiColors>;
+
+function formatSigned(value: number, digits: number): string {
+  return `${value >= 0 ? "+" : ""}${value.toFixed(digits)}`;
+}
+
+function OpenAdjustmentCard({
+  adjustment,
+  currentCostXof,
+  ui,
+  canAct,
+  busy,
+  onApply,
+  onReject
+}: {
+  adjustment: CompositionOpenAdjustmentDto;
+  currentCostXof: number | string;
+  ui: CompositionUi;
+  canAct: boolean;
+  busy: boolean;
+  onApply: () => void;
+  onReject: () => void;
+}) {
+  const { t } = useTranslation();
+  const ration = asRationLines(adjustment.ration);
+  const shown = ration.slice(0, ADJUSTMENT_PREVIEW_LINES);
+  const byline = adjustment.proposedByName?.trim()
+    ? t("feedCompositionDetail.adjustment.byline", {
+        name: formatPrivacyDisplayName(adjustment.proposedByName)
+      })
+    : t("feedCompositionDetail.adjustment.bylineFallback");
+  const deltas = [
+    adjustment.energyChangePct != null
+      ? t("feedCompositionDetail.adjustment.energyDelta", {
+          value: formatSigned(adjustment.energyChangePct, 1)
+        })
+      : null,
+    adjustment.crudeProteinDeltaPct != null
+      ? t("feedCompositionDetail.adjustment.proteinDelta", {
+          value: formatSigned(adjustment.crudeProteinDeltaPct, 2)
+        })
+      : null
+  ].filter(Boolean);
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: ui.background, borderColor: ui.accent }
+      ]}
+      testID="open-adjustment-card"
+      accessibilityLabel={`${t("feedCompositionDetail.adjustment.title")}. ${byline}`}
+    >
+      <Text
+        style={[styles.cardBadge, { color: ui.accent }]}
+        accessibilityRole="header"
+      >
+        {t("feedCompositionDetail.adjustment.title")}
+      </Text>
+      <Text style={[styles.cardMeta, { color: ui.textSecondary }]}>
+        {byline}
+      </Text>
+
+      <View style={styles.costRow}>
+        <View style={styles.costCol}>
+          <Text style={[styles.cardMeta, { color: ui.textSecondary }]}>
+            {t("feedCompositionDetail.adjustment.current")}
+          </Text>
+          <Text style={[styles.costValue, { color: ui.textSecondary }]}>
+            {formatXof(currentCostXof)}
+          </Text>
+        </View>
+        <View style={styles.costCol}>
+          <Text style={[styles.cardMeta, { color: ui.textSecondary }]}>
+            {t("feedCompositionDetail.adjustment.proposed")}
+          </Text>
+          <Text style={[styles.costValue, { color: ui.textPrimary }]}>
+            {formatXof(adjustment.totalCostXof)}
+          </Text>
+        </View>
+      </View>
+
+      {shown.length > 0 ? (
+        <View style={styles.rationBlock}>
+          {shown.map((l) => (
+            <Text
+              key={l.feedIngredientId}
+              style={[styles.rationLine, { color: ui.textPrimary }]}
+            >
+              {rationLineName(l)} · {formatPct(l.proportionPct)}
+              {l.quantityKg > 0 ? ` · ${formatKg(l.quantityKg)}` : ""}
+            </Text>
+          ))}
+          {ration.length > shown.length ? (
+            <Text style={[styles.cardMeta, { color: ui.textSecondary }]}>
+              {t("feedCompositionDetail.adjustment.moreLines", {
+                count: ration.length - shown.length
+              })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {deltas.length > 0 ? (
+        <Text style={[styles.cardMeta, { color: ui.textPrimary }]}>
+          {deltas.join(" · ")}
+        </Text>
+      ) : null}
+      {adjustment.fatRiskAlert ? (
+        <Text style={styles.fatRisk} testID="open-adjustment-fat-risk">
+          {t("feedCompositionDetail.adjustment.fatRisk")}
+        </Text>
+      ) : null}
+      {adjustment.comment ? (
+        <Text style={[styles.cardNote, { color: ui.textSecondary }]}>
+          « {adjustment.comment} »
+        </Text>
+      ) : null}
+
+      {!canAct ? (
+        <Text style={[styles.vetHint, { color: ui.textSecondary }]}>
+          {t("feedCompositionDetail.adjustment.waitingProducer")}
+        </Text>
+      ) : !adjustment.feasible ? (
+        <Text style={[styles.vetHint, { color: ui.textSecondary }]}>
+          {t("feedCompositionDetail.adjustment.notFeasible")}
+        </Text>
+      ) : (
+        <>
+          <Pressable
+            style={[
+              styles.primaryBtn,
+              { backgroundColor: ui.accent },
+              busy && styles.disabledBtn
+            ]}
+            onPress={onApply}
+            disabled={busy}
+            testID="detail-apply-adjustment"
+            accessibilityRole="button"
+            accessibilityLabel={t("feedCompositionDetail.adjustment.apply")}
+            accessibilityHint={t("feedCompositionDetail.adjustment.applyA11yHint")}
+            accessibilityState={{ disabled: busy, busy }}
+          >
+            <Text style={[styles.primaryBtnLabel, { color: ui.onAccent }]}>
+              {t("feedCompositionDetail.adjustment.apply")}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[
+              styles.secondaryBtn,
+              { borderColor: ui.border },
+              busy && styles.disabledBtn
+            ]}
+            onPress={onReject}
+            disabled={busy}
+            testID="detail-reject-adjustment"
+            accessibilityRole="button"
+            accessibilityLabel={t("feedCompositionDetail.adjustment.reject")}
+            accessibilityHint={t("feedCompositionDetail.adjustment.rejectA11yHint")}
+            accessibilityState={{ disabled: busy }}
+          >
+            <Text style={[styles.secondaryBtnLabel, { color: ui.textPrimary }]}>
+              {t("feedCompositionDetail.adjustment.reject")}
+            </Text>
+          </Pressable>
+          <Text style={[styles.vetHint, { color: ui.textSecondary }]}>
+            {t("feedCompositionDetail.adjustment.producerHint")}
+          </Text>
+        </>
+      )}
+    </View>
+  );
+}
+
+function formatPreviewTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString(undefined, {
+    ...(sameDay
+      ? { hour: "2-digit", minute: "2-digit" }
+      : { day: "numeric", month: "short" })
+  });
+}
+
+function ThreadPreview({
+  messages,
+  loading,
+  failed,
+  myUserId,
+  ui
+}: {
+  messages: ChatMessageDto[] | undefined;
+  loading: boolean;
+  failed: boolean;
+  myUserId: string | undefined;
+  ui: CompositionUi;
+}) {
+  const { t } = useTranslation();
+  /** API : plus récent d’abord → affichage chronologique. */
+  const ordered = [...(messages ?? [])].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  );
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: ui.surfaceMuted, borderColor: ui.border }
+      ]}
+      testID="composition-thread-preview"
+    >
+      <Text
+        style={[styles.cardBadge, { color: ui.textSecondary }]}
+        accessibilityRole="header"
+      >
+        {t("feedCompositionDetail.thread.title")}
+      </Text>
+      {loading ? (
+        <ActivityIndicator
+          color={ui.accent}
+          accessibilityLabel={t("feedCompositionDetail.thread.loading")}
+        />
+      ) : failed ? (
+        <Text style={[styles.cardMeta, { color: ui.textSecondary }]}>
+          {t("feedCompositionDetail.thread.unavailable")}
+        </Text>
+      ) : ordered.length === 0 ? (
+        <Text style={[styles.cardMeta, { color: ui.textSecondary }]}>
+          {t("feedCompositionDetail.thread.empty")}
+        </Text>
+      ) : (
+        ordered.map((m) => {
+          const isMine = Boolean(myUserId && m.senderUserId === myUserId);
+          const sender = isMine
+            ? t("feedCompositionDetail.thread.you")
+            : formatPrivacyDisplayName(m.sender?.fullName);
+          const text = parseChatImageMessage(m.body ?? "")
+            ? t("feedCompositionDetail.thread.photo")
+            : chatMessagePreviewText(m.body) ?? "—";
+          const time = formatPreviewTime(m.createdAt);
+          return (
+            <View
+              key={m.id}
+              style={styles.previewRow}
+              accessible
+              accessibilityLabel={t("feedCompositionDetail.thread.messageA11y", {
+                sender,
+                time,
+                text
+              })}
+              testID="composition-thread-preview-row"
+            >
+              <View style={styles.previewHead}>
+                <Text
+                  style={[styles.previewSender, { color: isMine ? ui.accent : ui.textPrimary }]}
+                  numberOfLines={1}
+                >
+                  {sender}
+                </Text>
+                <Text style={[styles.previewTime, { color: ui.textSecondary }]}>
+                  {time}
+                </Text>
+              </View>
+              <Text
+                style={[styles.previewText, { color: ui.textPrimary }]}
+                numberOfLines={2}
+              >
+                {text}
+              </Text>
+            </View>
+          );
+        })
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
@@ -654,5 +1054,52 @@ const styles = StyleSheet.create({
   secondaryBtnLabel: {
     fontWeight: "700",
     textAlign: "center"
-  }
+  },
+  card: {
+    borderWidth: 1,
+    borderRadius: mobileRadius.lg,
+    padding: mobileSpacing.md,
+    gap: mobileSpacing.sm
+  },
+  cardBadge: {
+    fontSize: mobileFontSize.xs,
+    fontWeight: "800",
+    textTransform: "uppercase"
+  },
+  cardMeta: {
+    fontSize: mobileFontSize.sm
+  },
+  cardNote: {
+    fontSize: mobileFontSize.sm,
+    fontStyle: "italic"
+  },
+  costRow: { flexDirection: "row", gap: mobileSpacing.md },
+  costCol: { flex: 1, gap: 2 },
+  costValue: {
+    fontSize: mobileFontSize.lg,
+    fontWeight: "800"
+  },
+  rationBlock: { gap: 2 },
+  rationLine: {
+    fontSize: mobileFontSize.sm,
+    fontWeight: "600"
+  },
+  fatRisk: {
+    color: mobileStatusSurfaces.warningText,
+    fontWeight: "700",
+    fontSize: mobileFontSize.sm
+  },
+  previewRow: { gap: 2 },
+  previewHead: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: mobileSpacing.sm
+  },
+  previewSender: {
+    flexShrink: 1,
+    fontSize: mobileFontSize.sm,
+    fontWeight: "700"
+  },
+  previewTime: { fontSize: mobileFontSize.xs },
+  previewText: { fontSize: mobileFontSize.sm }
 });
