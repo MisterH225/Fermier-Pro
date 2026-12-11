@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { mobileColors, mobileRadius } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   name: string;
@@ -17,8 +17,8 @@ function initials(name: string): string {
 }
 
 const COLORS = [
-  uiNamedColors.c7E3FF2, uiNamedColors.c1C7ED6, producerColors.primary, uiNamedColors.cE8590C,
-  uiNamedColors.cF59F00, mobileColors.error, uiNamedColors.c0CA678
+  semantic.dataviz.violet.solid, semantic.status.info.vivid, producerColors.primary, semantic.dataviz.orange.solid,
+  semantic.status.warning.vivid, mobileColors.error, semantic.dataviz.green.solid
 ];
 
 function colorForName(name: string): string {

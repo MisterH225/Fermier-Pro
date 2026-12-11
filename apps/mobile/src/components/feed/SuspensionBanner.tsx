@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mobileRadius, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../../theme/mobileTheme";
 import type { FeedUserStatus } from "../../lib/api/community-feed";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   feedStatus: FeedUserStatus;
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     padding: mobileSpacing.md,
     marginBottom: mobileSpacing.md,
     borderWidth: 1,
-    borderColor: uiNamedColors.cFECACA
+    borderColor: semantic.status.danger.border
   },
   title: {
     ...mobileTypography.cardTitle,
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   },
   body: {
     ...mobileTypography.body,
-    color: uiNamedColors.c7F1D1D,
+    color: semantic.status.danger.onSoft,
     fontSize: mobileFontSize.sm
   },
   appealBtn: {

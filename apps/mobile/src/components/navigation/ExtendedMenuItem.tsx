@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mobileColors, mobileTypography, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 export const EXTENDED_MENU_TILE_WIDTH = 58;
 export const EXTENDED_MENU_TILE_HEIGHT = 56;
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: mobileRadius.sm,
-    backgroundColor: uiNamedColors.cE53935,
+    backgroundColor: semantic.status.danger.solid,
     paddingHorizontal: 3,
     alignItems: "center",
     justifyContent: "center"

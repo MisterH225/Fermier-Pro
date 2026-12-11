@@ -5,7 +5,7 @@ import type { MarketplaceListingHealthData } from "../../lib/api";
 import { ExpandableSection, type ExpandableBadge } from "../common/ExpandableSection";
 import { mobileColors, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   healthData: MarketplaceListingHealthData;
@@ -27,8 +27,8 @@ function diseaseBadge(
     label: t("marketScreen.detail.health.diseasesBadgeCount", {
       count: healthData.pastDiseases.length
     }),
-    color: uiNamedColors.cFFEDD5,
-    textColor: uiNamedColors.c9A3412
+    color: semantic.dataviz.orange.soft,
+    textColor: semantic.status.warning.onSoft
   };
 }
 

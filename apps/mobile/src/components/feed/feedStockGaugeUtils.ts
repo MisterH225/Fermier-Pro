@@ -1,13 +1,13 @@
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 /** Statut calcul stock (aligné API). */
 export type FeedStockGaugeStatus = "ok" | "warning" | "critical" | "no_data";
 
 /** Couleurs jauge selon criticité stock. */
 export const FEED_GAUGE_STATUS_COLORS: Record<FeedStockGaugeStatus, string> = {
-  ok: uiNamedColors.c1D9E75,
-  warning: uiNamedColors.cBA7517,
-  critical: uiNamedColors.cE24B4A,
-  no_data: uiNamedColors.cB4B2A9
+  ok: semantic.status.success.vivid,
+  warning: semantic.status.warning.text,
+  critical: semantic.status.danger.vivid,
+  no_data: semantic.textDisabled
 };
 
 /** Remplissage jauge = % restant depuis la dernière entrée. */

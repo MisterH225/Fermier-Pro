@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { mobileColors, mobileSpacing, mobileTypography, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import { buyerColors } from "../../theme/buyerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 export type FinanceDonutSlice = {
   label: string;
@@ -32,16 +32,16 @@ const INNER_R = 54;
 
 /** Teintes éloignées (bleu, orange, violet…) — pas plusieurs verts. */
 export const FINANCE_CATEGORY_PALETTE = [
-  uiNamedColors.c2563EB,
-  uiNamedColors.cEA580C,
+  semantic.dataviz.blue.solid,
+  semantic.dataviz.orange.solid,
   buyerColors.primary,
-  uiNamedColors.cDC2626,
-  uiNamedColors.c0891B2,
-  uiNamedColors.cDB2777,
-  uiNamedColors.cCA8A04,
-  uiNamedColors.c4F46E5,
-  uiNamedColors.c0D9488,
-  uiNamedColors.c64748B
+  semantic.dataviz.red.solid,
+  semantic.dataviz.cyan.solid,
+  semantic.dataviz.pink.solid,
+  semantic.dataviz.yellow.solid,
+  semantic.dataviz.indigo.solid,
+  semantic.dataviz.teal.solid,
+  semantic.dataviz.slate.solid
 ] as const;
 
 export function financeCategoryColor(categoryIndex: number): string {

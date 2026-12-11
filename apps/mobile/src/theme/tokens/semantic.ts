@@ -28,6 +28,10 @@ export type StatusTone = {
   readonly border: string;
   readonly onSolid: string;
   readonly onSoft: string;
+  /** Texte du statut posé sur `surface` / `subtle` (message d'erreur, montant négatif…) — AA. */
+  readonly text: string;
+  /** Teinte vive (icône, pastille, jauge, trait de graphique) — non destinée au texte. */
+  readonly vivid: string;
 };
 
 const status = {
@@ -37,7 +41,9 @@ const status = {
     subtle: green[50],
     border: green[300],
     onSolid: neutral[0],
-    onSoft: green[800]
+    onSoft: green[800],
+    text: green[700],
+    vivid: green[500]
   },
   warning: {
     solid: amber[700],
@@ -45,7 +51,9 @@ const status = {
     subtle: amber[50],
     border: amber[300],
     onSolid: neutral[0],
-    onSoft: amber[800]
+    onSoft: amber[800],
+    text: amber[700],
+    vivid: amber[500]
   },
   danger: {
     solid: red[600],
@@ -53,7 +61,9 @@ const status = {
     subtle: red[50],
     border: red[300],
     onSolid: neutral[0],
-    onSoft: red[800]
+    onSoft: red[800],
+    text: red[700],
+    vivid: red[500]
   },
   info: {
     solid: blue[600],
@@ -61,7 +71,9 @@ const status = {
     subtle: blue[50],
     border: blue[300],
     onSolid: neutral[0],
-    onSoft: blue[800]
+    onSoft: blue[800],
+    text: blue[700],
+    vivid: blue[500]
   }
 } as const satisfies Record<string, StatusTone>;
 
@@ -76,6 +88,8 @@ export const semantic = {
   borderStrong: neutral[300],
 
   text: neutral[900],
+  /** Texte secondaire appuyé (libellés denses, valeurs dans un tableau). */
+  textStrong: neutral[700],
   textMuted: neutral[600],
   textSubtle: neutral[500],
   /** Placeholder / désactivé (non soumis à AA). */

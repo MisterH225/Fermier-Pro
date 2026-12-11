@@ -47,7 +47,7 @@ import {
   wasCrossRatingDismissed
 } from "../../lib/crossRatingPrompt";
 import { mobileSpacing, mobileFontSize, mobileStatusSurfaces } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 import type { RootStackParamList } from "../../types/navigation";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MerchantOrderDetail">;
@@ -467,10 +467,10 @@ export function MerchantOrderDetailScreen({ route }: Props) {
               }
             ]}
           >
-            <Text style={[styles.disputeTitle, { color: uiNamedColors.c92400E }]}>
+            <Text style={[styles.disputeTitle, { color: semantic.status.warning.onSoft }]}>
               {t("merchant.orders.disputeOpen")}
             </Text>
-            <Text style={[styles.disputeReason, { color: uiNamedColors.c92400E }]}>
+            <Text style={[styles.disputeReason, { color: semantic.status.warning.onSoft }]}>
               {order.dispute.reason}
             </Text>
             {isSeller ? (

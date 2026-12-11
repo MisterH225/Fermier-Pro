@@ -30,7 +30,7 @@ describe("tokens — contraste WCAG AA", () => {
     surfaceMuted: semantic.surfaceMuted
   };
 
-  it.each(["text", "textMuted", "textSubtle"] as const)(
+  it.each(["text", "textStrong", "textMuted", "textSubtle"] as const)(
     "%s lisible sur background / surface / surfaceMuted",
     (key) => {
       for (const [name, bg] of Object.entries(surfaces)) {
@@ -54,13 +54,16 @@ describe("tokens — contraste WCAG AA", () => {
   });
 
   it.each(["success", "warning", "danger", "info"] as const)(
-    "statut %s : onSolid/solid, onSoft/soft, solid sur surface",
+    "statut %s : onSolid/solid, onSoft/soft, solid et text sur surface",
     (tone) => {
       const s = semantic.status[tone];
       expect(contrast(s.onSolid, s.solid)).toBeGreaterThanOrEqual(AA);
       expect(contrast(s.onSoft, s.soft)).toBeGreaterThanOrEqual(AA);
       expect(contrast(s.onSoft, s.subtle)).toBeGreaterThanOrEqual(AA);
       expect(contrast(s.solid, semantic.surface)).toBeGreaterThanOrEqual(AA);
+      for (const bg of [semantic.surface, semantic.background, s.subtle]) {
+        expect(contrast(s.text, bg)).toBeGreaterThanOrEqual(AA);
+      }
     }
   );
 

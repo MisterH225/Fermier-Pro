@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
 import { merchantColors } from "../../theme/merchantTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   message: string;
@@ -15,7 +15,7 @@ export function ModerationWarningBanner({ message, severity = "low" }: Props) {
       ? mobileStatusSurfaces.errorBg
       : severity === "medium"
         ? producerColors.kpiAmberSoft
-        : uiNamedColors.cEFF6FF;
+        : semantic.status.info.subtle;
   const color =
     severity === "high"
       ? producerColors.dangerStrong

@@ -18,7 +18,7 @@ import {
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { VaccineExpandableList } from "./VaccineExpandableList";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 if (
   Platform.OS === "android" &&
@@ -38,24 +38,24 @@ type Props = {
 
 function coverageBarColor(rate: number): string {
   if (rate >= 80) {
-    return uiNamedColors.c1D9E75;
+    return semantic.status.success.vivid;
   }
   if (rate >= 60) {
-    return uiNamedColors.cBA7517;
+    return semantic.status.warning.text;
   }
-  return uiNamedColors.cE24B4A;
+  return semantic.status.danger.vivid;
 }
 
 function typeBadgeStyle(type: string): { bg: string; fg: string } {
   switch (type) {
     case "viral":
-      return { bg: uiNamedColors.cEFF6FF, fg: uiNamedColors.c2563EB };
+      return { bg: semantic.status.info.subtle, fg: semantic.dataviz.blue.solid };
     case "bacterial":
-      return { bg: producerColors.successMintBg, fg: uiNamedColors.c059669 };
+      return { bg: producerColors.successMintBg, fg: semantic.status.success.solid };
     case "antiparasitic":
-      return { bg: uiNamedColors.cFFF7ED, fg: uiNamedColors.cEA580C };
+      return { bg: semantic.status.warning.subtle, fg: semantic.dataviz.orange.solid };
     default:
-      return { bg: uiNamedColors.cF4F4F5, fg: mobileColors.textSecondary };
+      return { bg: semantic.background, fg: mobileColors.textSecondary };
   }
 }
 

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { CheptelPenRowDto, PenCategoryKey, PenUsageTag } from "../../../lib/api";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 type IonIcon = keyof typeof Ionicons.glyphMap;
 
@@ -32,66 +32,66 @@ const GROWTH_AGE_WEEKS = 10;
 const PEN_VISUALS: Record<PenVisualKey, PenVisual> = {
   maternity: {
     key: "maternity",
-    bg: uiNamedColors.cFDF2F8,
-    border: uiNamedColors.cF9A8D4,
-    accent: uiNamedColors.cDB2777,
-    iconBg: uiNamedColors.cFCE7F3,
+    bg: semantic.dataviz.pink.soft,
+    border: semantic.dataviz.pink.muted,
+    accent: semantic.dataviz.pink.solid,
+    iconBg: semantic.dataviz.pink.soft,
     icon: "heart-outline"
   },
   starter: {
     key: "starter",
-    bg: uiNamedColors.cEFF6FF,
-    border: uiNamedColors.c93C5FD,
-    accent: uiNamedColors.c2563EB,
-    iconBg: uiNamedColors.cDBEAFE,
+    bg: semantic.status.info.subtle,
+    border: semantic.dataviz.blue.muted,
+    accent: semantic.dataviz.blue.solid,
+    iconBg: semantic.dataviz.blue.soft,
     icon: "egg-outline"
   },
   growth: {
     key: "growth",
-    bg: uiNamedColors.cF5F3FF,
-    border: uiNamedColors.cC4B5FD,
-    accent: uiNamedColors.c7C3AED,
-    iconBg: uiNamedColors.cEDE9FE,
+    bg: semantic.dataviz.violet.soft,
+    border: semantic.dataviz.violet.muted,
+    accent: semantic.dataviz.violet.solid,
+    iconBg: semantic.dataviz.violet.soft,
     icon: "trending-up-outline"
   },
   fattening: {
     key: "fattening",
-    bg: uiNamedColors.cF0FDF4,
-    border: uiNamedColors.c86EFAC,
-    accent: uiNamedColors.c16A34A,
-    iconBg: uiNamedColors.cDCFCE7,
+    bg: semantic.status.success.subtle,
+    border: semantic.dataviz.green.muted,
+    accent: semantic.dataviz.green.solid,
+    iconBg: semantic.dataviz.green.soft,
     icon: "nutrition-outline"
   },
   boar: {
     key: "boar",
-    bg: uiNamedColors.cFFF7ED,
-    border: uiNamedColors.cFDBA74,
-    accent: uiNamedColors.cEA580C,
-    iconBg: uiNamedColors.cFFEDD5,
+    bg: semantic.status.warning.subtle,
+    border: semantic.dataviz.orange.muted,
+    accent: semantic.dataviz.orange.solid,
+    iconBg: semantic.dataviz.orange.soft,
     icon: "male-outline"
   },
   quarantine: {
     key: "quarantine",
-    bg: uiNamedColors.cFEF2F2,
-    border: uiNamedColors.cFCA5A5,
-    accent: uiNamedColors.cDC2626,
-    iconBg: uiNamedColors.cFEE2E2,
+    bg: semantic.status.danger.subtle,
+    border: semantic.dataviz.red.muted,
+    accent: semantic.dataviz.red.solid,
+    iconBg: semantic.dataviz.red.soft,
     icon: "shield-outline"
   },
   mixed: {
     key: "mixed",
-    bg: uiNamedColors.cFFFBEB,
-    border: uiNamedColors.cFCD34D,
-    accent: uiNamedColors.cD97706,
-    iconBg: uiNamedColors.cFEF3C7,
+    bg: semantic.status.warning.subtle,
+    border: semantic.dataviz.yellow.muted,
+    accent: semantic.status.warning.vivid,
+    iconBg: semantic.dataviz.yellow.soft,
     icon: "grid-outline"
   },
   empty: {
     key: "empty",
-    bg: uiNamedColors.cF9FAFB,
-    border: uiNamedColors.cE5E7EB,
-    accent: uiNamedColors.c6B7280,
-    iconBg: uiNamedColors.cF3F4F6,
+    bg: semantic.surfaceMuted,
+    border: semantic.border,
+    accent: semantic.dataviz.slate.solid,
+    iconBg: semantic.dataviz.slate.soft,
     icon: "cube-outline"
   }
 };

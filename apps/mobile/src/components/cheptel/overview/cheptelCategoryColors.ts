@@ -1,22 +1,22 @@
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 /** Couleurs fixes pour le pie chart répartition cheptel (Build 7). */
 export const CHEPTEL_CATEGORY_COLORS: Record<string, string> = {
-  reproducteur_femelle: uiNamedColors.cFF6B8A,
-  reproducteur_male: uiNamedColors.c4A90D9,
-  sous_mere: uiNamedColors.cF472B6,
-  fattening: uiNamedColors.c7C3AED,
-  starter: uiNamedColors.cFF8C00,
-  growth: uiNamedColors.c1D9E75,
-  other: uiNamedColors.c94A3B8,
+  reproducteur_femelle: semantic.dataviz.red.muted,
+  reproducteur_male: semantic.status.info.vivid,
+  sous_mere: semantic.dataviz.pink.muted,
+  fattening: semantic.dataviz.violet.solid,
+  starter: semantic.status.warning.vivid,
+  growth: semantic.dataviz.green.solid,
+  other: semantic.textDisabled,
   // Legacy keys (compatibilité)
-  piglets: uiNamedColors.cFF8C00,
-  finishing: uiNamedColors.c7C3AED,
-  breeders: uiNamedColors.cFF6B8A
+  piglets: semantic.status.warning.vivid,
+  finishing: semantic.dataviz.violet.solid,
+  breeders: semantic.dataviz.red.muted
 };
 
 export function cheptelCategoryColor(key: string, fallbackIndex = 0): string {
   return (
     CHEPTEL_CATEGORY_COLORS[key] ??
-    [uiNamedColors.cFF8C00, uiNamedColors.c1D9E75, uiNamedColors.c7C3AED, uiNamedColors.c4A90D9, uiNamedColors.cFF6B8A][fallbackIndex % 5]!
+    [semantic.status.warning.vivid, semantic.dataviz.green.solid, semantic.dataviz.violet.solid, semantic.status.info.vivid, semantic.dataviz.red.muted][fallbackIndex % 5]!
   );
 }

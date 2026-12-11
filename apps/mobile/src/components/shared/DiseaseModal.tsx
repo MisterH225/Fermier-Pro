@@ -38,7 +38,7 @@ import { animalDisplayTag } from "../cheptel/animals/animalUtils";
 import { toIsoDate } from "../sante/healthUtils";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileKpiPalette, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 export const DISEASE_SYMPTOM_TAGS = [
   "Fièvre",
@@ -497,7 +497,7 @@ export function DiseaseModal({
             [
               { key: "mild", label: t("health.diseaseModal.severityMild"), color: producerColors.chartGreen },
               { key: "moderate", label: t("health.diseaseModal.severityModerate"), color: mobileKpiPalette.gestation.accent },
-              { key: "severe", label: t("health.diseaseModal.severitySevere"), color: uiNamedColors.cDC2626 }
+              { key: "severe", label: t("health.diseaseModal.severitySevere"), color: semantic.status.danger.solid }
             ] as const
           ).map((s) => (
             <Pressable

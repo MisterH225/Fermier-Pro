@@ -7,7 +7,7 @@ import type { PenAnimalRowDto } from "../../../lib/api";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../../theme/mobileTheme";
 import { ExitVerbActions } from "../exits/ExitVerbActions";
 import type { LivestockExitKind } from "../exits/livestockExitKind";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 type Action = {
   key: string;
@@ -139,7 +139,7 @@ export function AnimalActionModal({
 const styles = StyleSheet.create({
   meta: { ...mobileTypography.meta, color: mobileColors.textSecondary },
   alert: { color: mobileColors.error, fontWeight: "700", fontSize: mobileFontSize.sm },
-  gestation: { color: uiNamedColors.cBE185D, fontWeight: "600", fontSize: mobileFontSize.sm },
+  gestation: { color: semantic.dataviz.pink.solid, fontWeight: "600", fontSize: mobileFontSize.sm },
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",

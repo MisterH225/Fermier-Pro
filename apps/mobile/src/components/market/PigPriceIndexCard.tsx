@@ -6,7 +6,7 @@ import { useSession } from "../../context/SessionContext";
 import { fetchHybridPigPriceIndex, type HybridPigPriceIndexDto } from "../../lib/api";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 function formatRelativeTime(iso: string | null, locale: string): string {
   if (!iso) {
@@ -48,7 +48,7 @@ function trendColor(trend: "up" | "down" | "stable", variation: number | null) {
   if (trend === "stable" || variation == null) {
     return mobileColors.textSecondary;
   }
-  return variation >= 0 ? producerColors.primary : uiNamedColors.cE03131;
+  return variation >= 0 ? producerColors.primary : semantic.status.danger.solid;
 }
 
 type Props = {
