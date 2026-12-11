@@ -23,11 +23,14 @@ import {
 } from "../../../producer-subscription/producer-subscription-webhook.util";
 import { ProducerSubscriptionBillingService } from "../../../producer-subscription/producer-subscription-billing.service";
 import { CompositionOrdersService } from "../../../feed-formulation/composition-orders/composition-orders.service";
+import { capturePaymentError } from "../../../common/sentry-payment.util";
 import { MarketplaceTransactionService } from "../marketplace-transaction.service";
 import { parsePayoutMetadata } from "./geniuspay-payout.util";
 import {
   GENIUSPAY_KIND_COMPOSITION_ORDER,
   GENIUSPAY_KIND_MARKETPLACE_ESCROW,
+  GENIUSPAY_KIND_MARKETPLACE_REFUND,
+  GENIUSPAY_KIND_MARKETPLACE_SELLER_PAYOUT,
   GENIUSPAY_KIND_MERCHANT_ORDER,
   GENIUSPAY_KIND_MERCHANT_SUBSCRIPTION,
   GENIUSPAY_KIND_PRODUCER_SUBSCRIPTION,
@@ -391,6 +394,18 @@ export class GeniusPayWebhookController {
     const metadata = parsePayoutMetadata(
       payout?.metadata ?? body.data?.metadata ?? undefined
     );
+    if (
+      metadata &&
+      (metadata.kind === GENIUSPAY_KIND_MARKETPLACE_SELLER_PAYOUT ||
+        metadata.kind === GENIUSPAY_KIND_MARKETPLACE_REFUND)
+    ) {
+      return this.handleMarketplacePayoutWebhook(
+        webhookEvent,
+        reference,
+        metadata.kind,
+        metadata.transaction_id?.trim() ?? ""
+      );
+    }
     if (!metadata || metadata.kind !== GENIUSPAY_KIND_WALLET_WITHDRAW) {
       return { ok: true, ignored: true, reason: "payout hors retrait wallet" };
     }
@@ -424,5 +439,47 @@ export class GeniusPayWebhookController {
     }
 
     return { ok: true, ignored: true, event: webhookEvent };
+  }
+
+  /**
+   * Payout marketplace (versement vendeur / remboursement acheteur).
+   * completed : rejoue le settle sous verrou (chemin retry idempotent) en
+   * arrière-plan — n'écrit aucun mouvement directement. failed : alerte ;
+   * la tx reste reprenable (cron retryStuckSettlements / retry admin).
+   */
+  private handleMarketplacePayoutWebhook(
+    webhookEvent: string,
+    reference: string,
+    kind: string,
+    transactionId: string
+  ) {
+    if (!transactionId) {
+      this.log.warn(
+        `payout marketplace ${kind} ref=${reference} sans transaction_id — ignoré`
+      );
+      return { ok: true, ignored: true, reason: "transaction_id manquant" };
+    }
+    if (
+      webhookEvent === "payout.failed" ||
+      webhookEvent === "cashout.failed"
+    ) {
+      this.log.error(
+        `payout marketplace ${kind} échoué ref=${reference} tx=${transactionId}`
+      );
+      capturePaymentError("payout_failure: payout marketplace échoué (webhook)", {
+        transactionId,
+        provider: "geniuspay"
+      });
+      return { ok: true, failed: true };
+    }
+    // ACK immédiat : le settle peut poller GeniusPay plusieurs minutes.
+    void this.transactions
+      .onMarketplacePayoutCompleted(transactionId)
+      .catch((e: unknown) => {
+        this.log.warn(
+          `payout marketplace completed tx=${transactionId}: ${(e as Error).message} — reprise par le cron`
+        );
+      });
+    return { ok: true, scheduled: true };
   }
 }

@@ -78,6 +78,14 @@ import {
   settlementLockKey
 } from "./settlement-lock.util";
 import {
+  STUCK_SETTLEMENT_MAX_AGE_MS,
+  STUCK_SETTLEMENT_MAX_PER_RUN,
+  STUCK_SETTLEMENT_MIN_AGE_MS,
+  STUCK_SETTLEMENT_SCAN_LIMIT,
+  isStuckSettlementAbandonAlertDue,
+  isStuckSettlementRetryDue
+} from "./settlement-retry.util";
+import {
   type BuyerAnimalWeightRow,
   averageRetainedWeightKg,
   canRequestWeightArbitration,
@@ -3810,6 +3818,153 @@ export class MarketplaceTransactionService {
     return rows;
   }
 
+  /**
+   * Chemin unique de rejeu du règlement (retry admin, cron de reprise, webhook
+   * payout). Idempotent : fonds déjà journalisés sautés, verrou de règlement.
+   */
+  private async replaySettlement(tx: {
+    id: string;
+    isCredit: boolean;
+  }): Promise<void> {
+    if (tx.isCredit) {
+      await this.settleCreditTransaction(tx.id);
+    } else {
+      await this.settleTransaction(tx.id);
+    }
+  }
+
+  /** Tx BUYER_RECEIVED dont le règlement est attendu (crédit : solde nul ou payé). */
+  private isSettlementExpectedAtBuyerReceived(tx: {
+    status: MarketplaceTransactionStatus;
+    isCredit: boolean;
+    offer: {
+      balanceAmount: Prisma.Decimal | null;
+      balancePaidDeclaredAt: Date | null;
+    } | null;
+  }): boolean {
+    if (tx.status !== MarketplaceTransactionStatus.BUYER_RECEIVED) {
+      return false;
+    }
+    if (!tx.isCredit) {
+      return true;
+    }
+    const balanceDue = Number(tx.offer?.balanceAmount ?? 0);
+    return balanceDue <= 0 || tx.offer?.balancePaidDeclaredAt != null;
+  }
+
+  /**
+   * Cron : reprise automatique des règlements bloqués à BUYER_RECEIVED
+   * (payout GeniusPay non terminé pendant le polling, Redis indisponible…).
+   * Backoff selon l'âge du blocage, plafond par passage, alerte au-delà de 7 j.
+   */
+  async retryStuckSettlements(now: Date = new Date()): Promise<{
+    attempted: number;
+    closed: number;
+    abandoned: number;
+  }> {
+    const stuckBefore = new Date(now.getTime() - STUCK_SETTLEMENT_MIN_AGE_MS);
+    const candidates = await this.prisma.marketplaceTransaction.findMany({
+      where: {
+        status: MarketplaceTransactionStatus.BUYER_RECEIVED,
+        updatedAt: { lte: stuckBefore }
+      },
+      orderBy: { updatedAt: "asc" },
+      take: STUCK_SETTLEMENT_SCAN_LIMIT,
+      select: {
+        id: true,
+        status: true,
+        isCredit: true,
+        updatedAt: true,
+        offer: {
+          select: { balanceAmount: true, balancePaidDeclaredAt: true }
+        }
+      }
+    });
+
+    let attempted = 0;
+    let closed = 0;
+    let abandoned = 0;
+    for (const tx of candidates) {
+      if (!this.isSettlementExpectedAtBuyerReceived(tx)) {
+        continue;
+      }
+      const ageMs = now.getTime() - tx.updatedAt.getTime();
+      if (ageMs > STUCK_SETTLEMENT_MAX_AGE_MS) {
+        abandoned++;
+        if (isStuckSettlementAbandonAlertDue(ageMs)) {
+          this.log.error(
+            `retryStuckSettlements: tx=${tx.id} bloquée à BUYER_RECEIVED depuis ${Math.round(ageMs / 3_600_000)} h — reprise auto abandonnée, retry admin requis`
+          );
+          capturePaymentError(
+            "retryStuckSettlements: règlement bloqué hors délai de reprise auto",
+            { transactionId: tx.id }
+          );
+        }
+        continue;
+      }
+      if (!isStuckSettlementRetryDue(ageMs)) {
+        continue;
+      }
+      if (attempted >= STUCK_SETTLEMENT_MAX_PER_RUN) {
+        this.log.warn(
+          `retryStuckSettlements: plafond ${STUCK_SETTLEMENT_MAX_PER_RUN}/passage atteint — reste au prochain passage`
+        );
+        break;
+      }
+      attempted++;
+      this.log.warn(
+        `retryStuckSettlements: reprise settle tx=${tx.id} (bloquée depuis ${Math.round(ageMs / 60_000)} min)`
+      );
+      try {
+        await this.replaySettlement(tx);
+      } catch (e) {
+        this.log.warn(
+          `retryStuckSettlements: échec tx=${tx.id}: ${(e as Error).message}`
+        );
+        capturePaymentError("retryStuckSettlements: reprise settle échouée", {
+          transactionId: tx.id
+        });
+        continue;
+      }
+      const after = await this.prisma.marketplaceTransaction.findUnique({
+        where: { id: tx.id },
+        select: { status: true }
+      });
+      if (after?.status === MarketplaceTransactionStatus.TRANSACTION_CLOSED) {
+        closed++;
+        this.log.log(`retryStuckSettlements: tx=${tx.id} clôturée`);
+      }
+    }
+    return { attempted, closed, abandoned };
+  }
+
+  /**
+   * Webhook GeniusPay payout.completed (versement vendeur / remboursement
+   * marketplace). Ne journalise rien lui-même : rejoue le settle sous verrou
+   * (chemin retry existant, idempotent). Le payout étant terminé côté
+   * prestataire, le rejeu (même idempotency_key GeniusPay) le constate et
+   * journalise RELEASE_TO_SELLER / REFUND_BUYER puis clôture.
+   * Ignoré si la tx n'est pas en attente de règlement.
+   */
+  async onMarketplacePayoutCompleted(transactionId: string): Promise<boolean> {
+    const tx = await this.prisma.marketplaceTransaction.findUnique({
+      where: { id: transactionId },
+      select: {
+        id: true,
+        status: true,
+        isCredit: true,
+        offer: {
+          select: { balanceAmount: true, balancePaidDeclaredAt: true }
+        }
+      }
+    });
+    if (!tx || !this.isSettlementExpectedAtBuyerReceived(tx)) {
+      return false;
+    }
+    await this.replaySettlement(tx);
+    return true;
+  }
+
   /** Rejoue settle / settle crédit (idempotent) — recovery manuelle SuperAdmin. */
   async retrySettlementForAdmin(
     adminUserId: string,
@@ -3823,11 +3978,7 @@ export class MarketplaceTransactionService {
       throw new NotFoundException("Transaction introuvable");
     }
 
-    if (tx.isCredit) {
-      await this.settleCreditTransaction(tx.id);
-    } else {
-      await this.settleTransaction(tx.id);
-    }
+    await this.replaySettlement(tx);
 
     const after = await this.prisma.marketplaceTransaction.findUniqueOrThrow({
       where: { id: tx.id },
