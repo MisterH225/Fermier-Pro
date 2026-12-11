@@ -96,7 +96,56 @@ export class SavedCompositionsService {
 
   async getOne(user: User, id: string) {
     const row = await this.requireReadable(user, id);
-    return this.toDtoWithLinks(row);
+    const dto = await this.toDtoWithLinks(row);
+    return {
+      ...dto,
+      openAdjustment:
+        row.status === "vet_review" ? await this.findOpenAdjustment(row.id) : null
+    };
+  }
+
+  /**
+   * Dernière proposition d'ajustement encore ouverte (status proposed) —
+   * permet au détail composition d'afficher / appliquer sans passer par le fil.
+   */
+  private async findOpenAdjustment(compositionId: string) {
+    const p = await this.prisma.compositionAdjustmentProposal.findFirst({
+      where: { savedCompositionId: compositionId, status: "proposed" },
+      orderBy: { createdAt: "desc" }
+    });
+    if (!p) return null;
+    const payload = (p.payload ?? {}) as { comment?: string | null };
+    const deviation = (p.deviationFromCurrent ?? null) as {
+      fatRiskAlert?: boolean;
+      energyChangePct?: number | null;
+      crudeProteinPct?: number | null;
+    } | null;
+    const proposer = await this.prisma.user.findUnique({
+      where: { id: p.proposedByUserId },
+      select: { fullName: true }
+    });
+    const ration = Array.isArray(p.resultRation) ? p.resultRation : [];
+    return {
+      proposalId: p.id,
+      chatMessageId: p.chatMessageId ?? null,
+      proposedByUserId: p.proposedByUserId,
+      proposedByName: proposer?.fullName ?? null,
+      comment: payload.comment?.trim() || null,
+      ration,
+      nutritionResult: p.nutritionResult ?? null,
+      totalCostXof: this.totalCostFromRation(ration),
+      feasible: ration.length > 0,
+      fatRiskAlert: Boolean(deviation?.fatRiskAlert),
+      energyChangePct:
+        typeof deviation?.energyChangePct === "number"
+          ? deviation.energyChangePct
+          : null,
+      crudeProteinDeltaPct:
+        typeof deviation?.crudeProteinPct === "number"
+          ? deviation.crudeProteinPct
+          : null,
+      createdAt: p.createdAt.toISOString()
+    };
   }
 
   /** Véto associés à la ferme (membres role veterinarian). */
@@ -412,7 +461,7 @@ export class SavedCompositionsService {
       row.createdByUserId,
       "Ajustement proposé sur votre ration",
       dto.comment?.trim() ||
-        "Votre vétérinaire a proposé une nouvelle version — regardez le fil.",
+        "Votre vétérinaire a proposé une nouvelle version — ouvrez la composition pour l'appliquer ou la refuser.",
       {
         type: "feed_composition_adjustment",
         farmId: row.farmId,
