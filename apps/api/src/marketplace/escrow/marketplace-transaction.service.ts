@@ -1,11 +1,13 @@
 import {
   BadGatewayException,
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
   forwardRef
 } from "@nestjs/common";
 import type { User } from "@prisma/client";
@@ -439,6 +441,20 @@ export class MarketplaceTransactionService {
     };
   }
 
+  /**
+   * Résolution admin d'un litige livraison.
+   *
+   * Sûreté financière :
+   * - tout mouvement de fonds (remboursement / partage) et la transition
+   *   open → résolu s'exécutent sous le MÊME verrou que le settle
+   *   (settlementLockKey + SETTLEMENT_LOCK_TTL_MS) ;
+   * - dispute open → résolu et tx DELIVERY_DISPUTED → cible sont des
+   *   updateMany conditionnels (count vérifié) dans une transaction ;
+   * - les MarketplaceFundMovement existants sont relus avant tout versement
+   *   (reprise après crash = pas de double remboursement) ;
+   * - vente à crédit : le solde déjà bloqué en escrow (offer.balancePaidAmount,
+   *   même base que settleCreditTransaction) est inclus dans le montant détenu.
+   */
   async resolveDeliveryDispute(
     adminUserId: string,
     disputeId: string,
@@ -462,36 +478,59 @@ export class MarketplaceTransactionService {
     if (!canTransition(tx.status, "DELIVERY_DISPUTE_VENDOR_WIN").allowed) {
       throw new BadRequestException("Transaction non en litige livraison");
     }
+    const event = this.deliveryDisputeEvent(dto.outcome);
+    if (!event) {
+      throw new BadRequestException("Issue de résolution invalide");
+    }
+    this.assertCanTransition(
+      tx.status,
+      event,
+      "Transaction non en litige livraison"
+    );
 
-    const now = new Date();
     const notes = dto.notes?.trim() || null;
+    let result:
+      | { kind: "vendor" }
+      | { kind: "refund"; refundAmount: number }
+      | { kind: "split"; buyerRefund: number; sellerNet: number }
+      | null = null;
 
-    if (
-      dto.outcome === MarketplaceDeliveryDisputeStatus.resolved_vendor
-    ) {
-      await this.prisma.$transaction([
-        this.prisma.marketplaceDeliveryDispute.update({
-          where: { id: dispute.id },
-          data: {
-            status: MarketplaceDeliveryDisputeStatus.resolved_vendor,
-            resolvedAt: now
-          }
-        }),
-        this.prisma.marketplaceTransaction.update({
-          where: { id: tx.id },
-          data: {
-            status: MarketplaceTransactionStatus.BUYER_RECEIVED,
-            buyerReceivedAt: tx.buyerReceivedAt ?? now
-          }
-        }),
-        this.prisma.marketplaceListing.update({
-          where: { id: dispute.listingId },
-          data: {
-            deliveredAt: tx.buyerReceivedAt ?? now,
-            disputedAt: null
-          }
-        })
-      ]);
+    const lockOutcome = await this.locks.withLockResult(
+      settlementLockKey(tx),
+      async () => {
+        result = await this.runResolveDeliveryDispute(
+          dispute.id,
+          tx.id,
+          dto,
+          notes
+        );
+      },
+      SETTLEMENT_LOCK_TTL_MS
+    );
+    if (lockOutcome === "busy") {
+      throw new ConflictException(
+        "Un règlement est déjà en cours sur cette transaction — réessayez dans un instant"
+      );
+    }
+    if (lockOutcome === "unavailable") {
+      capturePaymentError("resolveDeliveryDispute: verrou indisponible", {
+        transactionId: tx.id
+      });
+      throw new ServiceUnavailableException(
+        "Verrou de règlement indisponible — réessayez plus tard"
+      );
+    }
+    const done = result as
+      | { kind: "vendor" }
+      | { kind: "refund"; refundAmount: number }
+      | { kind: "split"; buyerRefund: number; sellerNet: number }
+      | null;
+    if (!done) {
+      throw new ConflictException("Litige déjà résolu");
+    }
+
+    if (done.kind === "vendor") {
+      // Le settle prend lui-même le verrou de règlement (libéré ci-dessus).
       if (!tx.isCredit) {
         await this.settleTransaction(tx.id);
       } else {
@@ -517,170 +556,340 @@ export class MarketplaceTransactionService {
       return { ok: true, outcome: dto.outcome, adminUserId, notes };
     }
 
-    if (
-      dto.outcome === MarketplaceDeliveryDisputeStatus.resolved_buyer ||
-      dto.outcome === MarketplaceDeliveryDisputeStatus.cancelled
-    ) {
-      this.assertCanTransition(
-        tx.status,
-        dto.outcome === MarketplaceDeliveryDisputeStatus.cancelled
-          ? "DELIVERY_DISPUTE_CANCELLED"
-          : "DELIVERY_DISPUTE_BUYER_WIN",
-        "Transaction non en litige livraison"
-      );
-      await this.refundAndCancelDeliveryDispute(tx, dispute.id, dto.outcome, notes);
-      return { ok: true, outcome: dto.outcome, adminUserId, notes };
-    }
-
-    if (dto.outcome === MarketplaceDeliveryDisputeStatus.resolved_split) {
-      this.assertCanTransition(
-        tx.status,
-        "DELIVERY_DISPUTE_SPLIT",
-        "Transaction non en litige livraison"
-      );
-      const pct = dto.buyerRefundPercent ?? 50;
-      const blocked = Number(tx.blockedAmount);
-      const buyerRefund = Math.round((blocked * pct) / 100);
-      const sellerGross = blocked - buyerRefund;
-      const commission = Math.round(
-        sellerGross * Number(tx.commissionRate)
-      );
-      const sellerNet = sellerGross - commission;
-
-      if (buyerRefund > 0) {
-        await this.escrow.refundBuyer(
-          tx.id,
-          tx.buyerUserId,
-          buyerRefund,
-          tx.currency,
-          tx.paymentProviderRef,
-          tx.paymentMethod
-        );
-      }
-      if (sellerNet > 0) {
-        await this.escrow.releaseFundsToSeller(
-          tx.id,
-          tx.sellerUserId,
-          sellerNet,
-          tx.currency,
-          tx.paymentMethod
-        );
-      }
-      if (commission > 0) {
-        await this.escrow.collectCommission(tx.id, commission, tx.currency);
-      }
-
-      await this.prisma.$transaction([
-        this.prisma.marketplaceDeliveryDispute.update({
-          where: { id: dispute.id },
-          data: {
-            status: MarketplaceDeliveryDisputeStatus.resolved_split,
-            resolvedAt: now
-          }
-        }),
-        this.prisma.marketplaceTransaction.update({
-          where: { id: tx.id },
-          data: {
-            status: MarketplaceTransactionStatus.CANCELLED_BY_SELLER,
-            cancelledAt: now,
-            cancelReason:
-              notes ??
-              `Arbitrage partagé — remboursement acheteur ${pct}%`,
-            buyerRefundAmount: new Prisma.Decimal(buyerRefund),
-            sellerReceivedAmount: new Prisma.Decimal(sellerNet),
-            commissionAmount: new Prisma.Decimal(commission)
-          }
-        }),
-        this.prisma.marketplaceListing.update({
-          where: { id: dispute.listingId },
-          data: {
-            status: ListingStatus.published,
-            reservedForBuyerUserId: null,
-            shippedAt: null,
-            deliveredAt: null,
-            disputedAt: null
-          }
-        })
-      ]);
-
+    if (done.kind === "refund") {
+      await this.decrementActiveOfferCount(tx.listingId);
+      const amountLabel = `${Math.round(done.refundAmount).toLocaleString("fr-FR")} ${tx.currency}`;
       void this.push.sendToUser(
         tx.buyerUserId,
-        "Litige résolu (partagé)",
-        `Remboursement de ${buyerRefund.toLocaleString("fr-FR")} ${tx.currency}.`,
+        "Litige résolu",
+        `Remboursement de ${amountLabel} en cours.`,
         { type: "marketplace_delivery_dispute_resolved", transactionId: tx.id }
       );
       void this.push.sendToUser(
         tx.sellerUserId,
-        "Litige résolu (partagé)",
-        `Versement de ${sellerNet.toLocaleString("fr-FR")} ${tx.currency}.`,
+        "Litige résolu",
+        "La transaction a été annulée suite à l'arbitrage.",
         { type: "marketplace_delivery_dispute_resolved", transactionId: tx.id }
       );
-      return { ok: true, outcome: dto.outcome, adminUserId, notes, buyerRefund, sellerNet };
+      return { ok: true, outcome: dto.outcome, adminUserId, notes };
     }
 
-    throw new BadRequestException("Issue de résolution invalide");
-  }
-
-  private async refundAndCancelDeliveryDispute(
-    tx: Prisma.MarketplaceTransactionGetPayload<object>,
-    disputeId: string,
-    outcome:
-      | typeof MarketplaceDeliveryDisputeStatus.resolved_buyer
-      | typeof MarketplaceDeliveryDisputeStatus.cancelled,
-    notes: string | null
-  ): Promise<void> {
-    await this.escrow.refundBuyer(
-      tx.id,
-      tx.buyerUserId,
-      Number(tx.blockedAmount),
-      tx.currency,
-      tx.paymentProviderRef,
-      tx.paymentMethod
-    );
-    const now = new Date();
-    await this.prisma.$transaction([
-      this.prisma.marketplaceDeliveryDispute.update({
-        where: { id: disputeId },
-        data: { status: outcome, resolvedAt: now }
-      }),
-      this.prisma.marketplaceTransaction.update({
-        where: { id: tx.id },
-        data: {
-          status: MarketplaceTransactionStatus.CANCELLED_BY_SELLER,
-          cancelledAt: now,
-          cancelReason:
-            notes ??
-            (outcome === MarketplaceDeliveryDisputeStatus.cancelled
-              ? "Litige annulé par arbitrage"
-              : "Litige résolu en faveur de l'acheteur"),
-          buyerRefundAmount: tx.blockedAmount
-        }
-      }),
-      this.prisma.marketplaceListing.update({
-        where: { id: tx.listingId },
-        data: {
-          status: ListingStatus.published,
-          reservedForBuyerUserId: null,
-          shippedAt: null,
-          deliveredAt: null,
-          disputedAt: null
-        }
-      })
-    ]);
-    await this.decrementActiveOfferCount(tx.listingId);
-    const amountLabel = `${Math.round(Number(tx.blockedAmount)).toLocaleString("fr-FR")} ${tx.currency}`;
     void this.push.sendToUser(
       tx.buyerUserId,
-      "Litige résolu",
-      `Remboursement de ${amountLabel} en cours.`,
+      "Litige résolu (partagé)",
+      `Remboursement de ${done.buyerRefund.toLocaleString("fr-FR")} ${tx.currency}.`,
       { type: "marketplace_delivery_dispute_resolved", transactionId: tx.id }
     );
     void this.push.sendToUser(
       tx.sellerUserId,
-      "Litige résolu",
-      "La transaction a été annulée suite à l'arbitrage.",
+      "Litige résolu (partagé)",
+      `Versement de ${done.sellerNet.toLocaleString("fr-FR")} ${tx.currency}.`,
       { type: "marketplace_delivery_dispute_resolved", transactionId: tx.id }
     );
+    return {
+      ok: true,
+      outcome: dto.outcome,
+      adminUserId,
+      notes,
+      buyerRefund: done.buyerRefund,
+      sellerNet: done.sellerNet
+    };
+  }
+
+  private deliveryDisputeEvent(
+    outcome: ResolveDeliveryDisputeDto["outcome"]
+  ): MarketplaceTransactionEvent | null {
+    switch (outcome) {
+      case MarketplaceDeliveryDisputeStatus.resolved_vendor:
+        return "DELIVERY_DISPUTE_VENDOR_WIN";
+      case MarketplaceDeliveryDisputeStatus.resolved_buyer:
+        return "DELIVERY_DISPUTE_BUYER_WIN";
+      case MarketplaceDeliveryDisputeStatus.cancelled:
+        return "DELIVERY_DISPUTE_CANCELLED";
+      case MarketplaceDeliveryDisputeStatus.resolved_split:
+        return "DELIVERY_DISPUTE_SPLIT";
+      default:
+        return null;
+    }
+  }
+
+  /** Corps de la résolution — appelé UNIQUEMENT sous le verrou de règlement. */
+  private async runResolveDeliveryDispute(
+    disputeId: string,
+    transactionId: string,
+    dto: ResolveDeliveryDisputeDto,
+    notes: string | null
+  ): Promise<
+    | { kind: "vendor" }
+    | { kind: "refund"; refundAmount: number }
+    | { kind: "split"; buyerRefund: number; sellerNet: number }
+  > {
+    // Relecture sous verrou : un autre admin a pu résoudre entre-temps.
+    const dispute = await this.prisma.marketplaceDeliveryDispute.findUnique({
+      where: { id: disputeId },
+      include: { transaction: true }
+    });
+    if (
+      !dispute ||
+      dispute.status !== MarketplaceDeliveryDisputeStatus.open ||
+      dispute.transaction.id !== transactionId
+    ) {
+      throw new ConflictException("Litige déjà résolu");
+    }
+    const tx = dispute.transaction;
+    if (tx.status !== MarketplaceTransactionStatus.DELIVERY_DISPUTED) {
+      throw new ConflictException("Transaction non en litige livraison");
+    }
+    const now = new Date();
+
+    if (dto.outcome === MarketplaceDeliveryDisputeStatus.resolved_vendor) {
+      // Aucun mouvement de fonds ici : le settle (hors verrou) s'en charge.
+      await this.claimDeliveryDisputeResolution({
+        disputeId: dispute.id,
+        transactionId: tx.id,
+        disputeStatus: MarketplaceDeliveryDisputeStatus.resolved_vendor,
+        now,
+        txData: {
+          status: MarketplaceTransactionStatus.BUYER_RECEIVED,
+          buyerReceivedAt: tx.buyerReceivedAt ?? now
+        },
+        listingId: dispute.listingId,
+        listingData: {
+          deliveredAt: tx.buyerReceivedAt ?? now,
+          disputedAt: null
+        }
+      });
+      return { kind: "vendor" };
+    }
+
+    const held = await this.escrowHeldTotal(tx);
+    const listingReset: Prisma.MarketplaceListingUncheckedUpdateInput = {
+      status: ListingStatus.published,
+      reservedForBuyerUserId: null,
+      shippedAt: null,
+      deliveredAt: null,
+      disputedAt: null
+    };
+
+    if (
+      dto.outcome === MarketplaceDeliveryDisputeStatus.resolved_buyer ||
+      dto.outcome === MarketplaceDeliveryDisputeStatus.cancelled
+    ) {
+      await this.applyDisputeFundMovements(tx, {
+        buyerRefund: held,
+        sellerNet: 0,
+        commission: 0
+      });
+      await this.claimDeliveryDisputeResolution({
+        disputeId: dispute.id,
+        transactionId: tx.id,
+        disputeStatus: dto.outcome,
+        now,
+        txData: {
+          status: MarketplaceTransactionStatus.CANCELLED_BY_SELLER,
+          cancelledAt: now,
+          cancelReason:
+            notes ??
+            (dto.outcome === MarketplaceDeliveryDisputeStatus.cancelled
+              ? "Litige annulé par arbitrage"
+              : "Litige résolu en faveur de l'acheteur"),
+          buyerRefundAmount: new Prisma.Decimal(held)
+        },
+        listingId: tx.listingId,
+        listingData: listingReset
+      });
+      return { kind: "refund", refundAmount: held };
+    }
+
+    // resolved_split
+    const pct = dto.buyerRefundPercent ?? 50;
+    const buyerRefund = Math.round((held * pct) / 100);
+    const sellerGross = held - buyerRefund;
+    const commission = Math.round(sellerGross * Number(tx.commissionRate));
+    const sellerNet = sellerGross - commission;
+
+    await this.applyDisputeFundMovements(tx, {
+      buyerRefund,
+      sellerNet,
+      commission
+    });
+    await this.claimDeliveryDisputeResolution({
+      disputeId: dispute.id,
+      transactionId: tx.id,
+      disputeStatus: MarketplaceDeliveryDisputeStatus.resolved_split,
+      now,
+      txData: {
+        status: MarketplaceTransactionStatus.CANCELLED_BY_SELLER,
+        cancelledAt: now,
+        cancelReason:
+          notes ?? `Arbitrage partagé — remboursement acheteur ${pct}%`,
+        buyerRefundAmount: new Prisma.Decimal(buyerRefund),
+        sellerReceivedAmount: new Prisma.Decimal(sellerNet),
+        commissionAmount: new Prisma.Decimal(commission)
+      },
+      listingId: dispute.listingId,
+      listingData: listingReset
+    });
+    return { kind: "split", buyerRefund, sellerNet };
+  }
+
+  /**
+   * Montant détenu en escrow pour la transaction : avance bloquée
+   * (+ solde crédit déjà bloqué sur la plateforme, même base que
+   * runSettleCreditTransaction : offer.balancePaidAmount).
+   */
+  private async escrowHeldTotal(tx: {
+    blockedAmount: Prisma.Decimal | number;
+    isCredit: boolean;
+    offerId: string;
+  }): Promise<number> {
+    const advance = Number(tx.blockedAmount);
+    if (!tx.isCredit) {
+      return advance;
+    }
+    const offer = await this.prisma.marketplaceOffer.findUnique({
+      where: { id: tx.offerId },
+      select: { balancePaidAmount: true, balancePaidDeclaredAt: true }
+    });
+    const balanceHeld =
+      offer?.balancePaidDeclaredAt != null
+        ? Number(offer.balancePaidAmount ?? 0)
+        : 0;
+    return advance + (Number.isFinite(balanceHeld) ? balanceHeld : 0);
+  }
+
+  /**
+   * Mouvements d'un arbitrage litige — idempotents et cohérents :
+   * un mouvement déjà journalisé avec le même montant est sauté (reprise) ;
+   * un mouvement existant avec un montant différent (ou non prévu) bloque
+   * la résolution pour revue manuelle (jamais de double versement).
+   */
+  private async applyDisputeFundMovements(
+    tx: {
+      id: string;
+      buyerUserId: string;
+      sellerUserId: string;
+      currency: string;
+      paymentProviderRef: string | null;
+      paymentMethod: MarketplacePaymentMethod | null;
+    },
+    planned: { buyerRefund: number; sellerNet: number; commission: number }
+  ): Promise<void> {
+    const existing = await this.prisma.marketplaceFundMovement.findMany({
+      where: {
+        transactionId: tx.id,
+        kind: {
+          in: [
+            MarketplaceFundMovementKind.REFUND_BUYER,
+            MarketplaceFundMovementKind.RELEASE_TO_SELLER,
+            MarketplaceFundMovementKind.COMMISSION
+          ]
+        }
+      },
+      select: { kind: true, amount: true }
+    });
+    const sumOf = (kind: MarketplaceFundMovementKind): number | null => {
+      const rows = existing.filter((m) => m.kind === kind);
+      return rows.length === 0
+        ? null
+        : rows.reduce((acc, m) => acc + Number(m.amount), 0);
+    };
+    const plan: Array<[MarketplaceFundMovementKind, number]> = [
+      [MarketplaceFundMovementKind.REFUND_BUYER, planned.buyerRefund],
+      [MarketplaceFundMovementKind.RELEASE_TO_SELLER, planned.sellerNet],
+      [MarketplaceFundMovementKind.COMMISSION, planned.commission]
+    ];
+    for (const [kind, amount] of plan) {
+      const already = sumOf(kind);
+      if (already == null) {
+        continue;
+      }
+      if (amount <= 0 || Math.abs(already - amount) > 1) {
+        const msg = `Mouvement ${kind} déjà journalisé (${already}) incompatible avec l'arbitrage (${amount}) — revue manuelle requise`;
+        this.log.error(`resolveDeliveryDispute tx=${tx.id}: ${msg}`);
+        capturePaymentError(`resolveDeliveryDispute: ${msg}`, {
+          transactionId: tx.id
+        });
+        throw new ConflictException(msg);
+      }
+    }
+
+    if (
+      planned.buyerRefund > 0 &&
+      sumOf(MarketplaceFundMovementKind.REFUND_BUYER) == null
+    ) {
+      await this.escrow.refundBuyer(
+        tx.id,
+        tx.buyerUserId,
+        planned.buyerRefund,
+        tx.currency,
+        tx.paymentProviderRef,
+        tx.paymentMethod
+      );
+    }
+    if (
+      planned.sellerNet > 0 &&
+      sumOf(MarketplaceFundMovementKind.RELEASE_TO_SELLER) == null
+    ) {
+      await this.escrow.releaseFundsToSeller(
+        tx.id,
+        tx.sellerUserId,
+        planned.sellerNet,
+        tx.currency,
+        tx.paymentMethod
+      );
+    }
+    if (
+      planned.commission > 0 &&
+      sumOf(MarketplaceFundMovementKind.COMMISSION) == null
+    ) {
+      await this.escrow.collectCommission(
+        tx.id,
+        planned.commission,
+        tx.currency
+      );
+    }
+  }
+
+  /**
+   * Transition atomique open → résolu + DELIVERY_DISPUTED → cible.
+   * updateMany conditionnels : count ≠ 1 => rollback + Conflict.
+   */
+  private async claimDeliveryDisputeResolution(params: {
+    disputeId: string;
+    transactionId: string;
+    disputeStatus: MarketplaceDeliveryDisputeStatus;
+    now: Date;
+    txData: Prisma.MarketplaceTransactionUpdateManyMutationInput;
+    listingId: string;
+    listingData: Prisma.MarketplaceListingUncheckedUpdateInput;
+  }): Promise<void> {
+    await this.prisma.$transaction(async (db) => {
+      const disputeClaim = await db.marketplaceDeliveryDispute.updateMany({
+        where: {
+          id: params.disputeId,
+          status: MarketplaceDeliveryDisputeStatus.open
+        },
+        data: { status: params.disputeStatus, resolvedAt: params.now }
+      });
+      if (disputeClaim.count !== 1) {
+        throw new ConflictException("Litige déjà résolu");
+      }
+      const txClaim = await db.marketplaceTransaction.updateMany({
+        where: {
+          id: params.transactionId,
+          status: MarketplaceTransactionStatus.DELIVERY_DISPUTED
+        },
+        data: params.txData
+      });
+      if (txClaim.count !== 1) {
+        throw new ConflictException("Transaction non en litige livraison");
+      }
+      await db.marketplaceListing.update({
+        where: { id: params.listingId },
+        data: params.listingData
+      });
+    });
   }
 
   async initiatePayment(
