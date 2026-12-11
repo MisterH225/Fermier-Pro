@@ -4,8 +4,8 @@ import {
   ForbiddenException,
   Injectable
 } from "@nestjs/common";
-import { AccountStatus } from "@prisma/client";
 import type { Request } from "express";
+import { accountBlockReason } from "../account-status.util";
 import { AuthService } from "../auth.service";
 
 /**
@@ -39,14 +39,11 @@ export class SupabaseJwtGuard implements CanActivate {
     // routes sauf les exceptions déclarées ci-dessus
     const path = req.path;
     if (!ACCOUNT_STATUS_EXEMPT_PATHS.has(path)) {
-      if (user.accountStatus === AccountStatus.banned) {
+      const blocked = accountBlockReason(user);
+      if (blocked === "banned") {
         throw new ForbiddenException("Compte banni");
       }
-      if (
-        user.accountStatus === AccountStatus.suspended &&
-        user.suspendedUntil != null &&
-        user.suspendedUntil > new Date()
-      ) {
+      if (blocked === "suspended") {
         throw new ForbiddenException("Compte suspendu");
       }
     }

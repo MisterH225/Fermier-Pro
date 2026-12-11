@@ -1880,10 +1880,16 @@ export class VetAppointmentService {
     if (!row) {
       throw new NotFoundException("Rendez-vous introuvable");
     }
-    const refundAmount =
-      amount ?? Number(row.blockedAmount ?? row.servicePrice ?? 0);
+    const paidAmount = Number(row.blockedAmount ?? row.servicePrice ?? 0);
+    const refundAmount = amount ?? paidAmount;
     if (!Number.isFinite(refundAmount) || refundAmount <= 0) {
       throw new BadRequestException("Montant remboursement invalide");
+    }
+    // Un remboursement ne peut pas créditer plus que le montant bloqué / facturé.
+    if (Number.isFinite(paidAmount) && paidAmount > 0 && refundAmount > paidAmount) {
+      throw new BadRequestException(
+        `Montant remboursement supérieur au montant payé (${paidAmount})`
+      );
     }
     await this.refundProducerToWallet(
       appointmentId,
