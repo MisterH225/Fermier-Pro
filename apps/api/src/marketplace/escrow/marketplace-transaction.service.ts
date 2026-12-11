@@ -31,7 +31,10 @@ import {
   escrowDeadlineAt,
   escrowTimeoutOutcomeKey
 } from "../../common/deadline-outcome";
-import { DistributedLockService } from "../../common/distributed-lock.service";
+import {
+  DistributedLockService,
+  type LockRunOutcome
+} from "../../common/distributed-lock.service";
 import { FarmAccessService } from "../../common/farm-access.service";
 import { capturePaymentError } from "../../common/sentry-payment.util";
 import { PrismaService } from "../../prisma/prisma.service";
@@ -68,6 +71,10 @@ import {
   type MarketplaceTransactionEvent
 } from "./transaction-state-machine";
 import { classifyIncompleteSettlement } from "./settlement-diagnostics.util";
+import {
+  SETTLEMENT_LOCK_TTL_MS,
+  settlementLockKey
+} from "./settlement-lock.util";
 import {
   type BuyerAnimalWeightRow,
   averageRetainedWeightKg,
@@ -2047,16 +2054,37 @@ export class MarketplaceTransactionService {
 
   /** Clôture escrow crédit après paiement du solde (avance + solde sur plateforme). */
   async settleCreditTransaction(transactionId: string): Promise<void> {
-    const acquired = await this.locks.withLock(
-      `settle-credit:${transactionId}`,
+    const outcome = await this.locks.withLockResult(
+      settlementLockKey({ id: transactionId, isCredit: true }),
       async () => {
         await this.runSettleCreditTransaction(transactionId);
-      }
+      },
+      SETTLEMENT_LOCK_TTL_MS
     );
-    if (!acquired) {
-      this.log.warn(
-        `settleCreditTransaction: verrou occupé pour ${transactionId}`
+    this.reportSettlementLockOutcome("settleCreditTransaction", transactionId, outcome);
+  }
+
+  /**
+   * busy : un autre settle tourne (normal). unavailable : Redis KO — le
+   * règlement n'a PAS eu lieu ; la tx reste reprenable (cron retryStuckSettlements
+   * + retry admin). Jamais silencieux.
+   */
+  private reportSettlementLockOutcome(
+    op: string,
+    transactionId: string,
+    outcome: LockRunOutcome
+  ): void {
+    if (outcome === "busy") {
+      this.log.warn(`${op}: verrou occupé pour ${transactionId}`);
+      return;
+    }
+    if (outcome === "unavailable") {
+      this.log.error(
+        `${op}: verrou indisponible (Redis) — règlement NON exécuté pour ${transactionId}, reprise automatique par le cron`
       );
+      capturePaymentError(`${op}: settlement skipped — lock unavailable`, {
+        transactionId
+      });
     }
   }
 
@@ -2375,15 +2403,14 @@ export class MarketplaceTransactionService {
   }
 
   async settleTransaction(transactionId: string): Promise<void> {
-    const acquired = await this.locks.withLock(
-      `settle:${transactionId}`,
+    const outcome = await this.locks.withLockResult(
+      settlementLockKey({ id: transactionId, isCredit: false }),
       async () => {
         await this.runSettleTransaction(transactionId);
-      }
+      },
+      SETTLEMENT_LOCK_TTL_MS
     );
-    if (!acquired) {
-      this.log.warn(`settleTransaction: verrou occupé pour ${transactionId}`);
-    }
+    this.reportSettlementLockOutcome("settleTransaction", transactionId, outcome);
   }
 
   private async runSettleTransaction(transactionId: string): Promise<void> {
