@@ -1,26 +1,36 @@
-/** Charte écran connexion (réf. maquette + logo Fermier Pro). */
+/**
+ * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
+ * Le vert « forêt » devient `semantic.brand.forest` (rampe verte de marque) ;
+ * le lime du logo reste une exception de marque. Voir `theme/THEME.md`.
+ */
+import { palette, radius, semantic, shapeRadius } from "./tokens";
+
+const { green } = palette;
+
+/** @deprecated Utiliser `semantic` / `semantic.brand` (theme/tokens). */
 export const authColors = {
-  background: "#FFFFFF",
-  forest: "#1B3B2E",
-  forestMuted: "#2E5344",
-  lime: "#C8F53D",
-  limePressed: "#B5E836",
-  border: "#E5E7EB",
-  placeholder: "#9CA3AF",
-  body: "#6B7280",
-  error: "#B91C1C",
-  success: "#166534",
-  white: "#FFFFFF",
-  brandGreen: "#2E9E5F",
-  warnSurface: "#FEF2F2",
-  warnBorder: "#FECACA",
-  surfaceSubtle: "#F8FAFC",
-  cardActiveBg: "#F4FAF6",
-  iconWrapBg: "#F0F4F2",
-  iconWrapActiveBg: "#E2F0E8"
+  background: semantic.surface,
+  forest: semantic.brand.forest,
+  forestMuted: semantic.brand.forestMuted,
+  lime: semantic.brand.lime,
+  limePressed: semantic.brand.limePressed,
+  border: semantic.border,
+  placeholder: semantic.textDisabled,
+  body: semantic.textMuted,
+  error: semantic.status.danger.solid,
+  success: semantic.status.success.onSoft,
+  white: semantic.textInverse,
+  brandGreen: semantic.accent,
+  warnSurface: semantic.status.danger.subtle,
+  warnBorder: semantic.status.danger.border,
+  surfaceSubtle: semantic.surfaceMuted,
+  cardActiveBg: green[50],
+  iconWrapBg: semantic.background,
+  iconWrapActiveBg: green[100]
 } as const;
 
+/** @deprecated Rayons partagés : utiliser `radius` / `shapeRadius` (theme/tokens). */
 export const authRadii = {
-  pill: 28,
-  input: 24
+  pill: radius.pill,
+  input: shapeRadius.input
 } as const;

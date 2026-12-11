@@ -1,59 +1,63 @@
+/**
+ * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
+ * Nouveau code : `semantic` + `roleAccents.buyer` + `shapeRadius` / `elevation`.
+ * Voir `theme/THEME.md`.
+ */
 import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
-import { mobileColors } from "./mobileTheme";
+import { elevation, fontSize, palette, radius, roleAccents, semantic, shapeRadius } from "./tokens";
 
+const { violet } = palette;
+const accent = roleAccents.buyer;
+const st = semantic.status;
+
+/** @deprecated Utiliser `semantic` / `roleAccents.buyer` (theme/tokens). */
 export const buyerColors = {
-  primary: "#7C3AED",
-  primarySoft: "#A78BFA",
-  primaryLight: "#F5F0FF",
-  primaryDark: "#5B21B6",
-  secondary: "#FAF7FF",
-  accent: "#A78BFA",
-  canvas: "#FAF7FF",
-  background: "#FFFFFF",
-  cardBg: "#FFFFFF",
-  onPrimary: mobileColors.onAccent,
-  textPrimary: mobileColors.textPrimary,
-  textSecondary: mobileColors.textSecondary,
-  textMuted: "#B0B8C4",
-  success: "#2E7D32",
-  warning: "#FF8C00",
-  danger: "#C2185B",
-  border: "rgba(124, 58, 237, 0.08)",
+  primary: accent.accent,
+  primarySoft: violet[400],
+  primaryLight: accent.accentSoft,
+  primaryDark: accent.accentStrong,
+  secondary: violet[50],
+  accent: violet[400],
+  canvas: semantic.background,
+  background: semantic.surface,
+  cardBg: semantic.surface,
+  onPrimary: accent.onAccent,
+  textPrimary: semantic.text,
+  textSecondary: semantic.textMuted,
+  textMuted: semantic.textSubtle,
+  success: st.success.solid,
+  warning: st.warning.solid,
+  danger: st.danger.solid,
+  border: semantic.border,
   /** Thumb Switch inactif (React Native Switch). */
-  switchThumbOff: "#f4f4f5",
-  modalScrim: "rgba(26, 29, 35, 0.4)",
-  /** Pastels KPI (alignés vetTheme / maquette) */
-  kpiBlue: "#E3F0FF",
-  kpiGreen: "#E8F8F0",
-  kpiAmber: "#FFF8E6",
-  kpiRose: "#FCE8F0",
+  switchThumbOff: semantic.background,
+  modalScrim: semantic.overlay,
+  /** Pastels KPI */
+  kpiBlue: st.info.soft,
+  kpiGreen: st.success.soft,
+  kpiAmber: st.warning.subtle,
+  kpiRose: st.danger.subtle,
   /** @deprecated alias — préférer kpiBlue */
-  kpiPurple: "#E3F0FF"
+  kpiPurple: st.info.soft
 } as const;
 
-export const buyerRadius = { card: 22, button: 16, pill: 999 } as const;
+/** @deprecated Rayons partagés : utiliser `shapeRadius` (theme/tokens). */
+export const buyerRadius = {
+  card: shapeRadius.card,
+  button: shapeRadius.button,
+  pill: radius.pill
+} as const;
 
+/** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const buyerShadow = {
-  card: {
-    shadowColor: "rgba(124, 58, 237, 0.2)",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 3
-  },
-  floating: {
-    shadowColor: "rgba(124, 58, 237, 0.25)",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 8
-  }
+  card: elevation.md,
+  floating: elevation.lg
 } as const;
 
 export const buyerStackScreenOptions: NativeStackNavigationOptions = {
   headerStyle: { backgroundColor: buyerColors.cardBg },
   headerTintColor: buyerColors.primary,
-  headerTitleStyle: { fontWeight: "700", fontSize: 17, color: buyerColors.textPrimary },
+  headerTitleStyle: { fontWeight: "700", fontSize: fontSize.lg, color: buyerColors.textPrimary },
   headerShadowVisible: false,
   headerBackTitle: "",
   contentStyle: { backgroundColor: buyerColors.canvas }
