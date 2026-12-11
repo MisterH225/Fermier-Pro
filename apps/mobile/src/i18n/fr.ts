@@ -5107,5 +5107,42 @@ export const fr = {
       optional: "Optionnel",
       starsHint: "Choisissez une note de 1 à 5"
     }
+  },
+  feedCompositionDetail: {
+    adjustment: {
+      title: "Ajustement proposé",
+      byline: "Par {{name}}",
+      bylineFallback: "Par votre vétérinaire",
+      current: "Actuel",
+      proposed: "Proposé",
+      energyDelta: "Énergie {{value}} %",
+      proteinDelta: "Protéines {{value}} pts",
+      fatRisk: "Risque de gras : l’énergie dépasse le plafond de ce stade.",
+      moreLines: "+{{count}} autres intrants",
+      apply: "Appliquer cette version",
+      applyA11yHint: "Remplace la ration actuelle. Le véto devra encore valider.",
+      reject: "Refuser",
+      rejectA11yHint: "Garde la ration actuelle et prévient le véto.",
+      producerHint: "Après application, votre vétérinaire doit encore valider.",
+      waitingProducer: "En attente de la décision du producteur.",
+      notFeasible: "Cette version n’est pas faisable — elle ne peut pas être appliquée.",
+      appliedTitle: "Version appliquée",
+      appliedBody: "La composition est mise à jour. Elle reste en revue : le véto doit encore valider.",
+      rejectConfirmTitle: "Refuser cette proposition ?",
+      rejectConfirmBody: "La ration actuelle sera conservée.",
+      rejectedTitle: "Proposition refusée",
+      rejectedBody: "Le véto a été prévenu.",
+      proposedTitle: "Ajustement proposé",
+      proposedBody: "Le producteur le voit sur cette composition et peut l’appliquer."
+    },
+    thread: {
+      title: "Derniers messages",
+      empty: "Aucun message pour l’instant.",
+      unavailable: "Messages indisponibles pour l’instant.",
+      loading: "Chargement des messages",
+      you: "Vous",
+      photo: "Photo",
+      messageA11y: "{{sender}}, {{time}} : {{text}}"
+    }
   }
 } as const;
