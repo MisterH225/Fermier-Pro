@@ -513,6 +513,7 @@ export function navigateFromGenericPushData(
     type === "feed_composition_vet_review" ||
     type === "feed_composition_vet_reviewed" ||
     type === "feed_composition_adjustment" ||
+    type === "feed_composition_adjustment_rejected" ||
     type === "feed_composition_validated" ||
     type === "feed_composition_review_cancelled"
   ) {
@@ -521,14 +522,11 @@ export function navigateFromGenericPushData(
     const roomId = str(data.roomId);
 
     /**
-     * Validation / revue : ouvrir le détail (ration complète + actions Valider).
-     * Ajustement proposé : rester dans le chat (bouton « Appliquer » sur la carte).
+     * Un seul écran d’action : le détail composition (véto et producteur).
+     * Ajustement proposé inclus — le producteur l’applique / le refuse depuis
+     * le détail. Le chat ne sert que de repli si la notif n’a pas de compositionId.
      */
-    if (
-      type !== "feed_composition_adjustment" &&
-      compositionId &&
-      farmId
-    ) {
+    if (compositionId && farmId) {
       nav.navigate("FeedCompositionDetail", {
         farmId,
         farmName: str(data.farmName) ?? "—",
@@ -542,15 +540,6 @@ export function navigateFromGenericPushData(
         roomId,
         headline: "Composition — avis véto",
         farmId: farmId ?? undefined
-      });
-      return true;
-    }
-
-    if (compositionId && farmId) {
-      nav.navigate("FeedCompositionDetail", {
-        farmId,
-        farmName: str(data.farmName) ?? "—",
-        compositionId
       });
       return true;
     }
