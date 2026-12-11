@@ -1,11 +1,28 @@
 import { createHmac } from "crypto";
-import { GeniusPayWebhookController } from "./geniuspay-webhook.controller";
+import {
+  GeniusPayWebhookController,
+  geniusPayWebhookDedupKey
+} from "./geniuspay-webhook.controller";
 
-describe("GeniusPayWebhookController — payouts marketplace", () => {
+describe("GeniusPayWebhookController — payouts marketplace + anti-rejeu", () => {
   const secret = "whsec_unit_test_secret";
   const onMarketplacePayoutCompleted = jest.fn();
   const completeWithdrawalFromPayoutWebhook = jest.fn();
   let originalSecret: string | undefined;
+  const claims = new Map<string, string>();
+  let lockUnavailable = false;
+  const locks = {
+    acquire: jest.fn(async (key: string) => {
+      if (lockUnavailable) return { status: "unavailable", error: "down" };
+      if (claims.has(key)) return { status: "busy" };
+      const token = `t-${claims.size + 1}`;
+      claims.set(key, token);
+      return { status: "acquired", token };
+    }),
+    releaseToken: jest.fn(async (key: string, token: string) => {
+      if (claims.get(key) === token) claims.delete(key);
+    })
+  };
 
   beforeAll(() => {
     originalSecret = process.env.GENIUSPAY_WEBHOOK_SECRET;
@@ -21,6 +38,8 @@ describe("GeniusPayWebhookController — payouts marketplace", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    claims.clear();
+    lockUnavailable = false;
     onMarketplacePayoutCompleted.mockResolvedValue(true);
     completeWithdrawalFromPayoutWebhook.mockResolvedValue(true);
   });
@@ -33,7 +52,8 @@ describe("GeniusPayWebhookController — payouts marketplace", () => {
       {} as never,
       {} as never,
       {} as never,
-      {} as never
+      {} as never,
+      locks as never
     );
   }
 
@@ -118,5 +138,90 @@ describe("GeniusPayWebhookController — payouts marketplace", () => {
       "PO-REF-1",
       "seller-1"
     );
+  });
+
+  describe("déduplication des livraisons (anti-rejeu)", () => {
+    it("rejeu de la même livraison signée : traitée une seule fois", async () => {
+      const controller = buildController();
+      jest
+        .spyOn(
+          (controller as unknown as { log: { warn: (m: string) => void } }).log,
+          "warn"
+        )
+        .mockImplementation(() => undefined);
+      const { req, ts, signature, event } = signedRequest(
+        payoutPayload("payout.completed", "wallet_withdraw")
+      );
+      await controller.handle(req, signature, ts, event);
+      const replay = await controller.handle(req, signature, ts, event);
+      expect(replay).toEqual({ ok: true, duplicate: true });
+      expect(completeWithdrawalFromPayoutWebhook).toHaveBeenCalledTimes(1);
+    });
+
+    it("livraisons concurrentes identiques : un seul traitement", async () => {
+      const controller = buildController();
+      jest
+        .spyOn(
+          (controller as unknown as { log: { warn: (m: string) => void } }).log,
+          "warn"
+        )
+        .mockImplementation(() => undefined);
+      const { req, ts, signature, event } = signedRequest(
+        payoutPayload("payout.completed", "wallet_withdraw")
+      );
+      await Promise.all([
+        controller.handle(req, signature, ts, event),
+        controller.handle(req, signature, ts, event)
+      ]);
+      expect(completeWithdrawalFromPayoutWebhook).toHaveBeenCalledTimes(1);
+    });
+
+    it("échec du traitement : réservation libérée, le retry GeniusPay est retraité", async () => {
+      completeWithdrawalFromPayoutWebhook
+        .mockRejectedValueOnce(new Error("DB down"))
+        .mockResolvedValueOnce(true);
+      const controller = buildController();
+      const { req, ts, signature, event } = signedRequest(
+        payoutPayload("payout.completed", "wallet_withdraw")
+      );
+      await expect(
+        controller.handle(req, signature, ts, event)
+      ).rejects.toThrow("DB down");
+      const retry = await controller.handle(req, signature, ts, event);
+      expect(retry).toEqual({ ok: true, completed: true });
+      expect(completeWithdrawalFromPayoutWebhook).toHaveBeenCalledTimes(2);
+    });
+
+    it("Redis indisponible : traitement quand même (handlers idempotents)", async () => {
+      lockUnavailable = true;
+      const { req, ts, signature, event } = signedRequest(
+        payoutPayload("payout.completed", "wallet_withdraw")
+      );
+      const res = await buildController().handle(req, signature, ts, event);
+      expect(res).toEqual({ ok: true, completed: true });
+    });
+
+    it("clé : id d'événement si présent, sinon hash du corps signé", () => {
+      expect(
+        geniusPayWebhookDedupKey({
+          event: "payment.success",
+          eventId: "evt-9",
+          timestamp: "1",
+          rawBody: Buffer.from("{}")
+        })
+      ).toBe("webhook:geniuspay:payment.success:evt-9");
+      const a = geniusPayWebhookDedupKey({
+        event: "payment.success",
+        timestamp: "1",
+        rawBody: Buffer.from('{"a":1}')
+      });
+      const b = geniusPayWebhookDedupKey({
+        event: "payment.success",
+        timestamp: "2",
+        rawBody: Buffer.from('{"a":1}')
+      });
+      expect(a).toMatch(/^webhook:geniuspay:sha256:/);
+      expect(a).not.toBe(b);
+    });
   });
 });

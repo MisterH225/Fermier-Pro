@@ -8,7 +8,9 @@ import {
   Req
 } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
+import { createHash } from "crypto";
 import type { Request } from "express";
+import { DistributedLockService } from "../../../common/distributed-lock.service";
 import { WithdrawalOrchestratorService } from "../../../wallet/withdrawal-orchestrator.service";
 import { WalletRailsService } from "../../../wallet/wallet-rails.service";
 import { MerchantSubscriptionBillingService } from "../../../merchant-shop/merchant-subscription-billing.service";
@@ -43,6 +45,33 @@ import { verifyGeniusPayWebhookSignature } from "./geniuspay-webhook.util";
 type RawBodyRequest = Request & { rawBody?: Buffer };
 
 /**
+ * Durée de rétention de la clé de déduplication : ≫ fenêtre anti-rejeu HMAC
+ * (300 s) pour couvrir les rejeux d'une même livraison signée.
+ */
+export const GENIUSPAY_WEBHOOK_DEDUP_TTL_MS = 24 * 60 * 60_000;
+
+/** Identifiant de livraison : id d'événement GeniusPay, sinon hash du corps signé. */
+export function geniusPayWebhookDedupKey(params: {
+  event: string;
+  eventId?: unknown;
+  timestamp?: string;
+  rawBody: Buffer;
+}): string {
+  const id =
+    typeof params.eventId === "string" || typeof params.eventId === "number"
+      ? String(params.eventId).trim()
+      : "";
+  if (id) {
+    return `webhook:geniuspay:${params.event || "unknown"}:${id}`;
+  }
+  const digest = createHash("sha256")
+    .update(`${params.timestamp ?? ""}.`)
+    .update(params.rawBody)
+    .digest("hex");
+  return `webhook:geniuspay:sha256:${digest}`;
+}
+
+/**
  * Webhook GeniusPay (source de vérité asynchrone pour escrow marketplace et recharge wallet).
  */
 @Controller("webhooks/geniuspay")
@@ -57,7 +86,8 @@ export class GeniusPayWebhookController {
     private readonly merchantBilling: MerchantSubscriptionBillingService,
     private readonly producerBilling: ProducerSubscriptionBillingService,
     private readonly merchantOrders: MerchantOrdersService,
-    private readonly compositionOrders: CompositionOrdersService
+    private readonly compositionOrders: CompositionOrdersService,
+    private readonly locks: DistributedLockService
   ) {}
 
   @Post()
@@ -92,6 +122,38 @@ export class GeniusPayWebhookController {
       return { ok: true, test: true };
     }
 
+    // Anti-rejeu : HMAC + fenêtre 300 s ne bloquent pas la ré-émission d'une
+    // même livraison signée dans la fenêtre. La plupart des handlers sont
+    // idempotents en séquentiel (statuts conditionnels, clés wallet uniques),
+    // mais pas sous livraisons concurrentes (ex. comptabilité retrait). On
+    // réserve l'id de livraison ; libéré si le traitement échoue (retry OK).
+    const dedupKey = geniusPayWebhookDedupKey({
+      event: webhookEvent,
+      eventId: body.id,
+      timestamp,
+      rawBody
+    });
+    const claim = await this.locks.acquire(
+      dedupKey,
+      GENIUSPAY_WEBHOOK_DEDUP_TTL_MS
+    );
+    if (claim.status === "busy") {
+      this.log.warn(`webhook GeniusPay déjà traité / en cours — ignoré (${dedupKey})`);
+      return { ok: true, duplicate: true };
+    }
+    // unavailable : Redis KO (déjà alerté) — on traite quand même, les
+    // handlers restant idempotents en séquentiel.
+    try {
+      return await this.dispatch(webhookEvent, body);
+    } catch (e) {
+      if (claim.status === "acquired") {
+        await this.locks.releaseToken(dedupKey, claim.token);
+      }
+      throw e;
+    }
+  }
+
+  private async dispatch(webhookEvent: string, body: GeniusPayWebhookPayload) {
     if (
       webhookEvent === "payout.completed" ||
       webhookEvent === "payout.failed" ||
