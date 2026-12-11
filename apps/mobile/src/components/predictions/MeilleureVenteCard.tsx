@@ -11,7 +11,7 @@ import {
   mobileTypography
 } from "../../theme/mobileTheme";
 import { formatCurrency, formatPredictionDate } from "./predictionFormatters";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   payload: FarmPredictionsPayload;
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   badgeText: { ...mobileTypography.meta, fontWeight: "600" },
   trendExpl: { ...mobileTypography.meta, color: mobileColors.textSecondary },
-  avoid: { ...mobileTypography.meta, color: uiNamedColors.cBA7517 },
+  avoid: { ...mobileTypography.meta, color: semantic.status.warning.text },
   cta: {
     marginTop: mobileSpacing.sm,
     backgroundColor: mobileColors.accent,

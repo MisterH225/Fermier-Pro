@@ -34,7 +34,7 @@ import type { RootStackParamList } from "../../types/navigation";
 import { OrderCard } from "./OrderCard";
 import { type OrderPalette } from "./orderTheme";
 import { useOrderPalette } from "../../hooks/useOrderPalette";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const SEGMENTS: OrdersHubUiSegment[] = [
   "action_required",
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: mobileRadius.sm,
     paddingHorizontal: 5,
-    backgroundColor: uiNamedColors.cDC2626,
+    backgroundColor: semantic.status.danger.solid,
     alignItems: "center",
     justifyContent: "center"
   },

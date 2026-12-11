@@ -5,6 +5,7 @@ import {
   mobileSpacing,
   mobileStatusSurfaces
 } from "../../theme/mobileTheme";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   compact?: boolean;
@@ -32,7 +33,7 @@ const styles = StyleSheet.create({
     backgroundColor: mobileStatusSurfaces.warningBg,
     borderRadius: mobileRadius.md,
     borderWidth: 1,
-    borderColor: "#F5D78E",
+    borderColor: semantic.status.warning.border,
     paddingHorizontal: mobileSpacing.md,
     paddingVertical: mobileSpacing.sm
   },

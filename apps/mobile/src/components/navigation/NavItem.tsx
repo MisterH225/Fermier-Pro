@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { mobileColors, mobileRadius, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type NavItemProps = {
   emoji: string;
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     minWidth: 16,
     height: 16,
     borderRadius: mobileRadius.sm,
-    backgroundColor: uiNamedColors.cE03131,
+    backgroundColor: semantic.status.danger.solid,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 3

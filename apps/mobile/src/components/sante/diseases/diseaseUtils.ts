@@ -6,7 +6,7 @@ import type {
 } from "../../../lib/api";
 import { animalDisplayTag } from "../../cheptel/animals/animalUtils";
 import { formatHealthDay } from "../healthUtils";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 export function diseaseDurationDays(
   occurredAt: string,
@@ -32,15 +32,15 @@ export function diseaseDurationLabel(
 
 export function diseaseSeverityColor(severity?: string | null): string {
   if (severity === "severe") {
-    return uiNamedColors.cDC2626;
+    return semantic.status.danger.solid;
   }
   if (severity === "moderate") {
-    return uiNamedColors.cF97316;
+    return semantic.dataviz.orange.solid;
   }
   if (severity === "mild") {
-    return uiNamedColors.c22C55E;
+    return semantic.status.success.vivid;
   }
-  return uiNamedColors.c64748B;
+  return semantic.dataviz.slate.solid;
 }
 
 export function diseaseDiagnosisLabel(record: FarmHealthRecordRowDto): string {

@@ -1,6 +1,70 @@
-# Échelles figées `mobileTheme` (cohérence visuelle)
+# Design tokens mobile (`theme/tokens`)
 
-## `mobileRadius` (5 valeurs)
+Source unique des couleurs, rayons, ombres, typo et espacements de l'app.
+Tout nouveau code importe depuis `theme/tokens` :
+
+```ts
+import { semantic, roleAccents, semanticForRole, spacing, radius, fontSize } from "../theme/tokens";
+```
+
+Les modules historiques (`mobileTheme`, `producerTheme`, `vetTheme`, `buyerTheme`,
+`merchantTheme`, `technicianTheme`, `marketplaceTheme`, `authTheme`, `profileTheme`,
+`tabColors`, `chartPalette`, `compositionUiTone`, `components/common/rolePalette`)
+sont des **adaptateurs `@deprecated`** : mêmes noms d'export, valeurs lues dans les
+tokens. Ne pas y ajouter de couleur ; migrer les écrans vers `semantic` au fil de l'eau.
+
+## Les trois couches de couleur
+
+```
+palette  ──▶  semantic  ──▶  roles
+(primitives)  (usages)       (accent par profil)
+```
+
+| Couche | Fichier | Contenu | Qui le lit |
+|--------|---------|---------|------------|
+| 1. `palette` | `tokens/palette.ts` | Rampes 50→900 : `neutral` (zinc), `green` (marque), `blue`, `violet`, `terracotta`, `orange`, `red`, `amber` ; teintes `categorical` (graphiques, alignées sur `apps/api/src/feed-stock/feed-type-colors.ts`) ; exceptions `brand` (lime du logo, Telegram) et `illustration` (cochon par défaut). | **Uniquement** `semantic.ts`, `roles.ts` et les adaptateurs. C'est le seul fichier de l'app autorisé à contenir des hex. |
+| 2. `semantic` | `tokens/semantic.ts` | Couleurs par usage : `background`, `surface`, `surfaceMuted`, `border`, `borderStrong`, `text`, `textStrong`, `textMuted`, `textSubtle`, `textDisabled`, `textInverse`, `overlay`, `focus`, `accent*`, `status.{success,warning,danger,info}.{solid,soft,subtle,border,onSolid,onSoft,text,vivid}`, `inverse.*` (bandeaux sombres), `dataviz.*` (séries et catégories), `brand.*`, `illustration.*`. | Écrans et composants. |
+| 3. `roles` | `tokens/roles.ts` | `roleAccents[role]` (producteur vert, vétérinaire bleu, acheteur violet, commerçant terracotta, technicien orange) et `semanticForRole(role)`. | Écrans dépendant du profil. |
+
+### Règle des rôles
+
+Un rôle ne surcharge **que** son accent : `accent`, `accentSoft`, `onAccent`
+(plus les variantes dérivées `accentStrong` / `accentMuted` et la série `chart`,
+calculées depuis la même rampe). Fond, surfaces, texte, bordures, statuts,
+rayons, ombres, typo et espacements sont **partagés** par tous les rôles.
+`semantic.accent` = accent producteur (rôle par défaut).
+
+### Statuts
+
+| Token | Rampe | Usage |
+|-------|-------|-------|
+| `solid` | 600 (700 pour warning) | bouton / pastille pleine, texte `onSolid` dessus |
+| `soft` | 100 | fond de badge / bannière, texte `onSoft` dessus |
+| `subtle` | 50 | fond très léger |
+| `border` | 300 | bordure d'un bloc `soft` / `subtle` |
+| `onSoft` | 800 | texte sur `soft` / `subtle` |
+| `text` | 700 | texte du statut sur `surface`, `background` ou `subtle` (erreur de champ, montant négatif) |
+| `vivid` | 500 | icône, point, jauge, trait — **pas pour du texte** |
+
+### Contraste
+
+`__tests__/tokensContrast.test.ts` vérifie WCAG AA (4,5:1) pour : `text`,
+`textStrong`, `textMuted`, `textSubtle` sur les trois fonds ; `onSolid`/`solid`,
+`onSoft`/`soft`/`subtle`, `solid` et `text` sur surface pour chaque statut ;
+textes `inverse.*` sur `inverse.surface` ; accent de chaque rôle sur blanc,
+`background` et `accentSoft`. `textDisabled` et `vivid` ne sont pas soumis à AA.
+
+## Échelles partagées (`tokens/scale.ts`)
+
+### `spacing` (padding / margin / gap)
+
+| Token | `xs` | `sm` | `md` | `lg` | `xl` | `xxl` |
+|-------|------|------|------|------|------|-------|
+| Valeur | 4 | 8 | 12 | 16 | 20 | 24 |
+
+`0` est toujours autorisé.
+
+### `radius` (5 valeurs) et `shapeRadius`
 
 | Token | Valeur | Remplace (arrondi au plus proche) |
 |-------|--------|-----------------------------------|
@@ -8,14 +72,16 @@
 | `md`  | 12     | 10–14, ancien `md` 14             |
 | `lg`  | 16     | 15–18                             |
 | `xl`  | 22     | 19–36 (cartes rôle buyer/merchant)|
-| `pill`| 999    | 99, 999, cercles plein            |
+| `pill`| 999    | 99, 999, cercles pleins           |
 
-Égalité de distance : on privilégie la valeur **supérieure** (ex. 10 → `md` 12, 14 → `lg` 16).
+Égalité de distance : on privilégie la valeur **supérieure** (ex. 10 → `md` 12,
+14 → `lg` 16). Un cercle (`width / 2`) s'écrit `radius.pill`.
 
-Les rayons de rôle (`vetRadius.card` 20, `buyerRadius.card` 22, etc.) restent
-sur le thème du rôle ; en migration hors rôle, 20 → `mobileRadius.xl` (22).
+`shapeRadius` fixe le rayon par composant, identique pour tous les rôles :
+`card` / `button` / `input` / `iconButton` = `lg`, `tile` = `md`, `chip` = `pill`,
+`sheet` = `xl`.
 
-## `mobileFontSize` (6 valeurs)
+### `fontSize` (6 valeurs), `fontWeight`, `typography`
 
 | Token | Valeur | Remplace (arrondi au plus proche) |
 |-------|--------|-----------------------------------|
@@ -26,6 +92,42 @@ sur le thème du rôle ; en migration hors rôle, 20 → `mobileRadius.xl` (22).
 | `xl`  | 22     | 19–24                             |
 | `xxl` | 28     | ≥25                               |
 
-`mobileTypography` s’aligne sur cette échelle :
-`meta` → `sm` 13, `body` → `md` 15, `cardTitle`/`sectionTitle` → `lg` 17,
-`title` → `xl` 22.
+`typography` : `meta` → `sm` 13, `body` → `md` 15, `cardTitle` / `sectionTitle`
+→ `lg` 17, `title` → `xl` 22.
+
+### `elevation`
+
+Une seule échelle d'ombre (`none`, `sm`, `md`, `lg`), couleur d'ombre neutre,
+partagée par tous les rôles.
+
+## Ajouter une couleur
+
+1. Chercher d'abord un token existant (`semantic.*`, `roleAccents.*`) : un écran
+   n'introduit jamais de hex.
+2. Si l'usage est nouveau, ajouter un token **sémantique** dans `semantic.ts`
+   qui pointe vers une teinte existante de `palette.ts` (nommer l'usage, pas la
+   couleur : `status.warning.text`, pas `brownish`).
+3. Seulement si aucune teinte de rampe ne convient : ajouter la teinte dans
+   `palette.ts` (dans une rampe, ou dans `categorical` / `brand` / `illustration`
+   avec un commentaire), puis l'exposer via `semantic.ts`.
+4. Si c'est une paire texte/fond, l'ajouter à `tokensContrast.test.ts`.
+5. Un accent de rôle ne se change que dans `roles.ts` (rampe + pas 600/700).
+
+## Garde-fou (`__tests__/designTokensGuard.test.ts`)
+
+Sur `screens/` et `components/` (hors `theme/`, tests, scripts, assets) :
+
+- aucun hex en dur ;
+- `borderRadius` et `fontSize` numériques uniquement dans les échelles ci-dessus ;
+- padding / margin / gap numériques hors échelle : la dette existante est figée
+  par fichier dans `__tests__/spacingBaseline.json`. Un fichier qui dépasse son
+  compte échoue ; un fichier qui le réduit impose de régénérer la baseline
+  (cliquet) :
+
+```sh
+cd apps/mobile
+UPDATE_SPACING_BASELINE=1 npx jest src/theme/__tests__/designTokensGuard.test.ts
+```
+
+Ne jamais régénérer la baseline pour faire passer une **hausse** : utiliser
+`spacing.*`.

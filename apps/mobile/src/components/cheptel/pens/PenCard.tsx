@@ -17,7 +17,7 @@ import {
 } from "./penUsageVisual";
 import { producerColors } from "../../../theme/producerTheme";
 import { marketplaceColors } from "../../../theme/marketplaceTheme";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 type Props = {
   pen: CheptelPenRowDto;
@@ -65,8 +65,8 @@ export function PenCard({
       : pen.sanitaryTag === "overcrowded"
         ? { bg: mobileStatusSurfaces.errorBg, icon: "warning-outline" as const, color: mobileColors.error }
         : pen.sanitaryTag === "alert"
-          ? { bg: uiNamedColors.cFFEDD5, icon: "alert-circle-outline" as const, color: marketplaceColors.pending }
-          : { bg: uiNamedColors.cF3F4F6, icon: "checkmark-circle-outline" as const, color: mobileColors.textSecondary };
+          ? { bg: semantic.dataviz.orange.soft, icon: "alert-circle-outline" as const, color: marketplaceColors.pending }
+          : { bg: semantic.background, icon: "checkmark-circle-outline" as const, color: mobileColors.textSecondary };
 
   const onDeletePress = () => {
     if (pen.occupancy > 0) {
@@ -213,8 +213,8 @@ export function PenCard({
           <Switch
             value={pen.isActive}
             onValueChange={(v) => onToggleActive(pen, v)}
-            trackColor={{ false: uiNamedColors.cD1D5DB, true: mobileColors.accentSoft }}
-            thumbColor={pen.isActive ? mobileColors.accent : uiNamedColors.cF4F4F5}
+            trackColor={{ false: semantic.borderStrong, true: mobileColors.accentSoft }}
+            thumbColor={pen.isActive ? mobileColors.accent : semantic.background}
           />
         </View>
       ) : null}

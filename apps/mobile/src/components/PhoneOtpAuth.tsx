@@ -23,7 +23,7 @@ import {
 import { getSupabase } from "../lib/supabase";
 import { authColors, authRadii } from "../theme/authTheme";
 import { mobileRadius, mobileFontSize } from "../theme/mobileTheme";
-import { uiNamedColors } from "../theme/uiNamedColors";
+import { semantic } from "../theme/tokens";
 
 const RESEND_COOLDOWN_SEC = 60;
 
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     gap: 12
   },
   countryRowOn: {
-    backgroundColor: uiNamedColors.cF0FDF4
+    backgroundColor: semantic.status.success.subtle
   },
   countryRowFlag: {
     fontSize: mobileFontSize.xxl

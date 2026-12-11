@@ -8,6 +8,7 @@ import {
   resolveMeteoHeaderPresentation
 } from "../meteoHeaderModel";
 import { buildProducerScorePillarsV1 } from "../meteoPillars";
+import { semantic } from "../../../theme/tokens";
 
 const mockNav = { navigate: jest.fn() };
 
@@ -87,7 +88,7 @@ describe("meteoHeaderModel", () => {
   it("état nouvelle → icône neutre sans teinte d'alerte", () => {
     const p = resolveMeteoHeaderPresentation({ score: 10, isNew: true });
     expect(p.isNew).toBe(true);
-    expect(p.tint).toBe("#9E9E9E");
+    expect(p.tint).toBe(semantic.textDisabled);
     expect(p.accessibilityLabel).toBe("Météo de confiance : Nouveau");
   });
 

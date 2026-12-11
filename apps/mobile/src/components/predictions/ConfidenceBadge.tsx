@@ -2,12 +2,12 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { confidenceLevel } from "./predictionFormatters";
 import { mobileRadius, mobileSpacing, mobileTypography } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const COLORS = {
-  high: uiNamedColors.c1D9E75,
-  medium: uiNamedColors.cBA7517,
-  low: uiNamedColors.cB4B2A9
+  high: semantic.status.success.vivid,
+  medium: semantic.status.warning.text,
+  low: semantic.textDisabled
 } as const;
 
 type Props = {

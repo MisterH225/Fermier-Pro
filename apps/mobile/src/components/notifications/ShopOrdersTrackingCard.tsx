@@ -29,7 +29,7 @@ import {
 import type { RootStackParamList } from "../../types/navigation";
 import { OrderStatusBadge } from "../orders";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   /** Conservé pour compatibilité des dashboards existants (non utilisé sur le fond carte). */
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   lineLeft: { borderTopRightRadius: 2, borderBottomRightRadius: 2 },
   lineRight: { borderTopLeftRadius: 2, borderBottomLeftRadius: 2 },
   lineDone: { backgroundColor: mobileColors.textPrimary },
-  lineIdle: { backgroundColor: uiNamedColors.cE5E7EB },
+  lineIdle: { backgroundColor: semantic.border },
   node: {
     width: 28,
     height: 28,
@@ -330,14 +330,14 @@ const styles = StyleSheet.create({
     justifyContent: "center"
   },
   nodeDone: { backgroundColor: mobileColors.textPrimary },
-  nodeIdle: { backgroundColor: uiNamedColors.cD1D5DB },
+  nodeIdle: { backgroundColor: semantic.borderStrong },
   stepLabel: {
     fontSize: mobileFontSize.sm,
     textAlign: "center",
     fontWeight: "700"
   },
   stepLabelActive: { color: mobileColors.textPrimary },
-  stepLabelIdle: { color: uiNamedColors.c9CA3AF, fontWeight: "600" },
+  stepLabelIdle: { color: semantic.textDisabled, fontWeight: "600" },
   stepTime: {
     fontSize: mobileFontSize.xs,
     color: mobileColors.textSecondary,

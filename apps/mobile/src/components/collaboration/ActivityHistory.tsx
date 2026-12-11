@@ -18,17 +18,17 @@ import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFont
 import { ActivityToggleHeader } from "./ActivityToggleHeader";
 import { MemberAvatar } from "./MemberAvatar";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const COLLAPSED_COUNT = 3;
 
 const MODULE_COLORS: Record<string, string> = {
-  cheptel: uiNamedColors.c1C7ED6,
+  cheptel: semantic.status.info.vivid,
   health: producerColors.primary,
-  finance: uiNamedColors.cF59F00,
-  stock: uiNamedColors.cE8590C,
-  gestation: uiNamedColors.c7E3FF2,
-  collaboration: uiNamedColors.c868E96
+  finance: semantic.status.warning.vivid,
+  stock: semantic.dataviz.orange.solid,
+  gestation: semantic.dataviz.violet.solid,
+  collaboration: semantic.dataviz.slate.solid
 };
 
 const ACTION_LABEL_FR: Record<string, string> = {

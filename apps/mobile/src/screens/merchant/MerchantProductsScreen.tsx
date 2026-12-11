@@ -45,6 +45,7 @@ import { canAccessMillFeatures } from "../../lib/merchantKind";
 import { hasMerchantShop } from "../../lib/merchantShop";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
 import { mobileSpacing, mobileColors, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
+import { semantic } from "../../theme/tokens";
 import type { RootStackParamList } from "../../types/navigation";
 
 type StatusFilter =
@@ -699,5 +700,5 @@ const styles = StyleSheet.create({
   },
   offerActions: { flexDirection: "row", gap: 16, marginTop: 6 },
   offerActionTx: { fontWeight: "700", color: merchantColors.primary },
-  offerActionDanger: { fontWeight: "700", color: "#B91C1C" }
+  offerActionDanger: { fontWeight: "700", color: semantic.status.danger.text }
 });

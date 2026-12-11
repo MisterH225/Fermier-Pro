@@ -4,6 +4,7 @@ import {
 } from "../compositionUiTone";
 import { vetColors } from "../vetTheme";
 import { mobileColors } from "../mobileTheme";
+import { semantic } from "../tokens";
 
 describe("compositionUiTone", () => {
   it("expose le bleu véto (pas le vert producteur)", () => {
@@ -24,9 +25,8 @@ describe("compositionUiTone", () => {
 });
 
 describe("vetColors contrast", () => {
-  it("texte secondaire plus sombre que l’ancien gris pâle", () => {
-    // #4A5568 doit rester nettement plus foncé que #8B95A8
-    expect(vetColors.textSecondary).toBe("#4A5568");
-    expect(vetColors.textMuted).toBe("#6B7280");
+  it("textes véto = textes sémantiques partagés (AA vérifié dans tokensContrast)", () => {
+    expect(vetColors.textSecondary).toBe(semantic.textMuted);
+    expect(vetColors.textMuted).toBe(semantic.textSubtle);
   });
 });

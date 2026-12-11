@@ -30,7 +30,7 @@ import { refreshFarmFeedQueries } from "../../lib/feedStockQuery";
 import type { TechQuickActionKey } from "../../lib/technicianPermissions";
 import { mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { techColors } from "../../theme/technicianTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type ActiveFarm = {
   farmId: string;
@@ -299,7 +299,7 @@ export function TechQuickActionModals({
 
 const styles = StyleSheet.create({
   loader: { marginVertical: mobileSpacing.lg },
-  err: { color: techColors.danger ?? uiNamedColors.cC2185B, padding: mobileSpacing.md },
+  err: { color: techColors.danger ?? semantic.status.danger.text, padding: mobileSpacing.md },
   empty: { ...mobileTypography.body, color: techColors.textSecondary, padding: mobileSpacing.md },
   vaccineList: { maxHeight: 360 },
   vaccineRowLast: { borderBottomWidth: 0 },

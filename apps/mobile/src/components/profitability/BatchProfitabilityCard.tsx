@@ -15,7 +15,7 @@ import {
   mobileTypography
 } from "../../theme/mobileTheme";
 import { merchantColors } from "../../theme/merchantTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   batch: BatchProfitabilityDto;
@@ -197,11 +197,11 @@ const styles = StyleSheet.create({
     borderRadius: mobileRadius.pill
   },
   badgeOpen: { backgroundColor: merchantColors.blueSoftBg },
-  badgeClosed: { backgroundColor: uiNamedColors.cE5E7EB },
+  badgeClosed: { backgroundColor: semantic.border },
   badgeText: { ...mobileTypography.meta, fontWeight: "700" },
   section: { marginTop: mobileSpacing.md },
   combinedSection: {
-    backgroundColor: uiNamedColors.cF0FDF4,
+    backgroundColor: semantic.status.success.subtle,
     borderRadius: mobileRadius.md,
     padding: mobileSpacing.sm,
     marginTop: mobileSpacing.sm

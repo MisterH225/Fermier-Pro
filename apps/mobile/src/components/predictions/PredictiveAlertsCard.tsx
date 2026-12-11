@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { FarmPredictionsPayload } from "../../lib/api/predictions";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 import {
   mobileColors,
   mobileRadius,
@@ -14,8 +14,8 @@ type Props = {
 
 const PRIORITY_COLOR = {
   high: mobileColors.error,
-  medium: uiNamedColors.cBA7517,
-  low: uiNamedColors.cB4B2A9
+  medium: semantic.status.warning.text,
+  low: semantic.textDisabled
 } as const;
 
 export function PredictiveAlertsCard({ payload }: Props) {

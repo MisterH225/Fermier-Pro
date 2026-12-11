@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { MarketplaceListingHealthData } from "../../lib/api";
 import { ExpandableSection, type ExpandableBadge } from "../common/ExpandableSection";
 import { mobileColors, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   healthData: MarketplaceListingHealthData;
@@ -25,12 +25,12 @@ function vaccineBadge(
       return {
         label: t("marketScreen.detail.health.vaccinesBadgeOverdue"),
         color: mobileStatusSurfaces.errorBg,
-        textColor: uiNamedColors.c991B1B
+        textColor: semantic.status.danger.onSoft
       };
     default:
       return {
         label: t("marketScreen.detail.health.vaccinesBadgeNone"),
-        color: uiNamedColors.cF3F4F6,
+        color: semantic.background,
         textColor: mobileColors.textSecondary
       };
   }

@@ -1,146 +1,145 @@
-import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
-import { mobileColors } from "./mobileTheme";
-
 /**
- * Thème producteur — formalise les couleurs déjà dominantes dans screens/
- * (vert accent + olive marketplace), sans nouvelle identité visuelle.
+ * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
+ * Nouveau code : `semantic` + `roleAccents.producer` + `shapeRadius` / `elevation`.
+ * Les anciennes teintes « olive » et pastels en dur sont ramenées sur la rampe
+ * verte de marque, les statuts et les teintes catégorielles. Voir `theme/SCALE.md`.
  */
+import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import {
+  elevation,
+  fontSize,
+  palette,
+  radius,
+  roleAccents,
+  semantic,
+  shapeRadius
+} from "./tokens";
+
+const { green, amber, red, orange, neutral, terracotta, violet, blue } = palette;
+const accent = roleAccents.producer;
+const dv = semantic.dataviz;
+const st = semantic.status;
+
+/** @deprecated Utiliser `semantic` / `roleAccents.producer` (theme/tokens). */
 export const producerColors = {
-  /** Vert producteur (mobileColors.accent — CTA / navigation). */
-  primary: mobileColors.accent,
-  primarySoft: "#7A9A3A",
-  primaryLight: mobileColors.accentSoft,
-  primaryMuted: "#DFE8C8",
-  primaryDark: "#3D5218",
-  /** Olive marketplace (annonces / listes producteur). */
-  olive: "#5D7A1F",
-  oliveDark: "#1F2910",
-  oliveMuted: "#6D745B",
-  oliveBorder: "#E0E4D4",
-  oliveBorderWarm: "#E8E4D4",
-  oliveWash: "#F0F5E4",
-  oliveWashSoft: "#EEF4DC",
-  oliveCanvas: "#F6F9E8",
-  oliveCard: "#FDFCF5",
-  oliveInk: "#4A5238",
-  oliveInkMuted: "#A8A99A",
-  oliveClosedText: "#6B5420",
+  /** Vert producteur (accent — CTA / navigation). */
+  primary: accent.accent,
+  primarySoft: green[400],
+  primaryLight: accent.accentSoft,
+  primaryMuted: accent.accentMuted,
+  primaryDark: green[800],
+  /** Ex-olive marketplace → rampe verte de marque. */
+  olive: green[700],
+  oliveDark: green[900],
+  oliveMuted: semantic.textMuted,
+  oliveBorder: semantic.border,
+  oliveBorderWarm: semantic.border,
+  oliveWash: green[50],
+  oliveWashSoft: green[50],
+  oliveCanvas: semantic.background,
+  oliveCard: semantic.surface,
+  oliveInk: neutral[700],
+  oliveInkMuted: semantic.textDisabled,
+  oliveClosedText: st.warning.onSoft,
   /** Chips filtre consultations / search. */
-  oliveChipBg: "#E8EFD9",
-  olivePlaceholder: "#9AA088",
-  oliveOnlineBg: "#E8F5E4",
-  oliveOnlineFg: "#2D5016",
-  oliveOnlineDot: "#43A047",
-  oliveNeutralBg: "#EDECE4",
-  oliveComposerBorder: "#4A6118",
-  oliveBannerBorder: "#D4E8D0",
-  dangerSoftBg: "#FDECEA",
-  errorSoftBg: "#FEF2F2",
-  secondary: "#F6F9E8",
-  accent: "#A34C24",
-  canvas: mobileColors.canvas,
-  background: mobileColors.background,
-  cardBg: mobileColors.background,
-  onPrimary: mobileColors.onAccent,
-  textPrimary: mobileColors.textPrimary,
-  textSecondary: mobileColors.textSecondary,
-  textMuted: "#A8A99A",
-  textTertiary: mobileColors.textTertiary,
-  success: mobileColors.success,
-  successDeep: "#15803D",
-  warning: mobileColors.warning,
-  warningDeep: "#B45309",
-  danger: mobileColors.error,
-  /** Rouge Material déjà répandu sur écrans producteur. */
-  dangerDeep: "#B00020",
-  dangerAlt: "#B42318",
-  border: mobileColors.border,
-  modalScrim: "rgba(17, 17, 17, 0.4)",
-  /** Pastels KPI / finance (déjà en dur sur écrans producteur). */
-  kpiBlue: "#E3F2FD",
-  kpiGreen: "#E8F5E9",
-  kpiAmber: "#FFF8E6",
-  kpiAmberSoft: "#FEF3C7",
-  kpiRose: "#FFEBEE",
-  kpiOlive: "#EEF4DC",
-  financeIndigoBg: "#E0E7FF",
-  financeIndigoText: "#3730A3",
-  chartOrange: "#F97316",
-  chartBlue: "#3B82F6",
-  chartYellow: "#EAB308",
-  chartGreen: "#22C55E",
-  /** Modules FarmDetail (couleurs déjà en dur par tuile). */
-  moduleTealBorder: "#4A90A4",
-  moduleTealBg: "#EEF6F8",
-  moduleIndigoBorder: "#6B7CB8",
-  moduleIndigoBg: "#F2F4FB",
-  moduleIndigoText: "#3D4D78",
-  moduleBrownBorder: "#A67C52",
-  moduleBrownText: "#5C4428",
-  moduleSlateBorder: "#6B6E9C",
-  moduleSlateBg: "#F4F4FB",
-  moduleSlateText: "#3A3D6B",
-  moduleLimeBorder: "#8FAA3C",
-  moduleLimeText: "#4D6318",
-  memberChipBg: "#EEF6D8",
-  memberChipBorder: "#C5D99A",
-  memberCardBorder: "#E8E6D8",
-  successMintBg: "#ECFDF5",
-  dangerStrong: "#B91C1C",
-  coralBorder: "#C47A6A",
+  oliveChipBg: green[100],
+  olivePlaceholder: semantic.textDisabled,
+  oliveOnlineBg: st.success.subtle,
+  oliveOnlineFg: st.success.onSoft,
+  oliveOnlineDot: green[500],
+  oliveNeutralBg: semantic.background,
+  oliveComposerBorder: green[700],
+  oliveBannerBorder: green[200],
+  dangerSoftBg: st.danger.soft,
+  errorSoftBg: st.danger.subtle,
+  secondary: green[50],
+  accent: terracotta[600],
+  canvas: semantic.background,
+  background: semantic.surface,
+  cardBg: semantic.surface,
+  onPrimary: accent.onAccent,
+  textPrimary: semantic.text,
+  textSecondary: semantic.textMuted,
+  textMuted: semantic.textSubtle,
+  textTertiary: semantic.textMuted,
+  success: st.success.solid,
+  successDeep: green[700],
+  warning: st.warning.solid,
+  warningDeep: amber[700],
+  danger: st.danger.solid,
+  dangerDeep: red[700],
+  dangerAlt: red[700],
+  border: semantic.border,
+  modalScrim: semantic.overlay,
+  /** Pastels KPI / finance. */
+  kpiBlue: st.info.soft,
+  kpiGreen: st.success.soft,
+  kpiAmber: st.warning.subtle,
+  kpiAmberSoft: st.warning.soft,
+  kpiRose: st.danger.subtle,
+  kpiOlive: green[50],
+  financeIndigoBg: dv.indigo.soft,
+  financeIndigoText: dv.indigo.solid,
+  chartOrange: dv.orange.solid,
+  chartBlue: dv.blue.solid,
+  chartYellow: dv.yellow.solid,
+  chartGreen: dv.green.solid,
+  /** Modules FarmDetail. */
+  moduleTealBorder: dv.teal.solid,
+  moduleTealBg: dv.teal.soft,
+  moduleIndigoBorder: dv.indigo.solid,
+  moduleIndigoBg: dv.indigo.soft,
+  moduleIndigoText: semantic.text,
+  moduleBrownBorder: amber[700],
+  moduleBrownText: semantic.text,
+  moduleSlateBorder: dv.slate.solid,
+  moduleSlateBg: dv.slate.soft,
+  moduleSlateText: semantic.text,
+  moduleLimeBorder: green[400],
+  moduleLimeText: green[800],
+  memberChipBg: green[50],
+  memberChipBorder: green[200],
+  memberCardBorder: semantic.border,
+  successMintBg: st.success.subtle,
+  dangerStrong: red[700],
+  coralBorder: terracotta[300],
   /** Marque Telegram (écran Support). */
-  telegram: "#229ED9",
-  telegramSoft: "#229ED918",
-  visitHighlightBg: "#EFF6FF",
-  visitHighlightBorder: "#BFDBFE",
-  healthPink: "#E91E8C",
-  healthPurpleBg: "#EDE7F6",
-  healthPurple: "#6A1B9A",
-  scoreGood: "#6BCB77",
-  scoreMid: "#FFB84D",
-  scoreLow: "#FF8C5A",
-  scoreIconBg: "#FFF4D6",
-  chartDisease: "#E24B4A",
-  chartAccident: "#BA7517",
-  chartUnknown: "#888780",
-  chartOther: "#4A90D9",
-  chartOk: "#1D9E75",
-  settingsGreen: "#1A7F37",
-  cguSoftBg: "#E2F0E8",
-  warnOrange: "#C2410C"
+  telegram: semantic.brand.telegram,
+  telegramSoft: `${semantic.brand.telegram}18`,
+  visitHighlightBg: st.info.subtle,
+  visitHighlightBorder: blue[200],
+  healthPink: dv.pink.solid,
+  healthPurpleBg: violet[100],
+  healthPurple: violet[800],
+  scoreGood: green[400],
+  scoreMid: amber[400],
+  scoreLow: orange[400],
+  scoreIconBg: st.warning.subtle,
+  chartDisease: dv.red.solid,
+  chartAccident: dv.yellow.solid,
+  chartUnknown: dv.slate.solid,
+  chartOther: dv.blue.solid,
+  chartOk: dv.teal.solid,
+  settingsGreen: accent.accent,
+  cguSoftBg: green[100],
+  warnOrange: orange[700]
 } as const;
 
+/** @deprecated Rayons partagés : utiliser `shapeRadius` / `radius` (theme/tokens). */
 export const producerRadius = {
-  card: 16,
-  button: 16,
-  search: 16,
-  pill: 999,
-  day: 12,
-  iconBtn: 16
+  card: shapeRadius.card,
+  button: shapeRadius.button,
+  search: shapeRadius.input,
+  pill: radius.pill,
+  day: radius.md,
+  iconBtn: shapeRadius.iconButton
 } as const;
 
+/** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const producerShadow = {
-  card: {
-    shadowColor: "#1F2910",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3
-  },
-  floating: {
-    shadowColor: "#1F2910",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 8
-  },
-  soft: {
-    shadowColor: producerColors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2
-  }
+  card: elevation.md,
+  floating: elevation.lg,
+  soft: elevation.sm
 } as const;
 
 /** En-tête stack + fond des écrans producteur. */
@@ -149,7 +148,7 @@ export const producerStackScreenOptions: NativeStackNavigationOptions = {
   headerTintColor: producerColors.primary,
   headerTitleStyle: {
     fontWeight: "700",
-    fontSize: 17,
+    fontSize: fontSize.lg,
     color: producerColors.textPrimary
   },
   headerShadowVisible: false,

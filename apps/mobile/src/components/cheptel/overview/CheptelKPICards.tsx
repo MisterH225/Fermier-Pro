@@ -4,7 +4,7 @@ import Svg, { Path, Rect } from "react-native-svg";
 import type { CheptelOverviewDto } from "../../../lib/api";
 import { mobileColors, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileKpiPalette, mobileRadius, mobileFontSize } from "../../../theme/mobileTheme";
 import { merchantColors } from "../../../theme/merchantTheme";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 type Props = {
   overview: CheptelOverviewDto | undefined;
@@ -104,15 +104,15 @@ export function CheptelKPICards({ overview }: Props) {
       key: "nursing",
       icon: "🍼",
       bg: merchantColors.roseSoftBg,
-      accent: uiNamedColors.cEC407A,
+      accent: semantic.dataviz.pink.solid,
       labelKey: "cheptel.kpiNursing",
       unitKey: "health.diseases.unitSubjects",
       fullWidth: true,
       value: (o) => String(o.kpis.nursingCount ?? 0),
       widget: (o) =>
         miniDonut(
-          [{ value: o.kpis.nursingCount ?? 0, color: uiNamedColors.cEC407A }],
-          uiNamedColors.cEC407A
+          [{ value: o.kpis.nursingCount ?? 0, color: semantic.dataviz.pink.solid }],
+          semantic.dataviz.pink.solid
         )
     },
     {
@@ -127,7 +127,7 @@ export function CheptelKPICards({ overview }: Props) {
         miniDonut(
           (o.miniWidgets?.categoryDonut ?? []).map((s, i) => ({
             value: s.count,
-            color: [mobileKpiPalette.gestation.accent, uiNamedColors.c4ECDC4, uiNamedColors.c45B7D1, uiNamedColors.c96CEB4][i % 4]!
+            color: [mobileKpiPalette.gestation.accent, semantic.dataviz.teal.muted, semantic.dataviz.cyan.solid, semantic.dataviz.green.muted][i % 4]!
           })),
           mobileKpiPalette.gestation.accent
         )
@@ -136,7 +136,7 @@ export function CheptelKPICards({ overview }: Props) {
       key: "breeding",
       icon: "🐽",
       bg: merchantColors.roseSoftBg,
-      accent: uiNamedColors.cE91E8C,
+      accent: semantic.dataviz.pink.solid,
       labelKey: "cheptel.kpiBreedingFemales",
       unitKey: "cheptel.kpiUnitSows",
       value: (o) => String(o.kpis.breedingFemalesCount ?? "—"),
@@ -144,9 +144,9 @@ export function CheptelKPICards({ overview }: Props) {
         miniDonut(
           (o.miniWidgets?.breedingDonut ?? []).map((s) => ({
             value: s.count,
-            color: s.label === "gestating" ? uiNamedColors.cE91E8C : uiNamedColors.cF8BBD0
+            color: s.label === "gestating" ? semantic.dataviz.pink.solid : semantic.dataviz.pink.muted
           })),
-          uiNamedColors.cE91E8C
+          semantic.dataviz.pink.solid
         )
     },
     {
@@ -172,8 +172,8 @@ export function CheptelKPICards({ overview }: Props) {
     {
       key: "occupancy",
       icon: "🏠",
-      bg: uiNamedColors.cEDE7F6,
-      accent: uiNamedColors.c6A1B9A,
+      bg: semantic.dataviz.violet.soft,
+      accent: semantic.dataviz.violet.solid,
       labelKey: "cheptel.occupancy",
       value: (o) =>
         o.kpis.occupancyRate != null ? `${o.kpis.occupancyRate}%` : "—",
@@ -181,9 +181,9 @@ export function CheptelKPICards({ overview }: Props) {
         miniDonut(
           (o.miniWidgets?.occupancyDonut ?? []).map((s) => ({
             value: s.count,
-            color: s.label === "occupied" ? uiNamedColors.c6A1B9A : uiNamedColors.cD1C4E9
+            color: s.label === "occupied" ? semantic.dataviz.violet.solid : semantic.dataviz.violet.muted
           })),
-          uiNamedColors.c6A1B9A
+          semantic.dataviz.violet.solid
         )
     },
     {

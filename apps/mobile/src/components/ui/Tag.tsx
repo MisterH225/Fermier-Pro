@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { mobileColors, mobileRadius, mobileSpacing, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type TagTone = "neutral" | "success" | "warning" | "danger";
 
@@ -34,8 +34,8 @@ const styles = StyleSheet.create({
 const toneBoxStyles = StyleSheet.create({
   neutral: { backgroundColor: mobileColors.surfaceMuted },
   success: { backgroundColor: producerColors.primaryLight },
-  warning: { backgroundColor: uiNamedColors.cFEF6E6 },
-  danger: { backgroundColor: uiNamedColors.cFDECEC }
+  warning: { backgroundColor: semantic.status.warning.subtle },
+  danger: { backgroundColor: semantic.status.danger.subtle }
 });
 
 const toneTextStyles = StyleSheet.create({

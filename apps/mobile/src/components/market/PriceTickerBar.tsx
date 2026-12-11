@@ -5,7 +5,7 @@ import { mobileSpacing, mobileTypography, mobileRadius, mobileFontSize } from ".
 import type { PigPriceIndexTickerDto } from "../../lib/api";
 import { producerColors } from "../../theme/producerTheme";
 import { vetColors } from "../../theme/vetTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   data: PigPriceIndexTickerDto | undefined;
@@ -16,11 +16,11 @@ function variationLabel(
   flatLabel: string
 ): { text: string; color: string } {
   if (v == null || !Number.isFinite(v)) {
-    return { text: flatLabel, color: uiNamedColors.c868E96 };
+    return { text: flatLabel, color: semantic.textSubtle };
   }
   const sign = v > 0 ? "+" : "";
   const emoji = v > 0 ? "📈" : v < 0 ? "📉" : "➡️";
-  const color = v > 0 ? producerColors.primary : v < 0 ? uiNamedColors.cE03131 : uiNamedColors.c868E96;
+  const color = v > 0 ? producerColors.primary : v < 0 ? semantic.status.danger.solid : semantic.textSubtle;
   return { text: `${sign}${v.toFixed(1)}% ${emoji}`, color };
 }
 
@@ -86,5 +86,5 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", gap: mobileSpacing.lg, paddingHorizontal: mobileSpacing.md },
   chip: { paddingRight: mobileSpacing.lg },
-  chipText: { ...mobileTypography.meta, color: uiNamedColors.cE9ECEF, fontSize: mobileFontSize.sm }
+  chipText: { ...mobileTypography.meta, color: semantic.inverse.textMuted, fontSize: mobileFontSize.sm }
 });

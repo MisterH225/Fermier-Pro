@@ -10,7 +10,7 @@ import {
 import { fetchVetVisitQuotes, respondVetVisitQuote } from "../../lib/api";
 import { formatFarmMoney } from "../../lib/formatMoney";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   farmId: string;
@@ -100,12 +100,12 @@ const styles = StyleSheet.create({
     marginBottom: mobileSpacing.sm
   },
   card: {
-    backgroundColor: uiNamedColors.cEFF6FF,
+    backgroundColor: semantic.status.info.subtle,
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.md,
     marginBottom: mobileSpacing.sm,
     borderWidth: 1,
-    borderColor: uiNamedColors.cBFDBFE
+    borderColor: semantic.status.info.soft
   },
   vet: { fontWeight: "700", fontSize: mobileFontSize.lg },
   meta: { ...mobileTypography.meta, color: mobileColors.textSecondary, marginTop: 4 },

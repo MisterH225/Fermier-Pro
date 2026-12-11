@@ -14,7 +14,7 @@ import { ensureDirectChatRoom, fetchVetPublicProfile } from "../../lib/api";
 import { mobileColors, mobileSpacing, mobileTypography, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import { BaseModal } from "../modals/BaseModal";
 import { useRolePalette } from "../../hooks/useRolePalette";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 import { TrustMeteoBadge } from "../meteo/TrustMeteoBadge";
 
 type Props = {
@@ -308,10 +308,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: mobileSpacing.sm
   },
-  verified: { color: uiNamedColors.c059669, fontWeight: "700" },
+  verified: { color: semantic.status.success.solid, fontWeight: "700" },
   pending: { color: mobileColors.textSecondary },
   availability: { fontWeight: "700", fontSize: mobileFontSize.sm },
-  availabilityOn: { color: uiNamedColors.c059669 },
+  availabilityOn: { color: semantic.status.success.solid },
   availabilityOff: { color: mobileColors.textSecondary },
   meta: { ...mobileTypography.meta, color: mobileColors.textSecondary },
   visits: {
