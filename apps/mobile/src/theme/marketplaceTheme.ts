@@ -1,7 +1,7 @@
 /**
  * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
  * L'ancienne charte « olive » est ramenée sur la rampe verte de marque et les
- * statuts partagés. Nouveau code : `semantic` (theme/tokens). Voir `theme/THEME.md`.
+ * statuts partagés. Nouveau code : `semantic` (theme/tokens). Voir `theme/SCALE.md`.
  */
 import { palette, semantic } from "./tokens";
 

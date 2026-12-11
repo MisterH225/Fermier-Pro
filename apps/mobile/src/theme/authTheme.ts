@@ -1,7 +1,7 @@
 /**
  * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
  * Le vert « forêt » devient `semantic.brand.forest` (rampe verte de marque) ;
- * le lime du logo reste une exception de marque. Voir `theme/THEME.md`.
+ * le lime du logo reste une exception de marque. Voir `theme/SCALE.md`.
  */
 import { palette, radius, semantic, shapeRadius } from "./tokens";
 

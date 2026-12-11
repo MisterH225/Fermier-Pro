@@ -13,7 +13,7 @@
  *   ou d'illustration documentées.
  *
  * Les écrans ne lisent JAMAIS ce fichier directement : ils passent par
- * `semantic` / `roleAccents` (voir `theme/THEME.md`).
+ * `semantic` / `roleAccents` (voir `theme/SCALE.md`).
  */
 
 export type Ramp = {

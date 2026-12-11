@@ -6,7 +6,7 @@
  *   roles    → surcharge d'accent par profil
  *   scale    → espacements, rayons, typo, élévation (partagés)
  *
- * Voir `theme/THEME.md`.
+ * Voir `theme/SCALE.md`.
  */
 export { palette } from "./palette";
 export type { Ramp } from "./palette";

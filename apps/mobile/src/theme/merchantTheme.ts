@@ -1,7 +1,7 @@
 /**
  * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
  * Nouveau code : `semantic` + `roleAccents.merchant` + `shapeRadius` / `elevation`.
- * Voir `theme/THEME.md`.
+ * Voir `theme/SCALE.md`.
  */
 import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import { elevation, palette, radius, roleAccents, semantic, shapeRadius } from "./tokens";

@@ -2,7 +2,7 @@
  * Palette unifiée des sous-onglets (SubMenuTabs / TabSelector).
  * Identique sur toute l'app, tous modules, tous profils.
  *
- * @deprecated Adaptateur — dérivé de `theme/tokens`. Voir `theme/THEME.md`.
+ * @deprecated Adaptateur — dérivé de `theme/tokens`. Voir `theme/SCALE.md`.
  */
 import { palette, semantic } from "./tokens";
 

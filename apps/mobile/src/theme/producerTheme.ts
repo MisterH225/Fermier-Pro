@@ -2,7 +2,7 @@
  * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
  * Nouveau code : `semantic` + `roleAccents.producer` + `shapeRadius` / `elevation`.
  * Les anciennes teintes « olive » et pastels en dur sont ramenées sur la rampe
- * verte de marque, les statuts et les teintes catégorielles. Voir `theme/THEME.md`.
+ * verte de marque, les statuts et les teintes catégorielles. Voir `theme/SCALE.md`.
  */
 import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import {

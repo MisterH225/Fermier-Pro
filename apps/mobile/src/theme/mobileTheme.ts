@@ -1,7 +1,7 @@
 /**
  * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
  * Nouveau code : `import { semantic, spacing, radius, fontSize, typography, elevation } from "theme/tokens"`.
- * Voir `theme/THEME.md`.
+ * Voir `theme/SCALE.md`.
  */
 import {
   elevation,

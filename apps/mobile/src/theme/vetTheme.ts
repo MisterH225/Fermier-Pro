@@ -2,7 +2,7 @@
  * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
  * Nouveau code : `semantic` + `roleAccents.veterinarian` + `shapeRadius` / `elevation`.
  * Le rôle véto ne surcharge plus que l'accent bleu ; fonds, textes, statuts,
- * rayons, ombres et typo sont partagés. Voir `theme/THEME.md`.
+ * rayons, ombres et typo sont partagés. Voir `theme/SCALE.md`.
  */
 import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import {
