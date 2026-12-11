@@ -95,6 +95,23 @@ export type ExplainCompositionResponse = {
   usage: { inputTokens: number; outputTokens: number } | null;
 };
 
+/** Proposition d'ajustement véto encore ouverte (status proposed). */
+export type CompositionOpenAdjustmentDto = {
+  proposalId: string;
+  chatMessageId: string | null;
+  proposedByUserId: string;
+  proposedByName: string | null;
+  comment: string | null;
+  ration: FeedRationLineDto[];
+  nutritionResult: FeedNutritionResultDto | null;
+  totalCostXof: number;
+  feasible: boolean;
+  fatRiskAlert: boolean;
+  energyChangePct: number | null;
+  crudeProteinDeltaPct: number | null;
+  createdAt: string;
+};
+
 export type SavedCompositionDto = {
   id: string;
   farmId: string;
@@ -117,6 +134,8 @@ export type SavedCompositionDto = {
   vetConsultationId?: string | null;
   vetReviewedByName?: string | null;
   farmName?: string;
+  /** Renseigné par GET détail uniquement (vet_review). */
+  openAdjustment?: CompositionOpenAdjustmentDto | null;
 };
 
 export type FarmCompositionVetDto = {
