@@ -4,9 +4,11 @@ import {
   MarketplacePaymentMethod,
   Prisma
 } from "@prisma/client";
+import { capturePaymentError } from "../../common/sentry-payment.util";
 import { FeatureFlagService } from "../../config-client/feature-flags.service";
 import { UserWalletService } from "../../wallet/user-wallet.service";
 import { PrismaService } from "../../prisma/prisma.service";
+import { fundMovementIdempotencyKey } from "./fund-movement-idempotency.util";
 import {
   MOBILE_MONEY_GATEWAY,
   type MobileMoneyGateway,
@@ -301,17 +303,72 @@ export class EscrowService {
     providerRef: string | null,
     note: string
   ): Promise<void> {
-    await this.prisma.marketplaceFundMovement.create({
-      data: {
+    const idempotencyKey = fundMovementIdempotencyKey(
+      { transactionId },
+      kind,
+      providerRef
+    );
+    const created = await this.createMovementIdempotent(
+      {
         transactionId,
         kind,
         amount: new Prisma.Decimal(amount),
         currency,
         providerRef,
-        note
+        note,
+        idempotencyKey
+      },
+      `tx=${transactionId}`
+    );
+    if (created) {
+      this.log.log(`[${kind}] tx=${transactionId} amount=${amount} ${currency}`);
+    }
+  }
+
+  /**
+   * Insert protégé par l'index unique idempotencyKey (course check-then-insert).
+   * Conflit avec le même montant : mouvement déjà journalisé (le versement
+   * aval est lui-même idempotent : clé GeniusPay / wallet) → no-op.
+   * Conflit avec un montant différent : anomalie (possible double mouvement)
+   * → log.error + Sentry, sans throw (le versement a déjà eu lieu ; relancer
+   * le settle pourrait en déclencher un autre).
+   */
+  private async createMovementIdempotent(
+    data: Prisma.MarketplaceFundMovementUncheckedCreateInput,
+    scopeLabel: string
+  ): Promise<boolean> {
+    try {
+      await this.prisma.marketplaceFundMovement.create({ data });
+      return true;
+    } catch (e) {
+      if (
+        !data.idempotencyKey ||
+        !(
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+          e.code === "P2002"
+        )
+      ) {
+        throw e;
       }
-    });
-    this.log.log(`[${kind}] tx=${transactionId} amount=${amount} ${currency}`);
+      const existing = await this.prisma.marketplaceFundMovement.findUnique({
+        where: { idempotencyKey: data.idempotencyKey },
+        select: { amount: true }
+      });
+      const amount = Number(data.amount);
+      if (existing && Math.abs(Number(existing.amount) - amount) <= 1) {
+        this.log.warn(
+          `[${data.kind}] ${scopeLabel} déjà journalisé (${data.idempotencyKey}) — idempotent`
+        );
+        return false;
+      }
+      const msg = `[${data.kind}] ${scopeLabel} conflit idempotence ${data.idempotencyKey}: existant=${existing ? Number(existing.amount) : "?"} nouveau=${amount}`;
+      this.log.error(`${msg} — possible double mouvement, revue manuelle`);
+      capturePaymentError(`fund_movement_conflict: ${msg}`, {
+        transactionId:
+          typeof data.transactionId === "string" ? data.transactionId : undefined
+      });
+      return false;
+    }
   }
 
   /**
@@ -480,18 +537,27 @@ export class EscrowService {
     providerRef: string | null,
     note: string
   ): Promise<void> {
-    await this.prisma.marketplaceFundMovement.create({
-      data: {
+    const idempotencyKey = fundMovementIdempotencyKey(
+      { compositionOrderId },
+      kind,
+      providerRef
+    );
+    const created = await this.createMovementIdempotent(
+      {
         compositionOrderId,
         kind,
         amount: new Prisma.Decimal(amount),
         currency,
         providerRef,
-        note
-      }
-    });
-    this.log.log(
-      `[${kind}] composition=${compositionOrderId} amount=${amount} ${currency}`
+        note,
+        idempotencyKey
+      },
+      `composition=${compositionOrderId}`
     );
+    if (created) {
+      this.log.log(
+        `[${kind}] composition=${compositionOrderId} amount=${amount} ${currency}`
+      );
+    }
   }
 }
