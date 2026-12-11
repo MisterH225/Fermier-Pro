@@ -214,6 +214,11 @@ export const TRANSACTION_TRANSITIONS: readonly TransitionDefinition[] = [
     to: MarketplaceTransactionStatus.TRANSACTION_CLOSED,
     actors: ["system"]
   },
+  // Crédit depuis WEIGHT_VALIDATED : chemin « confirmation du solde par le
+  // vendeur » (credit-offers.service confirmBalanceReceived), déclencheur
+  // listé par AGENTS.md (invariant 4). Il verse le vendeur AVANT expédition /
+  // réception — décision métier à confirmer (audit escrow déc. 2026), non
+  // modifiée ici faute de preuve que ce soit un bug.
   {
     from: MarketplaceTransactionStatus.WEIGHT_VALIDATED,
     event: "CREDIT_TRANSACTION_SETTLED",
