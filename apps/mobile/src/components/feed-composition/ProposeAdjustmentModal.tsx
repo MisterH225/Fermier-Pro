@@ -36,6 +36,7 @@ import {
   mobileRadius,
   mobileSpacing
 } from "../../theme/mobileTheme";
+import { semantic } from "../../theme/tokens";
 
 type IngredientHit = {
   id: string;
@@ -496,12 +497,12 @@ const styles = StyleSheet.create({
   previewDelta: { marginTop: 4, fontWeight: "600", fontSize: mobileFontSize.sm },
   fatRisk: {
     marginTop: 4,
-    color: "#B45309",
+    color: semantic.status.warning.text,
     fontWeight: "700",
     fontSize: mobileFontSize.sm
   },
   error: {
-    color: "#B91C1C",
+    color: semantic.status.danger.text,
     fontWeight: "600",
     fontSize: mobileFontSize.sm
   },

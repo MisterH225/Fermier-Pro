@@ -12,10 +12,10 @@ export const TRUST_LEVEL_PRESENTATION: Record<
   TrustScoreLevel,
   TrustLevelPresentation
 > = {
-  ensoleille: { id: "ensoleille", icon: "☀️", tint: "#FB8C00" },
-  eclaircies: { id: "eclaircies", icon: "🌤️", tint: "#43A047" },
-  nuageux: { id: "nuageux", icon: "☁️", tint: "#90A4AE" },
-  orageux: { id: "orageux", icon: "⛈️", tint: "#546E7A" },
+  ensoleille: { id: "ensoleille", icon: "☀️", tint: semantic.status.warning.vivid },
+  eclaircies: { id: "eclaircies", icon: "🌤️", tint: semantic.dataviz.green.solid },
+  nuageux: { id: "nuageux", icon: "☁️", tint: semantic.textDisabled },
+  orageux: { id: "orageux", icon: "⛈️", tint: semantic.dataviz.slate.solid },
   nouvelle: { id: "nouvelle", icon: "🌤️", tint: semantic.textDisabled }
 };
 

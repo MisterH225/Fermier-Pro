@@ -40,6 +40,7 @@ import {
   mobileTypography
 } from "../../theme/mobileTheme";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
+import { semantic } from "../../theme/tokens";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -457,7 +458,7 @@ const styles = StyleSheet.create({
     alignItems: "center"
   },
   dangerBtnTx: {
-    color: "#B91C1C",
+    color: semantic.status.danger.text,
     fontWeight: "700",
     fontSize: mobileFontSize.md
   }

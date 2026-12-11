@@ -16,6 +16,7 @@ import {
   mobileSpacing,
   mobileStatusSurfaces
 } from "../../theme/mobileTheme";
+import { semantic } from "../../theme/tokens";
 import type { RootStackParamList } from "../../types/navigation";
 
 type Props = {
@@ -281,7 +282,7 @@ const styles = StyleSheet.create({
   },
   fatRisk: {
     marginTop: 4,
-    color: "#B45309",
+    color: semantic.status.warning.text,
     fontWeight: "700",
     fontSize: mobileFontSize.sm
   }
