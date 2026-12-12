@@ -276,11 +276,26 @@ export type HealthMapZone = {
   topDiseases?: Array<{ name: string; count: number }>;
 };
 
+export type HealthMapAlertCandidate = {
+  id: string;
+  label: string;
+  level: HealthMapGranularity;
+  farmsInAlertWindow: number;
+  casesInAlertWindow: number;
+  topDiseases: Array<{ name: string; count: number }>;
+  threshold: number;
+  alertPeriodDays: number;
+};
+
 export type HealthMapDto = {
   mode?: "aggregated";
   periodDays: number;
   granularity: HealthMapGranularity;
   truncated?: boolean;
+  /** Suspicions jamais closes depuis plus de 60 j (exclues des compteurs). */
+  staleActiveCount?: number;
+  /** Superadmin seulement : zones au-dessus du seuil, rien n'est diffusé. */
+  alertCandidates?: HealthMapAlertCandidate[];
   zones: HealthMapZone[];
   regions?: Array<{
     country: string;
@@ -1875,6 +1890,11 @@ export async function fetchHealthMap(
     periodDays: Number(raw.periodDays ?? periodDays),
     granularity: (raw.granularity as HealthMapGranularity) ?? granularity,
     truncated: raw.truncated === true,
+    staleActiveCount:
+      typeof raw.staleActiveCount === "number" ? raw.staleActiveCount : 0,
+    alertCandidates: Array.isArray(raw.alertCandidates)
+      ? (raw.alertCandidates as HealthMapAlertCandidate[])
+      : undefined,
     zones,
     regions: Array.isArray(raw.regions)
       ? (raw.regions as HealthMapDto["regions"])

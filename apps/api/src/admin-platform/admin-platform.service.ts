@@ -55,6 +55,13 @@ import {
   type PrivacyHealthMapZone
 } from "./institution-privacy.util";
 import { normalizeDiagnosis } from "./region-stats-p28.util";
+import {
+  isCountedAsActive,
+  isStaleActive,
+  selectAlertCandidates,
+  staleActiveCutoff,
+  type HealthMapAlertCandidate
+} from "./health-map-rules";
 
 export type HealthMapOutputMode = "detailed" | "aggregated";
 
@@ -88,6 +95,10 @@ export type HealthMapDetailedResponse = {
   periodDays: number;
   granularity: HealthMapGranularity;
   truncated: boolean;
+  /** Suspicions « actives » non closes depuis plus de 60 j (exclues des compteurs). */
+  staleActiveCount: number;
+  /** Zones au-dessus du seuil, à examiner avant toute alerte (rien n'est diffusé). */
+  alertCandidates: HealthMapAlertCandidate[];
   zones: HealthMapDetailedZone[];
   regions: Array<{
     country: string;
@@ -104,6 +115,7 @@ export type HealthMapAggregatedResponse = {
   periodDays: number;
   granularity: HealthMapGranularity;
   truncated: boolean;
+  staleActiveCount: number;
   zones: PrivacyHealthMapZone[];
 };
 
@@ -676,13 +688,16 @@ export class AdminPlatformService {
     const diagnosisNorm = diagnosisFilter?.trim()
       ? normalizeDiagnosis(diagnosisFilter)
       : null;
+    const staleSince = staleActiveCutoff();
+    // La fenêtre d'alerte ne doit pas dépendre de la période choisie à l'écran.
+    const fetchSince = alertSince < since ? alertSince : since;
 
     const fetchedRows = await this.prisma.farmHealthRecord.findMany({
       where: {
         kind: FarmHealthRecordKind.disease,
         OR: [
           { disease: { caseStatus: FarmDiseaseCaseStatus.active } },
-          { occurredAt: { gte: since } }
+          { occurredAt: { gte: fetchSince } }
         ],
         farm: {
           OR: [{ latitude: { not: null } }, { address: { not: null } }]
@@ -756,6 +771,7 @@ export class AdminPlatformService {
       activeCases: number;
       totalCasesInPeriod: number;
       casesInAlertWindow: number;
+      farmsInAlertWindow: Set<string>;
       diseases: Map<string, number>;
       farms: Set<string>;
       latSum: number;
@@ -780,6 +796,7 @@ export class AdminPlatformService {
         activeCases: 0,
         totalCasesInPeriod: 0,
         casesInAlertWindow: 0,
+        farmsInAlertWindow: new Set<string>(),
         diseases: new Map<string, number>(),
         farms: new Set<string>(),
         latSum: 0,
@@ -803,6 +820,8 @@ export class AdminPlatformService {
       sectorLabel: string | null;
     }> = [];
 
+    let staleActiveCount = 0;
+
     for (const r of rows) {
       const loc = resolveFarmLocation({
         address: r.farm.address,
@@ -818,27 +837,43 @@ export class AdminPlatformService {
         continue;
       }
 
+      const statusActive =
+        r.disease?.caseStatus === FarmDiseaseCaseStatus.active;
+      if (isStaleActive(statusActive, r.occurredAt, staleSince)) {
+        staleActiveCount += 1;
+      }
+      const isActive = isCountedAsActive(
+        statusActive,
+        r.occurredAt,
+        staleSince
+      );
+      const inPeriod = r.occurredAt >= since;
+      const inAlertWindow = r.occurredAt >= alertSince;
+      if (!inPeriod && !isActive && !inAlertWindow) {
+        continue;
+      }
+
       const departmentRef = r.farm.departmentCode
         ? departmentRefByCode.get(r.farm.departmentCode) ?? null
         : null;
       const zoneKey = buildZoneKey(granularity, loc, departmentRef);
       const bucket = ensureZone(zoneKey);
-      const inPeriod = r.occurredAt >= since;
-      const isActive =
-        r.disease?.caseStatus === FarmDiseaseCaseStatus.active;
 
       if (inPeriod) {
         bucket.totalCasesInPeriod += 1;
         const label = r.disease?.diagnosis?.trim() || "Autre";
         bucket.diseases.set(label, (bucket.diseases.get(label) ?? 0) + 1);
       }
-      if (r.occurredAt >= alertSince) {
+      if (inAlertWindow) {
         bucket.casesInAlertWindow += 1;
+        bucket.farmsInAlertWindow.add(r.farmId);
       }
       if (isActive) {
         bucket.activeCases += 1;
       }
-      bucket.farms.add(r.farmId);
+      if (inPeriod || isActive) {
+        bucket.farms.add(r.farmId);
+      }
       if (loc.lat != null && loc.lng != null) {
         bucket.latSum += loc.lat;
         bucket.lngSum += loc.lng;
@@ -897,17 +932,20 @@ export class AdminPlatformService {
       })
       .filter((z) => z.activeCases > 0 || z.totalCasesInPeriod > 0);
 
-    await this.maybeCreateAutoSanitaryAlerts(
-      zones.map((z) => {
-        const bucket = zoneMap.get(z.id);
-        return {
-          id: z.id,
-          label: z.label,
-          level: z.level,
-          casesInAlertWindow: bucket?.casesInAlertWindow ?? 0,
-          topDiseases: z.topDiseases
-        };
-      }),
+    // Plus aucune alerte créée ni diffusée pendant la lecture de la carte :
+    // les zones au-dessus du seuil sont proposées au superadmin, qui décide.
+    const alertCandidates = selectAlertCandidates(
+      [...zoneMap.values()].map((b) => ({
+        id: b.id,
+        label: b.label,
+        level: b.level,
+        farmsInAlertWindow: b.farmsInAlertWindow.size,
+        casesInAlertWindow: b.casesInAlertWindow,
+        topDiseases: [...b.diseases.entries()]
+          .sort((a, c) => c[1] - a[1])
+          .slice(0, 3)
+          .map(([name, count]) => ({ name, count }))
+      })),
       settings
     );
 
@@ -917,6 +955,7 @@ export class AdminPlatformService {
         periodDays,
         granularity,
         truncated,
+        staleActiveCount,
         zones: maskLowHealthMapZones(
           zones.map((z) => ({
             zoneId: z.id,
@@ -938,12 +977,14 @@ export class AdminPlatformService {
     // Rétrocompatibilité : `regions` = agrégation pays
     const countryZones = granularity === "country"
       ? zones
-      : await this.buildCountryZonesFromRecords(rows, scope, since);
+      : await this.buildCountryZonesFromRecords(rows, scope, since, staleSince);
 
     return {
       periodDays,
       granularity,
       truncated,
+      staleActiveCount,
+      alertCandidates,
       zones,
       regions: countryZones.map((z) => ({
         country: z.label,
@@ -974,7 +1015,8 @@ export class AdminPlatformService {
       } | null;
     }>,
     scope: ReturnType<typeof scopeBoundsFor>,
-    since: Date
+    since: Date,
+    staleSince: Date
   ) {
     const byCountry = new Map<
       string,
@@ -999,6 +1041,15 @@ export class AdminPlatformService {
       if (!farmMatchesScope(loc, scope)) {
         continue;
       }
+      const isActive = isCountedAsActive(
+        r.disease?.caseStatus === FarmDiseaseCaseStatus.active,
+        r.occurredAt,
+        staleSince
+      );
+      const inPeriod = r.occurredAt >= since;
+      if (!inPeriod && !isActive) {
+        continue;
+      }
       const country = loc.geo.country;
       const bucket = byCountry.get(country) ?? {
         label: country,
@@ -1007,12 +1058,12 @@ export class AdminPlatformService {
         diseases: new Map<string, number>(),
         farms: new Set<string>()
       };
-      if (r.occurredAt >= since) {
+      if (inPeriod) {
         bucket.totalCasesInPeriod += 1;
         const label = r.disease?.diagnosis?.trim() || "Autre";
         bucket.diseases.set(label, (bucket.diseases.get(label) ?? 0) + 1);
       }
-      if (r.disease?.caseStatus === FarmDiseaseCaseStatus.active) {
+      if (isActive) {
         bucket.activeCases += 1;
       }
       bucket.farms.add(r.farmId);
@@ -1029,84 +1080,6 @@ export class AdminPlatformService {
         .slice(0, 3)
         .map(([name, count]) => ({ name, count }))
     }));
-  }
-
-  private async maybeCreateAutoSanitaryAlerts(
-    zones: Array<{
-      id: string;
-      label: string;
-      level: HealthMapGranularity;
-      casesInAlertWindow: number;
-      topDiseases: Array<{ name: string; count: number }>;
-    }>,
-    settings: {
-      alertCaseThreshold: number;
-      alertPeriodDays: number;
-      alertDefaultLevel: string;
-    }
-  ) {
-    if (settings.alertCaseThreshold <= 0) {
-      return;
-    }
-
-    const candidates = zones.filter(
-      (z) =>
-        z.level === "sector" &&
-        z.casesInAlertWindow >= settings.alertCaseThreshold
-    );
-    if (candidates.length === 0) {
-      return;
-    }
-
-    const existing = await this.prisma.sanitaryAlert.findMany({
-      where: {
-        isActive: true,
-        alertType: "auto",
-        regionCode: { in: candidates.map((z) => z.id) }
-      },
-      select: { regionCode: true }
-    });
-    const existingIds = new Set(
-      existing.map((e) => e.regionCode).filter(Boolean) as string[]
-    );
-
-    for (const zone of candidates) {
-      if (existingIds.has(zone.id)) {
-        continue;
-      }
-      const top = zone.topDiseases[0]?.name ?? "maladies diverses";
-      const level =
-        settings.alertDefaultLevel === "critical" ||
-        settings.alertDefaultLevel === "info" ||
-        settings.alertDefaultLevel === "warning"
-          ? settings.alertDefaultLevel
-          : "warning";
-
-      const alert = await this.prisma.sanitaryAlert.create({
-        data: {
-          zoneName: zone.label,
-          regionCode: zone.id,
-          alertType: "auto",
-          level,
-          diseaseName: top,
-          caseCount: zone.casesInAlertWindow,
-          message: `Seuil sanitaire dépassé : ${zone.casesInAlertWindow} cas signalés sur ${settings.alertPeriodDays} j dans ${zone.label} (seuil ${settings.alertCaseThreshold}). Maladie dominante : ${top}.`,
-          createdBy: null
-        }
-      });
-
-      const title =
-        level === "critical"
-          ? "Alerte sanitaire automatique — critique"
-          : "Alerte sanitaire automatique";
-      void this.push
-        .broadcast(title, alert.message.slice(0, 160), {
-          route: "FarmHealth",
-          alertId: alert.id,
-          level
-        })
-        .catch(() => undefined);
-    }
   }
 
   async getStats(period: "month" | "quarter" | "year" = "month") {
@@ -1441,11 +1414,35 @@ export class AdminPlatformService {
     return this.platformSettings.getAdminSettingsView();
   }
 
-  async listSanitaryAlerts(activeOnly = true) {
+  async listSanitaryAlerts(
+    activeOnly = true,
+    options: { manualOnly?: boolean } = {}
+  ) {
     return this.prisma.sanitaryAlert.findMany({
-      where: activeOnly ? { isActive: true } : {},
+      where: {
+        ...(activeOnly ? { isActive: true } : {}),
+        ...(options.manualOnly ? { alertType: { not: "auto" } } : {})
+      },
       orderBy: { createdAt: "desc" },
       take: 100
+    });
+  }
+
+  /** Clôture une alerte (elle disparaît des alertes actives). */
+  async resolveSanitaryAlert(id: string) {
+    const existing = await this.prisma.sanitaryAlert.findUnique({
+      where: { id },
+      select: { id: true, isActive: true }
+    });
+    if (!existing) {
+      throw new NotFoundException("Alerte introuvable");
+    }
+    if (!existing.isActive) {
+      return this.prisma.sanitaryAlert.findUnique({ where: { id } });
+    }
+    return this.prisma.sanitaryAlert.update({
+      where: { id },
+      data: { isActive: false, resolvedAt: new Date() }
     });
   }
 

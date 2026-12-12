@@ -44,6 +44,8 @@ const HealthMapbox = dynamic(
 
 const PERIODS = ["7", "30", "90", "365"] as const;
 const GRANULARITIES = ["sector", "city", "department", "country"] as const;
+/** Vue institution : secteur et ville permettraient d'identifier une ferme. */
+const AGGREGATED_GRANULARITIES = ["department", "country"] as const;
 
 type PeriodKey = (typeof PERIODS)[number];
 
@@ -72,8 +74,18 @@ export default function CarteSanitairePage() {
   const { token, ready } = useAdminToken();
   const { viewAsInstitutionId, isPreviewActive } = useInstitutionPreview();
   const [periodKey, setPeriodKey] = useState<PeriodKey>("30");
-  const [granularity, setGranularity] =
-    useState<HealthMapGranularity>("sector");
+  const institutionView = profile?.role === "institution" || isPreviewActive;
+  const [granularity, setGranularity] = useState<HealthMapGranularity>(
+    institutionView ? "department" : "sector"
+  );
+  useEffect(() => {
+    if (
+      institutionView &&
+      !(AGGREGATED_GRANULARITIES as readonly string[]).includes(granularity)
+    ) {
+      setGranularity("department");
+    }
+  }, [institutionView, granularity]);
   const [diagnosisFilter, setDiagnosisFilter] = useState<string>("");
   const [diagnosisOptions, setDiagnosisOptions] = useState<string[]>([]);
   const periodDays = periodToDays(periodKey);
@@ -190,7 +202,7 @@ export default function CarteSanitairePage() {
               label={(d) => t(`periods.${d}` as "periods.30")}
             />
             <FilterPills
-              items={GRANULARITIES}
+              items={institutionView ? AGGREGATED_GRANULARITIES : GRANULARITIES}
               value={granularity}
               onChange={setGranularity}
               label={(g) => t(`granularity.${g}` as "granularity.sector")}
@@ -221,6 +233,39 @@ export default function CarteSanitairePage() {
       {error ? (
         <Card className="border-destructive/40 bg-destructive/5">
           <CardContent className="py-4 text-sm text-destructive">{error}</CardContent>
+        </Card>
+      ) : null}
+
+      <p className="text-xs text-muted-foreground border rounded-lg px-3 py-2">
+        {t("dataCaveat")}
+      </p>
+
+      {data?.staleActiveCount ? (
+        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          {t("staleActive", { count: data.staleActiveCount })}
+        </p>
+      ) : null}
+
+      {!isAggregated && (data?.alertCandidates ?? []).length > 0 ? (
+        <Card className="border-amber-200 bg-amber-50/60">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">{t("candidatesTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground mb-2">{t("candidatesHint")}</p>
+            <ul className="space-y-1 text-sm">
+              {data!.alertCandidates!.map((c) => (
+                <li key={c.id}>
+                  {t("candidateLine", {
+                    zone: c.label,
+                    farms: c.farmsInAlertWindow,
+                    cases: c.casesInAlertWindow,
+                    days: c.alertPeriodDays
+                  })}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
         </Card>
       ) : null}
 
