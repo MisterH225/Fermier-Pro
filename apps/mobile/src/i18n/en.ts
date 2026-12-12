@@ -872,9 +872,9 @@ export const en = {
         payDirect: "The balance is paid directly to the seller.",
         payDirectBefore: "Balance to pay directly to the seller before {{date}}.",
         defaultConfirmTitle: "Report unpaid balance?",
-        defaultConfirmBody: "The buyer will lose credit access and their weather score will drop. This cannot be undone.",
+        defaultConfirmBody: "The buyer's purchases will be suspended and their weather score will drop. They can contest it. If you receive the balance later, you can lift it.",
         defaultConfirmAction: "Report",
-        defaultSuccess: "Unpaid balance reported. The buyer can no longer buy on credit.",
+        defaultSuccess: "Unpaid balance reported. The buyer's purchases are suspended.",
         confirmedSuccess: "Credit purchase settled."
       },
       dashboard: {
@@ -884,6 +884,38 @@ export const en = {
         transactions: "{{count}} credit purchase(s)",
         onTime: "{{count}} on-time payment(s)",
         late: "{{count}} late payment(s)"
+      },
+      defaults: {
+        suspendedTitle: "Purchases suspended",
+        suspendedBody: "A seller reported an unpaid balance. Pay the seller directly and they will lift it. If this is a mistake, contest it.",
+        suspendedShort: "Your purchases are suspended (unpaid balance). See details",
+        buyerTitle: "My unpaid balances",
+        sellerTitle: "Unpaid balances I reported",
+        amount: "{{amount}} for \"{{title}}\"",
+        declaredOn: "Reported on {{date}}",
+        contestUntil: "You can contest until {{date}}",
+        status: {
+          active: "Unpaid",
+          contested: "Contested, under review",
+          upheld: "Upheld after review",
+          overturned: "Cancelled after review",
+          lifted: "Lifted: balance received"
+        },
+        yourReason: "Your contest: {{reason}}",
+        buyerReason: "Buyer's contest: {{reason}}",
+        reviewNotes: "Team note: {{notes}}",
+        contest: "Contest this unpaid balance",
+        contestTitle: "Contest the unpaid balance",
+        contestPlaceholder: "Explain why (e.g. paid in cash on Dec 10, receipt available)",
+        contestHint: "You can contest only once. The Fermier Pro team will review it.",
+        contestSubmit: "Send contest",
+        contestTooShort: "Explain in at least 10 characters.",
+        contestSuccess: "Contest sent. The seller has been notified and the team will review it.",
+        lift: "I finally received the balance",
+        liftConfirmTitle: "Lift the unpaid balance?",
+        liftConfirmBody: "Confirm the buyer paid you the balance. Their purchases will reopen if they have no other unpaid balance.",
+        liftConfirmAction: "Lift",
+        liftSuccess: "Unpaid balance lifted. The sale is closed."
       }
     },
     transferModal: {

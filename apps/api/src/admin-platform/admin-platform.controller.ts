@@ -52,6 +52,11 @@ import { PigPriceIndexService } from "../market/pig-price-index.service";
 import { ResolveDeliveryDisputeDto } from "../marketplace/dto/resolve-delivery-dispute.dto";
 import { MarketplaceTransactionService } from "../marketplace/escrow/marketplace-transaction.service";
 import { ListingsService } from "../marketplace/listings.service";
+import {
+  CreditDefaultsService,
+  type AdminCreditDefaultFilter
+} from "../marketplace/credit/credit-defaults.service";
+import { ReviewCreditDefaultDto } from "../marketplace/credit/dto/credit-payment.dto";
 import { ReceiptService } from "../marketplace/receipts/receipt.service";
 import { VetAppointmentService } from "../vet-appointments/vet-appointment.service";
 import { ProducerScoreService } from "../producer-score/producer-score.service";
@@ -110,7 +115,8 @@ export class AdminPlatformController {
     private readonly merchantSubscriptions: AdminMerchantSubscriptionsService,
     private readonly producerSubscriptions: AdminProducerSubscriptionsService,
     private readonly regionStats: RegionStatsService,
-    private readonly institutionReports: InstitutionReportService
+    private readonly institutionReports: InstitutionReportService,
+    private readonly creditDefaults: CreditDefaultsService
   ) {}
 
   /** Superadmin opérationnel : chiffres bruts. Institution / aperçu : k-anonymat. */
@@ -832,6 +838,22 @@ export class AdminPlatformController {
     @Body() body: ResolveDeliveryDisputeDto
   ) {
     return this.marketplaceTransactions.resolveDeliveryDispute(admin.id, id, body);
+  }
+
+  @Get("marketplace/credit-defaults")
+  adminListCreditDefaults(@Query("status") status?: string) {
+    const filter: AdminCreditDefaultFilter =
+      status === "active" || status === "all" ? status : "contested";
+    return this.creditDefaults.adminList(filter);
+  }
+
+  @Post("marketplace/credit-defaults/:id/review")
+  adminReviewCreditDefault(
+    @CurrentUser() admin: User,
+    @Param("id") id: string,
+    @Body() body: ReviewCreditDefaultDto
+  ) {
+    return this.creditDefaults.adminReview(admin, id, body.outcome, body.notes);
   }
 
   @Post("marketplace/transactions/:id/arbitrate")

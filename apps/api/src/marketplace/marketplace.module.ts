@@ -28,6 +28,7 @@ import { MarketplaceCronService } from "./marketplace-cron.service";
 import { SuperAdminGuard } from "../admin-platform/super-admin.guard";
 import { BuyerProfileDetectorService } from "./buyer-profile-detector.service";
 import { CreditCronService } from "./credit/credit-cron.service";
+import { CreditDefaultsService } from "./credit/credit-defaults.service";
 import { CreditOffersController } from "./credit/credit-offers.controller";
 import { CreditOffersService } from "./credit/credit-offers.service";
 import { CreditScoreService } from "./credit/credit-score.service";
@@ -89,6 +90,7 @@ import { FeedFormulationModule } from "../feed-formulation/feed-formulation.modu
     BuyerProfileDetectorService,
     CreditScoreService,
     CreditOffersService,
+    CreditDefaultsService,
     CreditCronService,
     OrdersProjectionService
   ],
@@ -100,6 +102,7 @@ import { FeedFormulationModule } from "../feed-formulation/feed-formulation.modu
     ReceiptService,
     CreditOffersService,
     CreditScoreService,
+    CreditDefaultsService,
     EscrowService,
     OrdersProjectionService
   ]

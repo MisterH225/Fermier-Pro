@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -11,6 +11,10 @@ import {
 } from "react-native";
 import { CreditScoreBadge } from "../../components/marketplace/CreditScoreBadge";
 import { BalanceTrackingCard } from "../../components/marketplace/BalanceTrackingCard";
+import {
+  CREDIT_DEFAULTS_QUERY_KEYS,
+  CreditDefaultsSection
+} from "../../components/marketplace/CreditDefaultsSection";
 import { useSession } from "../../context/SessionContext";
 import { useBottomInset } from "../../hooks/useBottomInset";
 import { fetchCreditPendingOffers, fetchMyCreditScore } from "../../lib/api";
@@ -29,6 +33,7 @@ export function CreditDashboardScreen(_props: Props) {
   const { t } = useTranslation();
   const bottomInset = useBottomInset();
   const { accessToken, activeProfileId } = useSession();
+  const queryClient = useQueryClient();
 
   const scoreQ = useQuery({
     queryKey: ["myCreditScore", activeProfileId],
@@ -79,6 +84,12 @@ export function CreditDashboardScreen(_props: Props) {
           onRefresh={() => {
             void scoreQ.refetch();
             void pendingQ.refetch();
+            void queryClient.invalidateQueries({
+              queryKey: [CREDIT_DEFAULTS_QUERY_KEYS.mine]
+            });
+            void queryClient.invalidateQueries({
+              queryKey: [CREDIT_DEFAULTS_QUERY_KEYS.seller]
+            });
           }}
           tintColor={mobileColors.accent}
         />
@@ -112,6 +123,8 @@ export function CreditDashboardScreen(_props: Props) {
           <Text style={styles.blocked}>{t("marketScreen.creditModal.blocked")}</Text>
         ) : null}
       </View>
+
+      <CreditDefaultsSection />
 
       <Text style={styles.sectionTitle}>
         {t("marketScreen.credit.dashboard.pendingTitle")}

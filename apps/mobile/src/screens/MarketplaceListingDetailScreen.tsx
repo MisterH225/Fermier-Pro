@@ -71,7 +71,8 @@ import {
   postMarketplaceOffer,
   postMarketplaceCreditOffer,
   publishMarketplaceListing,
-  renewMarketplaceListing
+  renewMarketplaceListing,
+  fetchMyCreditDefaults
 } from "../lib/api";
 import {
   listingStatusLabel,
@@ -205,6 +206,14 @@ export function MarketplaceListingDetailScreen({
     queryFn: () => fetchMyCreditScore(accessToken!, activeProfileId),
     enabled: Boolean(accessToken) && clientFeatures.marketplace
   });
+
+  // Impayé crédit actif : achats suspendus (l'API refuse aussi, code dédié).
+  const creditDefaultsQ = useQuery({
+    queryKey: ["myCreditDefaults", activeProfileId],
+    queryFn: () => fetchMyCreditDefaults(accessToken!, activeProfileId),
+    enabled: Boolean(accessToken) && clientFeatures.marketplace
+  });
+  const buyingSuspended = creditDefaultsQ.data?.suspended === true;
 
   const creditProposalMutation = useMutation({
     mutationFn: (input: {
@@ -383,7 +392,7 @@ export function MarketplaceListingDetailScreen({
   const headcount = listingDisplayHeadcount(L);
   const perHead = flatPrice ? flatListingUnitPrice(L) : null;
   const canSubmitOffer =
-    Boolean(myId) && !isSeller && L.status === "published";
+    Boolean(myId) && !isSeller && L.status === "published" && !buyingSuspended;
 
   const activeTxStatuses = [
     "PAYMENT_PENDING",
@@ -831,6 +840,13 @@ export function MarketplaceListingDetailScreen({
           { paddingBottom: bottomChromePad + mobileSpacing.md }
         ]}
       >
+        {buyingSuspended && !isSeller && L.status === "published" ? (
+          <Pressable onPress={() => navigation.navigate("CreditDashboard")}>
+            <Text style={styles.creditBlocked}>
+              {t("marketScreen.credit.defaults.suspendedShort")}
+            </Text>
+          </Pressable>
+        ) : null}
         {canSubmitOfferWithEscrow ? (
           <SecondaryButton
             label={t("marketScreen.detail.makeProposal")}

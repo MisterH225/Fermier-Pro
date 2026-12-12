@@ -1,5 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { BuyerCreditScore } from "@prisma/client";
+import { ForbiddenException, Injectable } from "@nestjs/common";
+import {
+  BuyerCreditScore,
+  MarketplaceCreditArbitrationResolution,
+  MarketplaceCreditDefaultReview,
+  Prisma
+} from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 
 export type CreditScoreView = {
@@ -46,6 +51,28 @@ const METEO_BY_SCORE: Record<BuyerCreditScore, string> = {
   attention: "eclaircie",
   risque: "debutant"
 };
+
+/** Code d'erreur renvoyé au mobile quand un acheteur a un impayé actif. */
+export const BUYER_SUSPENDED_CODE = "BUYER_SUSPENDED_UNPAID_CREDIT";
+
+/**
+ * Impayé « actif » : déclaré par le vendeur, ni levé (solde finalement
+ * reçu) ni annulé par l'équipe après contestation. Source de vérité de la
+ * suspension des achats ; buyerProfile.creditBlocked n'en est qu'un cache.
+ */
+export function activeDefaultWhere(
+  buyerUserId: string
+): Prisma.MarketplaceCreditArbitrationWhereInput {
+  return {
+    buyerUserId,
+    resolution: MarketplaceCreditArbitrationResolution.defaulted,
+    liftedAt: null,
+    OR: [
+      { reviewOutcome: null },
+      { reviewOutcome: { not: MarketplaceCreditDefaultReview.overturned } }
+    ]
+  };
+}
 
 @Injectable()
 export class CreditScoreService {
@@ -125,20 +152,16 @@ export class CreditScoreService {
     } else if (total === 1) {
       score = BuyerCreditScore.nouveau;
     }
-    const blocked =
-      row.creditDefaultCount > 0 && row.creditScore === BuyerCreditScore.risque
-        ? row.creditBlocked
-        : false;
-    const updated = await this.prisma.buyerProfile.update({
+    await this.prisma.buyerProfile.update({
       where: { userId },
       data: {
         creditTransactionsCount: total,
         creditOnTimeCount: onTime,
-        creditScore: score,
-        creditBlocked: blocked
+        creditScore: row.creditDefaultCount > 0 ? BuyerCreditScore.risque : score
       }
     });
-    return this.toView(updated);
+    // Un paiement à l'heure ne lève pas un autre impayé encore actif.
+    return this.refreshBuyerSuspension(userId);
   }
 
   async recordLatePayment(userId: string): Promise<CreditScoreView> {
@@ -188,20 +211,88 @@ export class CreditScoreService {
     return this.toView(updated);
   }
 
-  async recordDefaultResolved(userId: string): Promise<CreditScoreView> {
-    const row = await this.ensureProfile(userId);
+  /** Nombre d'impayés actifs de l'acheteur (voir activeDefaultWhere). */
+  async countActiveDefaults(userId: string): Promise<number> {
+    return this.prisma.marketplaceCreditArbitration.count({
+      where: activeDefaultWhere(userId)
+    });
+  }
+
+  /**
+   * Achats marketplace suspendus tant qu'un impayé reste actif. L'accès à
+   * l'application, la vente et la gestion de ferme restent ouverts pour
+   * que l'acheteur puisse régler et contester.
+   */
+  async isMarketplaceBuyingSuspended(userId: string): Promise<boolean> {
+    return (await this.countActiveDefaults(userId)) > 0;
+  }
+
+  /**
+   * Refuse un achat d'un acheteur suspendu. `asSeller` : le vendeur tente
+   * d'accepter l'offre d'un acheteur suspendu.
+   */
+  async assertBuyerNotSuspended(
+    buyerUserId: string,
+    opts: { asSeller?: boolean } = {}
+  ): Promise<void> {
+    if (!(await this.isMarketplaceBuyingSuspended(buyerUserId))) {
+      return;
+    }
+    throw new ForbiddenException({
+      code: BUYER_SUSPENDED_CODE,
+      message: opts.asSeller
+        ? "Cet acheteur a un impayé en cours : ses achats sont suspendus. Vous ne pouvez pas accepter son offre."
+        : "Vos achats sont suspendus : un vendeur a signalé un solde impayé. Réglez-le ou contestez-le depuis l'application."
+    });
+  }
+
+  /**
+   * Recalcule le cache creditBlocked depuis les impayés actifs. Corrige
+   * l'ancien comportement qui débloquait l'acheteur à la première levée
+   * même s'il restait d'autres impayés.
+   */
+  async refreshBuyerSuspension(userId: string): Promise<CreditScoreView> {
+    await this.ensureProfile(userId);
+    const active = await this.countActiveDefaults(userId);
     const updated = await this.prisma.buyerProfile.update({
       where: { userId },
-      data: {
-        creditDefaultCount: Math.max(0, row.creditDefaultCount - 1),
-        creditBlocked: false,
-        creditScore:
-          row.creditOnTimeCount >= 3
-            ? BuyerCreditScore.bon
-            : BuyerCreditScore.attention
-      }
+      data: { creditBlocked: active > 0 }
     });
     return this.toView(updated);
+  }
+
+  /**
+   * Un impayé cesse de compter : levé par le vendeur (solde reçu en retard,
+   * `asLatePayment`) ou annulé par l'équipe après contestation.
+   */
+  async recordDefaultCleared(
+    userId: string,
+    opts: { asLatePayment: boolean }
+  ): Promise<CreditScoreView> {
+    const row = await this.ensureProfile(userId);
+    const defaults = Math.max(0, row.creditDefaultCount - 1);
+    const total = row.creditTransactionsCount + (opts.asLatePayment ? 1 : 0);
+    const late = row.creditLateCount + (opts.asLatePayment ? 1 : 0);
+    let score: BuyerCreditScore;
+    if (defaults > 0) {
+      score = BuyerCreditScore.risque;
+    } else if (total === 0) {
+      score = BuyerCreditScore.nouveau;
+    } else if (row.creditOnTimeCount >= 3 && late <= 1) {
+      score = BuyerCreditScore.bon;
+    } else {
+      score = BuyerCreditScore.attention;
+    }
+    await this.prisma.buyerProfile.update({
+      where: { userId },
+      data: {
+        creditDefaultCount: defaults,
+        creditTransactionsCount: total,
+        creditLateCount: late,
+        creditScore: score
+      }
+    });
+    return this.refreshBuyerSuspension(userId);
   }
 
   private async ensureProfile(userId: string) {

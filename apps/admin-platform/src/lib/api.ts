@@ -743,6 +743,62 @@ export function adminRetrySettlement(token: string, transactionId: string) {
   );
 }
 
+export type AdminCreditDefaultStatus =
+  | "active"
+  | "contested"
+  | "upheld"
+  | "overturned"
+  | "lifted";
+
+export type AdminCreditDefaultRow = {
+  id: string;
+  offerId: string;
+  listingId: string;
+  listingTitle: string;
+  currency: string;
+  balanceAmount: number;
+  declaredAt: string | null;
+  status: AdminCreditDefaultStatus;
+  isActive: boolean;
+  contestedAt: string | null;
+  contestReason: string | null;
+  reviewedAt: string | null;
+  reviewOutcome: "upheld" | "overturned" | null;
+  reviewNotes: string | null;
+  liftedAt: string | null;
+  sellerNotes: string | null;
+  buyer?: { id: string; fullName: string | null };
+  seller?: { id: string; fullName: string | null };
+};
+
+export type AdminCreditDefaultFilter = "contested" | "active" | "all";
+
+export function fetchAdminCreditDefaults(
+  token: string,
+  status: AdminCreditDefaultFilter
+) {
+  return apiFetch<AdminCreditDefaultRow[]>(
+    `/admin/marketplace/credit-defaults?status=${status}`,
+    token
+  );
+}
+
+export function adminReviewCreditDefault(
+  token: string,
+  id: string,
+  outcome: "upheld" | "overturned",
+  notes?: string
+) {
+  return apiFetch<AdminCreditDefaultRow>(
+    `/admin/marketplace/credit-defaults/${id}/review`,
+    token,
+    {
+      method: "POST",
+      body: JSON.stringify({ outcome, notes: notes?.trim() || undefined })
+    }
+  );
+}
+
 export function fetchAdminMarketplaceDisputes(token: string) {
   return apiFetch<AdminMarketplaceTransactionRow[]>(
     "/admin/marketplace/disputes",

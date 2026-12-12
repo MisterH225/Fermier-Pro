@@ -538,6 +538,69 @@ describeOrSkip("Escrow settle — failure modes (e2e)", () => {
       });
     expect(arbitrationAfter.resolution).toBe("defaulted");
 
+    // Recours acheteur : achats suspendus, contestation, revue admin.
+    const mine = await request(app.getHttpServer())
+      .get("/api/v1/marketplace/buyers/me/credit-defaults")
+      .set("Authorization", `Bearer ${ctx.peerToken}`);
+    expect(mine.status).toBe(200);
+    expect(mine.body.suspended).toBe(true);
+    const mineItem = mine.body.items.find(
+      (i: { id: string }) => i.id === arbitration.id
+    );
+    expect(mineItem.canContest).toBe(true);
+
+    const blockedOffer = await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/listings/${listingId}/offers`)
+      .set("Authorization", `Bearer ${ctx.peerToken}`)
+      .send({ offeredPrice: 10_000 });
+    expect(blockedOffer.status).toBe(403);
+    expect(blockedOffer.body.code).toBe("BUYER_SUSPENDED_UNPAID_CREDIT");
+
+    const contest = await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/credit-defaults/${arbitration.id}/contest`)
+      .set("Authorization", `Bearer ${ctx.peerToken}`)
+      .send({ reason: "J'ai réglé le solde en espèces au vendeur." });
+    expect(contest.status).toBe(201);
+    expect(contest.body.status).toBe("contested");
+    const contestAgain = await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/credit-defaults/${arbitration.id}/contest`)
+      .set("Authorization", `Bearer ${ctx.peerToken}`)
+      .send({ reason: "Deuxième tentative de contestation." });
+    expect(contestAgain.status).toBe(400);
+
+    const adminList = await request(app.getHttpServer())
+      .get("/api/v1/admin/marketplace/credit-defaults?status=contested")
+      .set("Authorization", `Bearer ${ctx.token}`);
+    expect(adminList.status).toBe(200);
+    expect(
+      adminList.body.some((r: { id: string }) => r.id === arbitration.id)
+    ).toBe(true);
+
+    const review = await request(app.getHttpServer())
+      .post(`/api/v1/admin/marketplace/credit-defaults/${arbitration.id}/review`)
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .send({ outcome: "overturned", notes: "E2E reçu fourni" });
+    expect(review.status).toBe(201);
+    expect(review.body.status).toBe("overturned");
+
+    const unblocked = await ctx.prisma.buyerProfile.findUniqueOrThrow({
+      where: { userId: ctx.peerUserId }
+    });
+    expect(unblocked.creditBlocked).toBe(false);
+    const offerClosed = await ctx.prisma.marketplaceOffer.findUniqueOrThrow({
+      where: { id: offerId }
+    });
+    expect(offerClosed.status).toBe("completed");
+    expect(await countReleases()).toBe(1);
+
+    // Le vendeur ne peut plus lever un impayé annulé.
+    const lift = await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/credit-defaults/${arbitration.id}/lift`)
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId)
+      .send({});
+    expect(lift.status).toBe(400);
+
     // Remet le profil acheteur en état pour les autres suites.
     await ctx.prisma.buyerProfile.update({
       where: { userId: ctx.peerUserId },

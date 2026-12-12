@@ -30,6 +30,7 @@ import { MarketplaceOverviewCards } from "@/components/marketplace/MarketplaceOv
 import { MarketplaceListingsTable } from "@/components/marketplace/MarketplaceListingsTable";
 import { MarketplaceTransactionTable } from "@/components/marketplace/MarketplaceTransactionTable";
 import { IncompleteSettlementsPanel } from "@/components/marketplace/IncompleteSettlementsPanel";
+import { CreditDefaultsPanel } from "@/components/marketplace/CreditDefaultsPanel";
 import { WeightDisputeQueue } from "@/components/marketplace/WeightDisputeQueue";
 import { PlatformRevenueSection } from "@/components/marketplace/PlatformRevenueSection";
 import { MarketplaceReceiptsSection } from "@/components/marketplace/MarketplaceReceiptsSection";
@@ -43,6 +44,7 @@ const MAIN_TABS = [
   "transactions",
   "incompleteSettlements",
   "disputes",
+  "creditDefaults",
   "merchantOrders",
   "revenue",
   "receipts",
@@ -317,6 +319,10 @@ export default function MarketplaceAdminPage() {
             }}
           />
         )
+      ) : null}
+
+      {mainTab === "creditDefaults" && token ? (
+        <CreditDefaultsPanel token={token} />
       ) : null}
 
       {mainTab === "disputes" ? (

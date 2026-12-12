@@ -115,6 +115,7 @@ export class OffersService {
           "Profil acheteur inactif ou désactivé — impossible de faire une offre."
       });
     }
+    await this.creditScore.assertBuyerNotSuspended(user.id);
 
     const listing = await this.prisma.marketplaceListing.findUnique({
       where: { id: listingId }
@@ -439,6 +440,9 @@ export class OffersService {
       throw new BadRequestException("Offre non modifiable");
     }
     this.assertStandardOffer(offer);
+    await this.creditScore.assertBuyerNotSuspended(offer.buyerUserId, {
+      asSeller: true
+    });
 
     await this.reserveListingForAcceptedOffer(listingId, offerId, offer.buyerUserId);
 
@@ -627,6 +631,7 @@ export class OffersService {
       throw new BadRequestException("Aucune contre-proposition a accepter");
     }
     this.assertStandardOffer(offer);
+    await this.creditScore.assertBuyerNotSuspended(user.id);
 
     await this.reserveListingForAcceptedOffer(listingId, offerId, offer.buyerUserId);
 
