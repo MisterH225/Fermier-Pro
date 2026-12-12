@@ -101,6 +101,15 @@ import type {
   DeclareWeightDto
 } from "../dto/declare-weight.dto";
 
+/** Statuts d'offre crédit encore « ouverts » (dette ou solde en cours). */
+const CREDIT_OFFER_OPEN_STATUSES = [
+  OfferStatus.credit_agreed,
+  OfferStatus.advance_confirmed,
+  OfferStatus.balance_pending,
+  OfferStatus.balance_declared,
+  OfferStatus.arbitration
+] as const;
+
 @Injectable()
 export class MarketplaceTransactionService {
   private readonly log = new Logger(MarketplaceTransactionService.name);
@@ -704,7 +713,8 @@ export class MarketplaceTransactionService {
           buyerRefundAmount: new Prisma.Decimal(held)
         },
         listingId: tx.listingId,
-        listingData: listingReset
+        listingData: listingReset,
+        cancelCreditOfferId: tx.isCredit ? tx.offerId : undefined
       });
       return { kind: "refund", refundAmount: held };
     }
@@ -736,7 +746,8 @@ export class MarketplaceTransactionService {
         commissionAmount: new Prisma.Decimal(commission)
       },
       listingId: dispute.listingId,
-      listingData: listingReset
+      listingData: listingReset,
+      cancelCreditOfferId: tx.isCredit ? tx.offerId : undefined
     });
     return { kind: "split", buyerRefund, sellerNet };
   }
@@ -871,6 +882,8 @@ export class MarketplaceTransactionService {
     txData: Prisma.MarketplaceTransactionUpdateManyMutationInput;
     listingId: string;
     listingData: Prisma.MarketplaceListingUncheckedUpdateInput;
+    /** Vente à crédit remboursée : clôt l'offre (sinon reste balance_pending). */
+    cancelCreditOfferId?: string;
   }): Promise<void> {
     await this.prisma.$transaction(async (db) => {
       const disputeClaim = await db.marketplaceDeliveryDispute.updateMany({
@@ -897,6 +910,15 @@ export class MarketplaceTransactionService {
         where: { id: params.listingId },
         data: params.listingData
       });
+      if (params.cancelCreditOfferId) {
+        await db.marketplaceOffer.updateMany({
+          where: {
+            id: params.cancelCreditOfferId,
+            status: { in: [...CREDIT_OFFER_OPEN_STATUSES] }
+          },
+          data: { status: OfferStatus.cancelled }
+        });
+      }
     });
   }
 
@@ -1212,7 +1234,21 @@ export class MarketplaceTransactionService {
       select: { id: true }
     });
     if (!tx) {
-      return false;
+      // Solde de vente à crédit : la référence est portée par l'offre.
+      const balanceOffer = await this.prisma.marketplaceOffer.findFirst({
+        where: { balancePaymentRef: ref },
+        select: { transaction: { select: { id: true } } }
+      });
+      const balanceTxId = balanceOffer?.transaction?.id;
+      if (!balanceTxId) {
+        return false;
+      }
+      return this.creditOffers.confirmBalanceFromWebhook(
+        balanceTxId,
+        ref,
+        webhookAmount,
+        webhookCurrency
+      );
     }
     await this.confirmPaymentFromWebhook(
       tx.id,
@@ -1235,6 +1271,20 @@ export class MarketplaceTransactionService {
     });
     if (!tx) {
       throw new BadRequestException("Transaction introuvable");
+    }
+    // Vente à crédit : le checkout du solde porte le même transaction_id que
+    // l'avance. Une référence différente de celle de l'avance est routée vers
+    // le solde de l'offre (sinon rejet « statut invalide » et solde perdu).
+    if (tx.isCredit && tx.paymentProviderRef?.trim() !== providerRef.trim()) {
+      const balanceHandled = await this.creditOffers.confirmBalanceFromWebhook(
+        tx.id,
+        providerRef,
+        webhookAmount,
+        webhookCurrency
+      );
+      if (balanceHandled) {
+        return { ok: true, balance: true };
+      }
     }
     if (tx.status === MarketplaceTransactionStatus.PAYMENT_HELD) {
       return { ok: true, idempotent: true };
@@ -1266,18 +1316,49 @@ export class MarketplaceTransactionService {
     return { ok: claimed };
   }
 
+  /**
+   * Échec / annulation / expiration d'un checkout signalé par webhook.
+   * La référence doit être celle du paiement en cours de la transaction :
+   * un webhook tardif d'un ancien checkout (ou du solde crédit) ne doit pas
+   * faire échouer un paiement relancé ou déjà bloqué.
+   */
   async failPaymentFromWebhook(transactionId: string, providerRef: string) {
     const ref = providerRef.trim();
-    await this.prisma.marketplaceTransaction.updateMany({
+    const tx = await this.prisma.marketplaceTransaction.findUnique({
+      where: { id: transactionId },
+      select: { id: true, isCredit: true, paymentProviderRef: true }
+    });
+    if (!tx || !ref) {
+      return { ok: true, ignored: true };
+    }
+    if (tx.isCredit) {
+      const balanceHandled = await this.creditOffers.failBalanceFromWebhook(
+        tx.id,
+        ref
+      );
+      if (balanceHandled) {
+        return { ok: true, balance: true };
+      }
+    }
+    if (tx.paymentProviderRef?.trim() !== ref) {
+      this.log.warn(
+        `Webhook échec ignoré tx=${transactionId} : référence différente du paiement en cours`
+      );
+      return { ok: true, ignored: true };
+    }
+    const failed = await this.prisma.marketplaceTransaction.updateMany({
       where: {
         id: transactionId,
-        status: MarketplaceTransactionStatus.PAYMENT_PENDING
+        status: MarketplaceTransactionStatus.PAYMENT_PENDING,
+        paymentProviderRef: ref
       },
       data: {
-        status: MarketplaceTransactionStatus.PAYMENT_FAILED,
-        ...(ref ? { paymentProviderRef: ref } : {})
+        status: MarketplaceTransactionStatus.PAYMENT_FAILED
       }
     });
+    if (failed.count === 0) {
+      return { ok: true, ignored: true };
+    }
     capturePaymentError("failPaymentFromWebhook: paiement marketplace échoué", {
       transactionId,
       provider: process.env.MOBILE_MONEY_PROVIDER?.trim() || "unknown"
@@ -2316,6 +2397,17 @@ export class MarketplaceTransactionService {
       return;
     }
 
+    // Vente à crédit : jamais de versement au vendeur tant que le solde dû
+    // n'est pas bloqué sur la plateforme (seule l'avance est détenue). Garde
+    // centrale : couvre aussi le retry admin et le cron de reprise.
+    const balanceDue = Number(tx.offer.balanceAmount ?? 0);
+    if (balanceDue > 0 && tx.offer.balancePaidDeclaredAt == null) {
+      this.log.warn(
+        `settleCreditTransaction: solde ${balanceDue} non payé — règlement refusé (${transactionId})`
+      );
+      return;
+    }
+
     const SETTABLE_STATUSES: MarketplaceTransactionStatus[] = [
       MarketplaceTransactionStatus.WEIGHT_VALIDATED,
       MarketplaceTransactionStatus.BUYER_RECEIVED
@@ -2403,35 +2495,14 @@ export class MarketplaceTransactionService {
       "Annulation impossible à ce stade"
     );
     const needsRefund = needsEscrowRefundOnCancel(tx.status);
-    if (needsRefund) {
-      const priorRefund = await this.prisma.marketplaceFundMovement.findFirst({
-        where: {
-          transactionId: tx.id,
-          kind: MarketplaceFundMovementKind.REFUND_BUYER
-        }
-      });
-      if (!priorRefund) {
-        await this.escrow.refundBuyer(
-          tx.id,
-          tx.buyerUserId,
-          Number(tx.blockedAmount),
-          tx.currency,
-          tx.paymentProviderRef,
-          tx.paymentMethod
-        );
-      }
-    }
-    const cancelled = await this.prisma.marketplaceTransaction.updateMany({
-      where: {
-        id: tx.id,
-        status: { in: [...CANCELLABLE_BY_BUYER] }
-      },
+    const cancelled = await this.refundAndCancelUnderLock(tx, {
+      cancellable: CANCELLABLE_BY_BUYER,
       data: {
         status: MarketplaceTransactionStatus.CANCELLED_BY_BUYER,
         cancelledAt: new Date()
       }
     });
-    if (cancelled.count === 0) {
+    if (!cancelled) {
       return { ok: true };
     }
     // Marquer l'offre comme annulée pour qu'elle disparaisse des dashboards
@@ -2495,28 +2566,15 @@ export class MarketplaceTransactionService {
       if (!canTransition(tx.status, "SELLER_CANCEL").allowed) {
         continue;
       }
-      if (needsEscrowRefundOnCancel(tx.status)) {
-        await this.escrow.refundBuyer(
-          tx.id,
-          tx.buyerUserId,
-          Number(tx.blockedAmount),
-          tx.currency,
-          tx.paymentProviderRef,
-          tx.paymentMethod
-        );
-      }
-      const cancelled = await this.prisma.marketplaceTransaction.updateMany({
-        where: {
-          id: tx.id,
-          status: { in: [...CANCELLABLE_BY_SELLER] }
-        },
+      const cancelled = await this.refundAndCancelUnderLock(tx, {
+        cancellable: CANCELLABLE_BY_SELLER,
         data: {
           status: MarketplaceTransactionStatus.CANCELLED_BY_SELLER,
           cancelledAt: new Date(),
           cancelReason: reason?.trim() || null
         }
       });
-      if (cancelled.count === 0) {
+      if (!cancelled) {
         continue;
       }
       cancelledCount += 1;
@@ -2525,7 +2583,7 @@ export class MarketplaceTransactionService {
         where: { id: tx.offerId },
         data: { status: OfferStatus.cancelled }
       });
-      const amountLabel = `${Math.round(Number(tx.blockedAmount)).toLocaleString("fr-FR")} ${tx.currency}`;
+      const amountLabel = `${Math.round(cancelled.refunded).toLocaleString("fr-FR")} ${tx.currency}`;
       void this.push.sendToUser(
         tx.buyerUserId,
         "Vente annulée",
@@ -2545,6 +2603,72 @@ export class MarketplaceTransactionService {
       data: { activeOfferCount: 0, status: ListingStatus.cancelled }
     });
     return { cancelled: cancelledCount };
+  }
+
+  /**
+   * Annulation avec remboursement escrow, sous le verrou de règlement.
+   * - relit la transaction sous verrou (un settle ou un litige a pu passer) ;
+   * - rembourse TOUT ce qui est détenu (avance + solde crédit déjà bloqué),
+   *   via le même chemin idempotent que les litiges (pas de double
+   *   remboursement, conflit si des fonds ont déjà été versés au vendeur) ;
+   * - transition conditionnelle (count vérifié).
+   * Retourne null si la transaction n'est plus annulable.
+   */
+  private async refundAndCancelUnderLock(
+    tx: { id: string; isCredit: boolean },
+    params: {
+      cancellable: readonly MarketplaceTransactionStatus[];
+      data: Prisma.MarketplaceTransactionUpdateManyMutationInput;
+    }
+  ): Promise<{ refunded: number } | null> {
+    let result: { refunded: number } | null = null;
+    const outcome = await this.locks.withLockResult(
+      settlementLockKey(tx),
+      async () => {
+        const fresh = await this.prisma.marketplaceTransaction.findUnique({
+          where: { id: tx.id }
+        });
+        if (!fresh || !params.cancellable.includes(fresh.status)) {
+          return;
+        }
+        let refunded = 0;
+        if (needsEscrowRefundOnCancel(fresh.status)) {
+          refunded = await this.escrowHeldTotal(fresh);
+          await this.applyDisputeFundMovements(fresh, {
+            buyerRefund: refunded,
+            sellerNet: 0,
+            commission: 0
+          });
+        }
+        const claimed = await this.prisma.marketplaceTransaction.updateMany({
+          where: { id: fresh.id, status: { in: [...params.cancellable] } },
+          data: {
+            ...params.data,
+            ...(refunded > 0
+              ? { buyerRefundAmount: new Prisma.Decimal(refunded) }
+              : {})
+          }
+        });
+        if (claimed.count === 1) {
+          result = { refunded };
+        }
+      },
+      SETTLEMENT_LOCK_TTL_MS
+    );
+    if (outcome === "busy") {
+      throw new ConflictException(
+        "Un règlement est déjà en cours sur cette transaction — réessayez dans un instant"
+      );
+    }
+    if (outcome === "unavailable") {
+      capturePaymentError("annulation: verrou de règlement indisponible", {
+        transactionId: tx.id
+      });
+      throw new ServiceUnavailableException(
+        "Verrou de règlement indisponible — réessayez plus tard"
+      );
+    }
+    return result;
   }
 
   async handleExpiredPayments(): Promise<number> {

@@ -63,6 +63,7 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
   const disputeUpdateMany = jest.fn();
   const txUpdateMany = jest.fn();
   const listingUpdate = jest.fn().mockResolvedValue({});
+  const offerUpdateMany = jest.fn().mockResolvedValue({ count: 1 });
   const sendToUser = jest.fn().mockResolvedValue(undefined);
 
   function txRow() {
@@ -87,7 +88,8 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
     const db = {
       marketplaceDeliveryDispute: { updateMany: disputeUpdateMany },
       marketplaceTransaction: { updateMany: txUpdateMany },
-      marketplaceListing: { update: listingUpdate }
+      marketplaceListing: { update: listingUpdate },
+      marketplaceOffer: { updateMany: offerUpdateMany }
     };
     const prisma = {
       marketplaceDeliveryDispute: {
@@ -297,6 +299,12 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
     expect(withLockResult.mock.calls[0][0]).toBe("settle-credit:tx-1");
     expect(refundBuyer).toHaveBeenCalledTimes(1);
     expect(refundBuyer.mock.calls[0][2]).toBe(160_000);
+    // L'offre crédit ne reste pas en balance_pending (dette fantôme).
+    expect(offerUpdateMany).toHaveBeenCalledTimes(1);
+    expect(offerUpdateMany.mock.calls[0][0].where.id).toBe("offer-1");
+    expect(offerUpdateMany.mock.calls[0][0].data).toEqual({
+      status: "cancelled"
+    });
   });
 
   it("vente à crédit sans solde payé : rembourse l'avance seule", async () => {
@@ -328,5 +336,6 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
     expect(releaseFundsToSeller).toHaveBeenCalledTimes(1);
     expect(collectCommission).toHaveBeenCalledWith("tx-1", 6_000, "XOF");
     expect(disputeStatus).toBe(MarketplaceDeliveryDisputeStatus.resolved_split);
+    expect(offerUpdateMany).toHaveBeenCalledTimes(1);
   });
 });

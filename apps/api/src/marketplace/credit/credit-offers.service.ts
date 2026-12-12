@@ -5,6 +5,7 @@ import {
   forwardRef,
   Inject,
   Injectable,
+  Logger,
   NotFoundException
 } from "@nestjs/common";
 import type { User } from "@prisma/client";
@@ -41,6 +42,8 @@ const MAX_BALANCE_DAYS = 7;
 
 @Injectable()
 export class CreditOffersService {
+  private readonly log = new Logger(CreditOffersService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly farmAccess: FarmAccessService,
@@ -367,6 +370,10 @@ export class CreditOffersService {
     ) {
       throw new BadRequestException("Paiement du solde impossible à ce stade");
     }
+    if (offer.balancePaidDeclaredAt) {
+      // Solde déjà bloqué en escrow : un second checkout bloquerait deux fois.
+      throw new BadRequestException("Solde déjà réglé sur la plateforme");
+    }
     const amount = Number(offer.balanceAmount ?? 0);
     if (!Number.isFinite(amount) || amount <= 0) {
       throw new BadRequestException("Aucun solde à payer");
@@ -492,6 +499,117 @@ export class CreditOffersService {
     return this.serializeOffer(offerId, user.id);
   }
 
+  /**
+   * Webhook GeniusPay payment.success pour le SOLDE d'une vente à crédit.
+   * Le checkout du solde porte le même transaction_id que l'avance : sans ce
+   * routage, le webhook était rejeté (la transaction n'est plus en attente
+   * de paiement) et le solde n'était jamais marqué bloqué.
+   * Retourne false si la référence n'est pas celle du solde de l'offre.
+   */
+  async confirmBalanceFromWebhook(
+    transactionId: string,
+    providerRef: string,
+    webhookAmount?: number,
+    webhookCurrency?: string
+  ): Promise<boolean> {
+    const ref = providerRef.trim();
+    if (!ref) {
+      return false;
+    }
+    const tx = await this.prisma.marketplaceTransaction.findUnique({
+      where: { id: transactionId },
+      include: { offer: true }
+    });
+    const offer = tx?.offer;
+    if (!tx || !offer || offer.offerType !== OfferType.credit) {
+      return false;
+    }
+    if (offer.balancePaymentRef?.trim() !== ref) {
+      return false;
+    }
+    if (offer.balancePaidDeclaredAt) {
+      return true; // idempotent : livraison webhook rejouée
+    }
+    if (
+      offer.status !== OfferStatus.balance_pending &&
+      offer.status !== OfferStatus.arbitration
+    ) {
+      this.log.warn(
+        `Webhook solde crédit ignoré offer=${offer.id} statut=${offer.status}`
+      );
+      return true;
+    }
+    const expected = Number(offer.balanceAmount ?? 0);
+    if (webhookAmount !== undefined && Math.abs(webhookAmount - expected) > 1) {
+      throw new BadRequestException(
+        "Montant webhook incohérent avec le solde à payer"
+      );
+    }
+    if (webhookCurrency && webhookCurrency !== tx.currency) {
+      throw new BadRequestException("Devise webhook incohérente");
+    }
+    const claimed = await this.prisma.marketplaceOffer.updateMany({
+      where: {
+        id: offer.id,
+        balancePaymentRef: ref,
+        balancePaidDeclaredAt: null
+      },
+      data: {
+        status: OfferStatus.balance_declared,
+        balancePaidDeclaredAt: new Date(),
+        balancePaidAmount: offer.balanceAmount,
+        balancePaymentMode: "escrow"
+      }
+    });
+    if (claimed.count === 1) {
+      void this.push.sendToUser(
+        tx.sellerUserId,
+        "💰 Solde sécurisé sur la plateforme",
+        `L'acheteur a bloqué ${Math.round(expected).toLocaleString("fr-FR")} ${tx.currency} en escrow. Confirmez pour clôturer.`,
+        { type: "marketplace_credit_balance_declared", offerId: offer.id }
+      );
+    }
+    return true;
+  }
+
+  /**
+   * Webhook GeniusPay payment.failed/cancelled/expired pour le solde crédit :
+   * libère la référence pour que l'acheteur relance, sans toucher la
+   * transaction. Retourne false si la référence n'est pas celle du solde.
+   */
+  async failBalanceFromWebhook(
+    transactionId: string,
+    providerRef: string
+  ): Promise<boolean> {
+    const ref = providerRef.trim();
+    if (!ref) {
+      return false;
+    }
+    const tx = await this.prisma.marketplaceTransaction.findUnique({
+      where: { id: transactionId },
+      select: { offerId: true }
+    });
+    if (!tx) {
+      return false;
+    }
+    const offer = await this.prisma.marketplaceOffer.findUnique({
+      where: { id: tx.offerId },
+      select: { id: true, offerType: true, balancePaymentRef: true }
+    });
+    if (
+      !offer ||
+      offer.offerType !== OfferType.credit ||
+      offer.balancePaymentRef?.trim() !== ref
+    ) {
+      return false;
+    }
+    await this.prisma.marketplaceOffer.updateMany({
+      where: { id: offer.id, balancePaymentRef: ref, balancePaidDeclaredAt: null },
+      data: { balancePaymentRef: null, balancePaymentMode: null }
+    });
+    return true;
+  }
+
   /** @deprecated Utiliser initiateBalancePayment + confirmBalancePayment (escrow). */
   async declareBalancePaid(
     _user: User,
@@ -509,6 +627,17 @@ export class CreditOffersService {
       );
     }
     if (!received) {
+      if (
+        offer.balancePaymentMode === "escrow" ||
+        offer.balancePaymentMode === "wallet"
+      ) {
+        // Le solde est bloqué en escrow par la plateforme, pas versé au
+        // vendeur : « non reçu » n'a pas de sens et effacer le montant
+        // laisserait des fonds bloqués sans trace côté offre.
+        throw new BadRequestException(
+          "Le solde est bloqué sur la plateforme et vous sera versé à la clôture. En cas de problème, ouvrez un litige."
+        );
+      }
       await this.prisma.marketplaceOffer.update({
         where: { id: offerId },
         data: {
