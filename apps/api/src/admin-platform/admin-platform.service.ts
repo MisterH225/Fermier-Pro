@@ -1770,6 +1770,8 @@ export class AdminPlatformService {
     statSectionPermissions: unknown;
     scheduledReports: unknown;
     isActive: boolean;
+    departmentCodes?: string[];
+    receivesCaseReferrals?: boolean;
     invitedBy: string | null;
     invitedAt: Date;
     acceptedAt: Date | null;
@@ -1799,6 +1801,8 @@ export class AdminPlatformService {
           sections: []
         },
       isActive: row.isActive,
+      departmentCodes: row.departmentCodes ?? [],
+      receivesCaseReferrals: row.receivesCaseReferrals ?? false,
       invitedBy: row.invitedBy,
       invitedAt: row.invitedAt.toISOString(),
       acceptedAt: row.acceptedAt?.toISOString() ?? null,
@@ -1944,6 +1948,8 @@ export class AdminPlatformService {
         menuPermissions,
         statSectionPermissions,
         scheduledReports,
+        departmentCodes: sanitizeDepartmentCodes(dto.departmentCodes),
+        receivesCaseReferrals: dto.receivesCaseReferrals ?? false,
         invitedBy: creator.id
       },
       include: {
@@ -2000,7 +2006,13 @@ export class AdminPlatformService {
         ...(statSectionPermissions !== undefined
           ? { statSectionPermissions }
           : {}),
-        ...(scheduledReports !== undefined ? { scheduledReports } : {})
+        ...(scheduledReports !== undefined ? { scheduledReports } : {}),
+        ...(dto.departmentCodes !== undefined
+          ? { departmentCodes: sanitizeDepartmentCodes(dto.departmentCodes) }
+          : {}),
+        ...(dto.receivesCaseReferrals !== undefined
+          ? { receivesCaseReferrals: dto.receivesCaseReferrals }
+          : {})
       },
       include: {
         user: {
@@ -2154,4 +2166,10 @@ export class AdminPlatformService {
       departmentName: dept.name
     };
   }
+}
+
+/** Codes département nettoyés : trim, sans doublon, sans vide. */
+export function sanitizeDepartmentCodes(input?: string[]): string[] {
+  if (!input) return [];
+  return [...new Set(input.map((c) => c.trim()).filter((c) => c.length > 0))];
 }

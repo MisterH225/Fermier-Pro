@@ -1094,7 +1094,12 @@
       "scheduledReportsWeekly": "Hebdomadaire",
       "inviteError": "Impossible d'envoyer l'invitation.",
       "updateError": "Impossible de mettre à jour le compte.",
-      "removeError": "Impossible de retirer le compte."
+      "removeError": "Impossible de retirer le compte.",
+      "referralsTitle": "Signalements de cas",
+      "referralsLead": "Pour une direction départementale des services vétérinaires : elle reçoit une notification à chaque suspicion ou confirmation d'une maladie à déclaration obligatoire dans ses départements.",
+      "referralsReceive": "Reçoit les signalements de cas",
+      "referralsDepartments": "Départements couverts (codes)",
+      "referralsDepartmentsHint": "Codes séparés par des virgules. Laisser vide pour une couverture nationale."
     }
   },
   "modules": {
@@ -1858,5 +1863,32 @@
     "reviewLegend": "Les lignes ambrées viennent du référentiel seed et n’ont pas encore été relues. Toute modification nutritionnelle ou une validation manuelle pose la date de revue.",
     "reviewedAt": "Validé le {date}",
     "needsReviewHint": "Pas encore relu par un admin"
+  },
+  "caseReferrals": {
+    "title": "Signalements de cas",
+    "lead": "Maladies à déclaration obligatoire déclarées dans vos départements. Prenez le cas en charge, envoyez un vétérinaire, puis enregistrez le résultat de la visite.",
+    "filter": {
+      "open": "Nouveaux",
+      "acknowledged": "En cours",
+      "closed": "Clos"
+    },
+    "empty": "Aucun signalement.",
+    "loadError": "Impossible de charger les signalements.",
+    "actionError": "Action impossible.",
+    "noteRequired": "Ajoutez une note sur la visite.",
+    "confirmation": {
+      "suspected": "Suspicion",
+      "confirmed": "Confirmé",
+      "ruled_out": "Infirmé"
+    },
+    "noDepartment": "Département non renseigné",
+    "farmLine": "{name} · {place} · éleveur : {owner} ({phone})",
+    "anonymous": "L'éleveur n'a pas autorisé le partage de ses coordonnées.",
+    "acknowledge": "Prendre en charge",
+    "recordOutcome": "Enregistrer le résultat",
+    "notePlaceholder": "Compte rendu de la visite",
+    "confirm": "Cas confirmé",
+    "ruleOut": "Cas infirmé",
+    "cancel": "Annuler"
   }
 }

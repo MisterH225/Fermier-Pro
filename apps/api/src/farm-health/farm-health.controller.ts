@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards
 } from "@nestjs/common";
@@ -26,14 +27,34 @@ import { FarmHealthService } from "./farm-health.service";
 import { ConfirmDiseaseCaseDto } from "./dto/confirm-disease-case.dto";
 import { DiseaseConfirmationService } from "./disease-confirmation.service";
 import { DISEASE_CATALOGUE } from "./disease-catalogue";
+import { AuthorityConsentService } from "./authority-consent.service";
+import { SetAuthorityConsentDto } from "./dto/authority-consent.dto";
 
 @Controller("farms/:farmId/health")
 @UseGuards(SupabaseJwtGuard, FarmScopesGuard)
 export class FarmHealthController {
   constructor(
     private readonly farmHealth: FarmHealthService,
-    private readonly confirmation: DiseaseConfirmationService
+    private readonly confirmation: DiseaseConfirmationService,
+    private readonly consent: AuthorityConsentService
   ) {}
+
+  /** Accord de l'éleveur pour un signalement nominatif aux services vétérinaires. */
+  @Get("authority-consent")
+  @RequireFarmScopes(FARM_SCOPE.healthRead)
+  getAuthorityConsent(@Param("farmId") farmId: string) {
+    return this.consent.get(farmId);
+  }
+
+  @Put("authority-consent")
+  @RequireFarmScopes(FARM_SCOPE.healthRead)
+  setAuthorityConsent(
+    @CurrentUser() user: User,
+    @Param("farmId") farmId: string,
+    @Body() dto: SetAuthorityConsentDto
+  ) {
+    return this.consent.set(user, farmId, dto.consent);
+  }
 
   /** Catalogue fermé des maladies (suspicion éleveur, confirmation vétérinaire). */
   @Get("disease-catalogue")
