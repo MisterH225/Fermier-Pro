@@ -1,12 +1,9 @@
 name: EAS Build Preview iOS
 
+# Plus de build iOS automatique à chaque fusion : pas de test sur iPhone pour
+# l'instant, et chaque build consomme des crédits Expo. Le code mobile arrive
+# par OTA (ota-preview.yml). Lancer à la main depuis l'onglet Actions si besoin.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/mobile/**"
-      - "packages/**"
-      - ".github/workflows/eas-build-preview-ios.yml"
   workflow_dispatch:
     inputs:
       message:
