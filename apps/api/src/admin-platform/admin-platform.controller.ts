@@ -22,6 +22,8 @@ import { AdminUserModerationService } from "./admin-user-moderation.service";
 import {
   AdminAiAskDto,
   AdminAiLocaleDto,
+  AdminArbitrateWeightDto,
+  AdminVetAppointmentRefundDto,
   CreateInstitutionConsoleUserDto,
   CreateSanitaryAlertDto,
   CreateSuperAdminDto,
@@ -814,7 +816,7 @@ export class AdminPlatformController {
   adminArbitrateWeight(
     @CurrentUser() admin: User,
     @Param("id") id: string,
-    @Body() body: { arbitrationWeightKg: number }
+    @Body() body: AdminArbitrateWeightDto
   ) {
     return this.marketplaceTransactions.arbitrateWeight(
       admin.id,
@@ -863,7 +865,7 @@ export class AdminPlatformController {
   @Post("vet-appointments/:id/refund")
   adminRefundVetAppointment(
     @Param("id") id: string,
-    @Body() body: { amount?: number }
+    @Body() body: AdminVetAppointmentRefundDto
   ) {
     return this.vetAppointments.adminManualRefund(id, body.amount);
   }

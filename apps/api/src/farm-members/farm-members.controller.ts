@@ -14,6 +14,7 @@ import { FARM_SCOPE } from "../common/farm-scopes.constants";
 import { RequireFarmScopes } from "../common/decorators/require-farm-scopes.decorator";
 import { FarmScopesGuard } from "../common/guards/farm-scopes.guard";
 import { UpdateFarmMemberDto } from "./dto/update-farm-member.dto";
+import { FarmMemberRemovalGuard } from "./farm-member-removal.guard";
 import { FarmMembersService } from "./farm-members.service";
 
 @Controller("farms/:farmId/members")
@@ -40,7 +41,12 @@ export class FarmMembersController {
     return this.members.update(user, farmId, membershipId, dto);
   }
 
+  /**
+   * Retirer un autre membre : scope `invitations.manage` (comme PATCH).
+   * Quitter la ferme soi-même : simple accès à la ferme (cf. FarmMemberRemovalGuard).
+   */
   @Delete(":membershipId")
+  @UseGuards(FarmMemberRemovalGuard)
   remove(
     @CurrentUser() user: User,
     @Param("farmId") farmId: string,
