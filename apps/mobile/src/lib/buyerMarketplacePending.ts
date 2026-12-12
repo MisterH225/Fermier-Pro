@@ -41,6 +41,12 @@ export type BuyerPendingMarketplaceItem =
       createdAt: string;
     };
 
+const CREDIT_BALANCE_OPEN_STATUSES = new Set([
+  "balance_pending",
+  "balance_declared",
+  "arbitration"
+]);
+
 export function isBuyerActionableOffer(offer: MarketplaceOfferMineRow): boolean {
   switch (offer.status) {
     case "countered":
@@ -48,6 +54,7 @@ export function isBuyerActionableOffer(offer: MarketplaceOfferMineRow): boolean 
     case "credit_agreed":
       return !offer.advancePaidDeclaredAt;
     case "balance_pending":
+    case "arbitration":
       return !offer.balancePaidDeclaredAt;
     default:
       return false;
@@ -59,6 +66,9 @@ export function isBuyerTrackedOffer(
   linkedTxStatus?: string | null
 ): boolean {
   if (INACTIVE_OFFER_STATUSES.has(offer.status)) return false;
+  // Crédit : la TX est clôturée au retrait (acompte versé) mais le solde reste
+  // dû en direct au vendeur — l'offre reste suivie jusqu'à sa clôture.
+  if (CREDIT_BALANCE_OPEN_STATUSES.has(offer.status)) return true;
   // Masquer si la TX liée est terminale (clôturée OU annulée), y compris
   // quand l'offre est restée « accepted » faute de finalizeSettlementSideEffects.
   const txStatus = linkedTxStatus ?? offer.transaction?.status ?? null;

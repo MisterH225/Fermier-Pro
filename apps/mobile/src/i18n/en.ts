@@ -867,8 +867,14 @@ export const en = {
         statusPaid: "Settled",
         statusArbitration: "Decision in progress",
         declaredSuccess: "Balance declared — the seller will confirm receipt.",
-        confirmReceived: "✅ Confirm balance received",
-        notReceived: "❌ I did not receive the balance",
+        confirmReceived: "✅ I received the balance",
+        notReceived: "❌ Report unpaid balance",
+        payDirect: "The balance is paid directly to the seller.",
+        payDirectBefore: "Balance to pay directly to the seller before {{date}}.",
+        defaultConfirmTitle: "Report unpaid balance?",
+        defaultConfirmBody: "The buyer will lose credit access and their weather score will drop. This cannot be undone.",
+        defaultConfirmAction: "Report",
+        defaultSuccess: "Unpaid balance reported. The buyer can no longer buy on credit.",
         confirmedSuccess: "Credit purchase settled."
       },
       dashboard: {

@@ -1,5 +1,6 @@
 import {
   buildProducerTrackedOffers,
+  isProducerActionableOffer,
   isProducerTrackedOffer
 } from "../producerMarketplacePending";
 import type {
@@ -135,5 +136,35 @@ describe("buildProducerTrackedOffers", () => {
       })
     ]);
     expect(tracked.map((o) => o.id)).toEqual(["offer-open"]);
+  });
+});
+
+describe("crédit : solde réglé en direct après retrait", () => {
+  const closed = { id: "t1", status: "TRANSACTION_CLOSED" };
+
+  it("garde l'offre suivie même si la TX est clôturée (acompte versé)", () => {
+    for (const status of ["balance_pending", "balance_declared", "arbitration"]) {
+      expect(
+        isProducerTrackedOffer(offer({ id: "o1", status, transaction: closed }))
+      ).toBe(true);
+    }
+  });
+
+  it("action vendeur : seulement après l'échéance pour balance_pending", () => {
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const past = new Date(Date.now() - 86_400_000).toISOString();
+    expect(
+      isProducerActionableOffer(
+        offer({ id: "o1", status: "balance_pending", balanceDueAt: future })
+      )
+    ).toBe(false);
+    expect(
+      isProducerActionableOffer(
+        offer({ id: "o1", status: "balance_pending", balanceDueAt: past })
+      )
+    ).toBe(true);
+    expect(
+      isProducerActionableOffer(offer({ id: "o1", status: "arbitration" }))
+    ).toBe(true);
   });
 });

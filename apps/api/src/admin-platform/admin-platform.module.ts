@@ -6,11 +6,14 @@ import { GeoModule } from "../farms/geo/geo.module";
 import { PushNotificationsModule } from "../push-notifications/push-notifications.module";
 import { UserNotificationsModule } from "../user-notifications/user-notifications.module";
 import { VetsModule } from "../vets/vets.module";
+import { FarmHealthModule } from "../farm-health/farm-health.module";
 import { AdminAiService } from "./admin-ai.service";
 import { AdminConsoleAuthModule } from "./admin-console-auth.module";
 import { AdminPlatformController } from "./admin-platform.controller";
 import { FarmGeoReviewController } from "./farm-geo-review.controller";
 import { FarmGeoReviewService } from "./farm-geo-review.service";
+import { AuthorityReferralController } from "./authority-referral.controller";
+import { AuthorityReferralService } from "./authority-referral.service";
 import { AdminPlatformService } from "./admin-platform.service";
 import { MarketModule } from "../market/market.module";
 import { MarketplaceModule } from "../marketplace/marketplace.module";
@@ -48,12 +51,18 @@ import { StatsQueryService } from "./stats-query.service";
     ProducerScoreModule,
     MerchantShopModule,
     ProducerSubscriptionModule,
-    FeedFormulationModule
+    FeedFormulationModule,
+    FarmHealthModule
   ],
-  controllers: [AdminPlatformController, FarmGeoReviewController],
+  controllers: [
+    AdminPlatformController,
+    FarmGeoReviewController,
+    AuthorityReferralController
+  ],
   providers: [
     AdminPlatformService,
     FarmGeoReviewService,
+    AuthorityReferralService,
     AdminAiService,
     AdminMerchantSubscriptionsService,
     AdminProducerSubscriptionsService,

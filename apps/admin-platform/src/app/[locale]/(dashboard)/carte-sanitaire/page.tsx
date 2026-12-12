@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { AlertCreationModal } from "@/components/map/AlertCreationModal";
 import { FarmGeoReviewPanel } from "@/components/map/FarmGeoReviewPanel";
+import { CaseReferralsPanel } from "@/components/map/CaseReferralsPanel";
 import {
   fetchHealthMap,
   fetchSanitaryAlerts,
@@ -391,6 +392,9 @@ export default function CarteSanitairePage() {
       {profile?.role === "superadmin" && !isPreviewActive && token ? (
         <FarmGeoReviewPanel token={token} />
       ) : null}
+      {token && !isPreviewActive && profile ? (
+        <CaseReferralsPanel token={token} />
+      ) : null}
     </AdminPageShell>
   );
 }
@@ -435,6 +439,15 @@ function ZoneCard({
           <p className="text-xs mt-1 opacity-80">
             {t("farms", { count: zone.farmCount ?? 0 })} ·{" "}
             {t("periodCases", { count: zone.totalCasesInPeriod ?? 0 })}
+          </p>
+          <p className="text-xs mt-1 opacity-80">
+            {t("confirmedCases", { count: zone.confirmedCases ?? 0 })}
+            {typeof zone.affectedFarmsPer100 === "number"
+              ? ` · ${t("affectedRate", {
+                  rate: zone.affectedFarmsPer100,
+                  monitored: zone.farmsMonitored ?? 0
+                })}`
+              : ""}
           </p>
           {(zone.topDiseases ?? []).length > 0 ? (
             <ul className="mt-2 space-y-0.5 text-xs opacity-90">

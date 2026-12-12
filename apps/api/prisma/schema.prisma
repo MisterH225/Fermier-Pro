@@ -433,6 +433,10 @@ model Farm {
   statedDepartmentCode String?
   /// Point GPS et commune saisie donnent deux départements différents.
   geoConflict          Boolean @default(false)
+  /// Accord de l'éleveur pour que ses suspicions de maladies à déclaration
+  /// obligatoire soient transmises nominativement aux services vétérinaires.
+  authorityShareConsentAt       DateTime?
+  authorityShareConsentByUserId String?
   capacity     Int?
   /// Statut du projet : actif (visible) ou archivé (masqué par défaut).
   status       FarmStatus         @default(active)
@@ -1612,6 +1616,59 @@ model HealthDiseaseDetail {
   treatmentOngoing        Boolean               @default(false)
   resolvedAt              DateTime?
   linkedTreatmentRecordId String?
+  /// Maladie suspectée, code du catalogue (apps/api/src/farm-health/disease-catalogue.ts).
+  suspectedDiseaseCode    String?
+  /// Suspicion déclarée par l'éleveur, puis confirmée ou infirmée par un vétérinaire.
+  confirmationStatus      DiseaseConfirmationStatus @default(suspected)
+  /// Maladie retenue par le vétérinaire (code catalogue), si confirmée.
+  confirmedDiseaseCode    String?
+  confirmedAt             DateTime?
+  confirmedByUserId       String?
+  /// farm_vet (vétérinaire membre de la ferme) ou admin (saisie console).
+  confirmationSource      String?
+  confirmationNote        String?
+
+  @@index([confirmationStatus])
+}
+
+enum AuthorityReferralStatus {
+  /// Transmis, pas encore pris en charge.
+  open
+  /// Pris en charge par la direction départementale (visite prévue).
+  acknowledged
+  /// Visite faite, résultat enregistré (cas confirmé ou infirmé).
+  closed
+}
+
+/// Signalement d'une suspicion de maladie à déclaration obligatoire
+/// aux services vétérinaires du département de la ferme.
+model AuthorityCaseReferral {
+  id                   String                  @id @default(cuid())
+  healthRecordId       String                  @unique
+  farmId               String
+  /// Département de la ferme au moment du signalement (null = non rattachée).
+  departmentCode       String?
+  diseaseCode          String
+  /// L'éleveur avait donné son accord : identité et localisation transmises.
+  nominative           Boolean
+  status               AuthorityReferralStatus @default(open)
+  recipientsCount      Int                     @default(0)
+  acknowledgedAt       DateTime?
+  acknowledgedByUserId String?
+  closedAt             DateTime?
+  closedByUserId       String?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  @@index([departmentCode, status])
+  @@index([farmId])
+  @@index([status, createdAt])
+}
+
+enum DiseaseConfirmationStatus {
+  suspected
+  confirmed
+  ruled_out
 }
 
 model HealthVetVisitDetail {
@@ -2885,6 +2942,10 @@ model InstitutionConsoleUser {
   statSectionPermissions Json @default("{}")
   /// Rapports programmés : { isActive, cadence, format, sections[], lastRunAt? }
   scheduledReports    Json     @default("{}")
+  /// Départements couverts (direction départementale). Vide = tout le territoire.
+  departmentCodes     String[] @default([])
+  /// Reçoit les signalements de suspicions de maladies à déclaration obligatoire.
+  receivesCaseReferrals Boolean @default(false)
   isActive          Boolean  @default(true)
   invitedBy         String?
   invitedAt         DateTime @default(now())

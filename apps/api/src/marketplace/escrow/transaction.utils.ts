@@ -1,7 +1,8 @@
 import type { MarketplaceListing, MarketplaceOffer } from "@prisma/client";
 import {
   MarketplacePriceType,
-  MarketplaceTransactionStatus
+  MarketplaceTransactionStatus,
+  Prisma
 } from "@prisma/client";
 import { usesFlatListingPrice } from "../marketplace-listing-category.helper";
 
@@ -300,6 +301,56 @@ export function settlementAmounts(params: {
     sellerReceivedAmount,
     buyerRefundAmount,
     buyerAdditionalCharge
+  };
+}
+
+/**
+ * Vente à crédit : part du solde réellement détenue par la plateforme.
+ * Le solde se règle désormais directement entre acheteur et vendeur
+ * (mode « direct ») ; seuls d'anciens paiements du solde en escrow
+ * (mode « escrow » / « wallet ») sont détenus par la plateforme.
+ */
+export function creditBalanceHeldOnPlatform(offer: {
+  balancePaidDeclaredAt: Date | null;
+  balancePaidAmount: Prisma.Decimal | number | null;
+  balancePaymentMode: string | null;
+} | null | undefined): number {
+  if (!offer?.balancePaidDeclaredAt) {
+    return 0;
+  }
+  if (offer.balancePaymentMode !== "escrow" && offer.balancePaymentMode !== "wallet") {
+    return 0;
+  }
+  const amount = Number(offer.balancePaidAmount ?? 0);
+  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
+/**
+ * Règlement d'une vente à crédit : la plateforme ne verse que ce qu'elle
+ * détient (l'acompte, plus un éventuel solde payé en escrow). La commission
+ * ne porte que sur l'acompte. Le solde réglé en direct ne transite pas par
+ * la plateforme.
+ */
+export function creditSettlementAmounts(params: {
+  advanceHeld: number;
+  balanceHeldOnPlatform: number;
+  commissionRate: number;
+  sellerCommissionRate?: number;
+}): ReturnType<typeof settlementAmounts> {
+  const advance = Math.max(0, params.advanceHeld);
+  const commissionAmount = Math.round(advance * params.commissionRate);
+  const sellerCommissionAmount = Math.round(
+    advance * (params.sellerCommissionRate ?? 0)
+  );
+  const totalCommissionAmount = commissionAmount + sellerCommissionAmount;
+  const held = advance + Math.max(0, params.balanceHeldOnPlatform);
+  return {
+    commissionAmount,
+    sellerCommissionAmount,
+    totalCommissionAmount,
+    sellerReceivedAmount: Math.max(0, held - totalCommissionAmount),
+    buyerRefundAmount: 0,
+    buyerAdditionalCharge: 0
   };
 }
 

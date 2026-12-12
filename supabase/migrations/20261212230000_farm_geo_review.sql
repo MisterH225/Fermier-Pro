@@ -1,5 +1,5 @@
 -- Miroir Supabase de la migration Prisma
--- apps/api/prisma/migrations/20261212210000_farm_geo_review
+-- apps/api/prisma/migrations/20261212230000_farm_geo_review
 -- (source de vérité : Prisma, appliquée par `prisma migrate deploy` au déploiement).
 --
 -- No-op si les tables sont absentes (Supabase Preview cold replay).

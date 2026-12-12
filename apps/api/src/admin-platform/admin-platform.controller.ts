@@ -49,6 +49,8 @@ import { AdminConsoleMenuGuard } from "./admin-console-menu.guard";
 import { AdminConsoleAccessService } from "./admin-console-access.service";
 import { PigPriceIndexService } from "../market/pig-price-index.service";
 import { ResolveDeliveryDisputeDto } from "../marketplace/dto/resolve-delivery-dispute.dto";
+import { AdminConfirmDiseaseCaseDto } from "../farm-health/dto/confirm-disease-case.dto";
+import { DiseaseConfirmationService } from "../farm-health/disease-confirmation.service";
 import { MarketplaceTransactionService } from "../marketplace/escrow/marketplace-transaction.service";
 import { ListingsService } from "../marketplace/listings.service";
 import { ReceiptService } from "../marketplace/receipts/receipt.service";
@@ -92,6 +94,7 @@ import type { RegionalStatsPrivacy } from "./stats-query.service";
 export class AdminPlatformController {
   constructor(
     private readonly admin: AdminPlatformService,
+    private readonly diseaseConfirmation: DiseaseConfirmationService,
     private readonly adminAi: AdminAiService,
     private readonly moderation: AdminUserModerationService,
     private readonly pigPriceIndex: PigPriceIndexService,
@@ -613,6 +616,20 @@ export class AdminPlatformController {
     return this.admin.listSanitaryAlerts(all !== "true", {
       manualOnly: institutionView
     });
+  }
+
+  /**
+   * Saisie console d'une confirmation ou infirmation transmise par un
+   * vétérinaire (note obligatoire : qui a confirmé, comment).
+   */
+  @Post("health-cases/:recordId/confirmation")
+  @UseGuards(SuperAdminGuard)
+  confirmHealthCase(
+    @CurrentUser() admin: User,
+    @Param("recordId") recordId: string,
+    @Body() dto: AdminConfirmDiseaseCaseDto
+  ) {
+    return this.diseaseConfirmation.confirmAsAdmin(admin.id, recordId, dto);
   }
 
   @Post("sanitary-alerts/:id/resolve")

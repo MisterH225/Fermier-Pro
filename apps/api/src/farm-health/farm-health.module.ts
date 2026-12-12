@@ -10,6 +10,10 @@ import { FarmVaccineController } from "./farm-vaccine.controller";
 import { FarmVaccineService } from "./farm-vaccine.service";
 import { VetFarmSummaryController } from "./vet-farm-summary.controller";
 import { VetFarmSummaryService } from "./vet-farm-summary.service";
+import { DiseaseConfirmationService } from "./disease-confirmation.service";
+import { AuthorityReferralTrigger } from "./authority-referral.trigger";
+import { AuthorityConsentService } from "./authority-consent.service";
+import { UserNotificationsModule } from "../user-notifications/user-notifications.module";
 import { MemberActivityLogsModule } from "../member-activity-logs/member-activity-logs.module";
 import { SmartAlertsModule } from "../smart-alerts/smart-alerts.module";
 
@@ -21,14 +25,22 @@ import { SmartAlertsModule } from "../smart-alerts/smart-alerts.module";
     FinanceModule,
     CheptelModule,
     SmartAlertsModule,
-    MemberActivityLogsModule
+    MemberActivityLogsModule,
+    UserNotificationsModule
   ],
   controllers: [
     FarmHealthController,
     FarmVaccineController,
     VetFarmSummaryController
   ],
-  providers: [FarmHealthService, FarmVaccineService, VetFarmSummaryService],
-  exports: [FarmHealthService, FarmVaccineService]
+  providers: [
+    FarmHealthService,
+    FarmVaccineService,
+    VetFarmSummaryService,
+    DiseaseConfirmationService,
+    AuthorityReferralTrigger,
+    AuthorityConsentService
+  ],
+  exports: [FarmHealthService, FarmVaccineService, DiseaseConfirmationService]
 })
 export class FarmHealthModule {}

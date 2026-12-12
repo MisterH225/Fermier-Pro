@@ -273,6 +273,12 @@ export type HealthMapZone = {
   activeCases?: number;
   totalCasesInPeriod?: number;
   farmCount?: number;
+  /** Cas confirmés par un vétérinaire sur la période. */
+  confirmedCases?: number;
+  /** Fermes suivies dans la zone (dénominateur du taux). */
+  farmsMonitored?: number;
+  /** Fermes touchées pour 100 fermes suivies. Null si inconnu. */
+  affectedFarmsPer100?: number | null;
   topDiseases?: Array<{ name: string; count: number }>;
 };
 
@@ -312,6 +318,7 @@ export type HealthMapDto = {
     lng: number;
     diagnosis: string;
     severity: string | null;
+    confirmationStatus?: "suspected" | "confirmed" | "ruled_out";
     zoneId: string;
     city: string | null;
     sectorLabel: string | null;
@@ -424,6 +431,9 @@ export type AdminEpidemicAnalysis = {
   recommendations: string[];
   generatedAt: string;
   unavailable?: boolean;
+  insufficientData?: boolean;
+  farmsWithCases?: number;
+  minFarmsRequired?: number;
 };
 
 export type AdminAiAskResult = {
@@ -1641,6 +1651,8 @@ export type InstitutionConsoleUserDto = {
   statSectionPermissions?: Record<string, boolean>;
   scheduledReports?: InstitutionScheduledReportsConfig;
   isActive: boolean;
+  departmentCodes?: string[];
+  receivesCaseReferrals?: boolean;
   invitedBy: string | null;
   invitedAt: string;
   acceptedAt: string | null;
@@ -1685,6 +1697,8 @@ export function updateInstitutionConsoleUser(
     menuPermissions?: Record<string, "read" | "write">;
     statSectionPermissions?: Record<string, boolean>;
     scheduledReports?: InstitutionScheduledReportsConfig;
+    departmentCodes?: string[];
+    receivesCaseReferrals?: boolean;
   }
 ) {
   return apiFetch<InstitutionConsoleUserDto>(
@@ -1846,6 +1860,22 @@ function normalizeHealthMapZone(
         : typeof raw.farmCount === "number"
           ? raw.farmCount
           : undefined,
+    confirmedCases:
+      typeof raw.confirmedCasesCount === "number"
+        ? raw.confirmedCasesCount
+        : typeof raw.confirmedCasesInPeriod === "number"
+          ? raw.confirmedCasesInPeriod
+          : undefined,
+    farmsMonitored:
+      typeof raw.farmsMonitoredCount === "number"
+        ? raw.farmsMonitoredCount
+        : typeof raw.farmsMonitored === "number"
+          ? raw.farmsMonitored
+          : undefined,
+    affectedFarmsPer100:
+      typeof raw.affectedFarmsPer100 === "number"
+        ? raw.affectedFarmsPer100
+        : null,
     topDiseases: Array.isArray(raw.dominantDiagnoses)
       ? (raw.dominantDiagnoses as Array<{ name: string; count: number }>)
       : Array.isArray(raw.topDiseases)
@@ -2835,5 +2865,59 @@ export function adminRecomputeProducerScore(token: string, userId: string) {
     `/admin/producers/${userId}/score/recompute`,
     token,
     { method: "POST", body: "{}" }
+  );
+}
+
+export type AuthorityCaseReferralDto = {
+  id: string;
+  status: "open" | "acknowledged" | "closed";
+  createdAt: string;
+  acknowledgedAt: string | null;
+  closedAt: string | null;
+  diseaseCode: string;
+  diseaseLabel: string;
+  departmentCode: string | null;
+  departmentName: string | null;
+  occurredAt: string | null;
+  severity: string | null;
+  confirmationStatus: "suspected" | "confirmed" | "ruled_out" | null;
+  nominative: boolean;
+  farm: {
+    name: string;
+    locationCity: string | null;
+    locationSector: string | null;
+    address: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    ownerName: string | null;
+    ownerPhone: string | null;
+  } | null;
+};
+
+export function fetchAuthorityCaseReferrals(token: string, status?: string) {
+  const q = status ? `?status=${encodeURIComponent(status)}` : "";
+  return apiFetch<{ items: AuthorityCaseReferralDto[] }>(
+    `/admin/sanitary/case-referrals${q}`,
+    token
+  );
+}
+
+export function acknowledgeAuthorityCaseReferral(token: string, id: string) {
+  return apiFetch<{ id: string; status: string }>(
+    `/admin/sanitary/case-referrals/${encodeURIComponent(id)}/acknowledge`,
+    token,
+    { method: "POST" }
+  );
+}
+
+export function closeAuthorityCaseReferral(
+  token: string,
+  id: string,
+  body: { decision: "confirmed" | "ruled_out"; diseaseCode?: string; note: string }
+) {
+  return apiFetch<{ id: string; status: string }>(
+    `/admin/sanitary/case-referrals/${encodeURIComponent(id)}/outcome`,
+    token,
+    { method: "POST", body: JSON.stringify(body) }
   );
 }

@@ -1,3 +1,4 @@
+import { AuthorityReferralTrigger } from "./authority-referral.trigger";
 import {
   BadRequestException,
   Injectable,
@@ -109,7 +110,8 @@ export class FarmHealthService {
     private readonly finance: FinanceService,
     private readonly smartAlerts: SmartAlertsService,
     private readonly farmVaccine: FarmVaccineService,
-    private readonly activityLogs: MemberActivityLogsService
+    private readonly activityLogs: MemberActivityLogsService,
+    private readonly referrals: AuthorityReferralTrigger
   ) {}
 
   private async loadFarm(farmId: string) {
@@ -653,7 +655,8 @@ export class FarmHealthService {
             treatmentOngoing: detail.treatmentOngoing ?? false,
             resolvedAt: detail.resolvedAt ?? undefined,
             linkedTreatmentRecordId:
-              detail.linkedTreatmentRecordId ?? undefined
+              detail.linkedTreatmentRecordId ?? undefined,
+            suspectedDiseaseCode: detail.suspectedDiseaseCode ?? undefined
           }
         });
         if (dto.entityType === FarmHealthEntityType.animal) {
@@ -815,6 +818,10 @@ export class FarmHealthService {
       kind: dto.kind
     });
 
+    if (dto.kind === FarmHealthRecordKind.disease) {
+      await this.referrals.onCaseChanged(row.id);
+    }
+
     return this.prisma.farmHealthRecord.findUniqueOrThrow({
       where: { id: row.id },
       include: {
@@ -944,6 +951,7 @@ export class FarmHealthService {
       detail: {
         symptoms: { tags: dto.symptoms },
         diagnosis: dto.diagnosis?.trim() || undefined,
+        suspectedDiseaseCode: dto.suspectedDiseaseCode,
         caseStatus: FarmDiseaseCaseStatus.active,
         severity: dto.severity,
         durationEstimate: dto.durationEstimate,
@@ -1241,6 +1249,9 @@ export class FarmHealthService {
             ? { diagnosis: dto.diagnosis.trim() || null }
             : {}),
           ...(dto.severity !== undefined ? { severity: dto.severity } : {}),
+          ...(dto.suspectedDiseaseCode !== undefined
+            ? { suspectedDiseaseCode: dto.suspectedDiseaseCode }
+            : {}),
           ...(dto.durationEstimate !== undefined
             ? { durationEstimate: dto.durationEstimate.trim() || null }
             : {}),
@@ -1259,6 +1270,8 @@ export class FarmHealthService {
         await syncAnimalHealthStatus(tx, rec.entityId);
       }
     });
+
+    await this.referrals.onCaseChanged(recordId);
 
     return this.prisma.farmHealthRecord.findUniqueOrThrow({
       where: { id: recordId },
