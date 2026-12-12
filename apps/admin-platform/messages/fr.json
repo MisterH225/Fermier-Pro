@@ -763,7 +763,7 @@
   },
   "map": {
     "title": "Carte sanitaire",
-    "subtitle": "Surveillance granulaire (secteur, ville, pays) pour circonscrire les foyers épidémiques.",
+    "subtitle": "Suspicions déclarées par les éleveurs inscrits, par zone. Ni confirmées par un vétérinaire, ni par un laboratoire.",
     "regions": "Zones par pays",
     "aggregatedMode": "Vue agrégée (anonymisée)",
     "maskedZone": "— données insuffisantes",
@@ -819,11 +819,16 @@
     },
     "choropleth": {
       "title": "Légende de la carte",
-      "activeCasesTitle": "Cas actifs",
+      "activeCasesTitle": "Suspicions actives",
       "farmsTitle": "Fermes affectées",
       "noData": "Aucune donnée",
       "insufficientData": "Données insuffisantes"
-    }
+    },
+    "dataCaveat": "Lecture : ces chiffres sont des suspicions saisies par les éleveurs utilisateurs de FermierPro (diagnostic libre, sans confirmation vétérinaire ni labo). Ils reflètent la couverture de l'application, pas la situation sanitaire nationale.",
+    "staleActive": "{count} suspicions restées « actives » plus de 60 jours sans clôture : elles sont exclues des compteurs actifs.",
+    "candidatesTitle": "Zones à examiner (aucune alerte envoyée)",
+    "candidatesHint": "Seuil atteint en nombre de fermes distinctes. Vérifiez avec un vétérinaire avant de publier une alerte.",
+    "candidateLine": "{zone} : {farms} fermes, {cases} suspicions sur {days} j"
   },
   "ai": {
     "title": "Assistant IA",

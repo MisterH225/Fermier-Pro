@@ -761,7 +761,7 @@
   },
   "map": {
     "title": "Health map",
-    "subtitle": "Granular surveillance (sector, city, country) to contain epidemic clusters.",
+    "subtitle": "Suspected cases declared by registered farmers, by area. Not confirmed by a veterinarian or a laboratory.",
     "regions": "Regions by country",
     "aggregatedMode": "Aggregated view (anonymized)",
     "maskedZone": "— insufficient data",
@@ -817,11 +817,16 @@
     },
     "choropleth": {
       "title": "Map legend",
-      "activeCasesTitle": "Active cases",
+      "activeCasesTitle": "Active suspected cases",
       "farmsTitle": "Affected farms",
       "noData": "No data",
       "insufficientData": "Insufficient data"
-    }
+    },
+    "dataCaveat": "How to read: these are suspected cases entered by FermierPro farmers (free-text diagnosis, no vet or lab confirmation). They reflect app coverage, not the national animal health situation.",
+    "staleActive": "{count} suspected cases left “active” for over 60 days without closure are excluded from active counts.",
+    "candidatesTitle": "Areas to review (no alert sent)",
+    "candidatesHint": "Threshold reached in distinct farms. Check with a veterinarian before publishing an alert.",
+    "candidateLine": "{zone}: {farms} farms, {cases} suspected cases over {days} d"
   },
   "ai": {
     "title": "AI assistant",

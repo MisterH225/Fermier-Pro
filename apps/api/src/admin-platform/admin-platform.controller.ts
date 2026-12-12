@@ -81,6 +81,7 @@ import {
 import { AdminCreateMerchantPromoCodeDto } from "./dto/admin-merchant-promo-codes.dto";
 import { RegionalStatsQueryDto } from "./dto/regional-stats-query.dto";
 import { GenerateInstitutionStatsReportDto } from "./dto/institution-report.dto";
+import { granularityForAggregatedView } from "./health-map-rules";
 import { RegionStatsService } from "./region-stats.service";
 import { InstitutionReportService } from "./institution-report.service";
 import type { InstitutionStatSection } from "./institution-stats-sections.constants";
@@ -356,9 +357,10 @@ export class AdminPlatformController {
     }
     const diagnosisFilter = diagnosis?.trim() || undefined;
     if (outputMode === "aggregated") {
+      // Institutions : département ou pays seulement (secteur/ville = ferme identifiable).
       return this.admin.getHealthMap(
         Number.isFinite(days) ? days : 30,
-        level,
+        granularityForAggregatedView(level),
         "aggregated",
         diagnosisFilter
       );
@@ -596,8 +598,28 @@ export class AdminPlatformController {
   }
 
   @Get("sanitary-alerts")
-  sanitaryAlerts(@Query("all") all?: string) {
-    return this.admin.listSanitaryAlerts(all !== "true");
+  async sanitaryAlerts(
+    @CurrentUser() user: User,
+    @Query("all") all?: string,
+    @Query("viewAsInstitutionId") viewAsInstitutionId?: string
+  ) {
+    const context = await this.consoleAccess.resolveEffectiveContext(
+      user.id,
+      viewAsInstitutionId
+    );
+    const institutionView =
+      context.profile.role === "institution" || context.isInstitutionPreview;
+    // Institutions : seulement les alertes publiées par un humain (les
+    // anciennes alertes automatiques peuvent nommer une grille de ~110 m).
+    return this.admin.listSanitaryAlerts(all !== "true", {
+      manualOnly: institutionView
+    });
+  }
+
+  @Post("sanitary-alerts/:id/resolve")
+  @UseGuards(SuperAdminGuard)
+  resolveAlert(@Param("id") id: string) {
+    return this.admin.resolveSanitaryAlert(id);
   }
 
   @Post("sanitary-alerts")
