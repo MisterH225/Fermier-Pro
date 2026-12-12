@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsDateString,
   IsEmail,
@@ -368,6 +370,19 @@ export class CreateInstitutionConsoleUserDto {
 
   @IsOptional()
   scheduledReports?: Record<string, unknown>;
+
+  /** Départements couverts (direction départementale). Vide = tout le territoire. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(120)
+  @IsString({ each: true })
+  @MaxLength(64, { each: true })
+  departmentCodes?: string[];
+
+  /** Reçoit les signalements de maladies à déclaration obligatoire. */
+  @IsOptional()
+  @IsBoolean()
+  receivesCaseReferrals?: boolean;
 }
 
 export class UpdateInstitutionConsoleUserDto {
@@ -387,6 +402,19 @@ export class UpdateInstitutionConsoleUserDto {
 
   @IsOptional()
   scheduledReports?: Record<string, unknown>;
+
+  /** Départements couverts (direction départementale). Vide = tout le territoire. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(120)
+  @IsString({ each: true })
+  @MaxLength(64, { each: true })
+  departmentCodes?: string[];
+
+  /** Reçoit les signalements de maladies à déclaration obligatoire. */
+  @IsOptional()
+  @IsBoolean()
+  receivesCaseReferrals?: boolean;
 }
 
 /** Remboursement manuel d'un RDV vétérinaire (montant optionnel, strictement positif). */

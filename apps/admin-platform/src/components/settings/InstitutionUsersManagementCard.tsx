@@ -93,6 +93,8 @@ export function InstitutionUsersManagementCard() {
   const [editScheduledReports, setEditScheduledReports] =
     useState<InstitutionScheduledReportsConfig>(emptyScheduledReports());
   const [editLabel, setEditLabel] = useState("");
+  const [editDepartments, setEditDepartments] = useState("");
+  const [editReferrals, setEditReferrals] = useState(false);
   const [busy, setBusy] = useState(false);
   const [savingEditId, setSavingEditId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -212,6 +214,8 @@ export function InstitutionUsersManagementCard() {
     setEditStatSections(statSectionsFromRow(row));
     setEditScheduledReports(scheduledReportsFromRow(row));
     setEditLabel(row.institutionLabel ?? "");
+    setEditDepartments((row.departmentCodes ?? []).join(", "));
+    setEditReferrals(row.receivesCaseReferrals ?? false);
     setError(null);
     setSuccess(null);
   };
@@ -222,6 +226,8 @@ export function InstitutionUsersManagementCard() {
     setEditStatSections(emptyStatSections());
     setEditScheduledReports(emptyScheduledReports());
     setEditLabel("");
+    setEditDepartments("");
+    setEditReferrals(false);
   };
 
   const onSaveEdit = async (row: InstitutionConsoleUserDto) => {
@@ -239,7 +245,12 @@ export function InstitutionUsersManagementCard() {
         institutionLabel: editLabel.trim() || undefined,
         menuPermissions,
         statSectionPermissions: buildStatSectionPermissions(editStatSections),
-        scheduledReports: editScheduledReports
+        scheduledReports: editScheduledReports,
+        departmentCodes: editDepartments
+          .split(/[,;\s]+/)
+          .map((c) => c.trim().toUpperCase())
+          .filter((c) => c.length > 0),
+        receivesCaseReferrals: editReferrals
       });
       setSuccess(t("updated"));
       cancelEdit();
@@ -494,6 +505,32 @@ export function InstitutionUsersManagementCard() {
                           value={editLabel}
                           onChange={(e) => setEditLabel(e.target.value)}
                         />
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium">{t("referralsTitle")}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {t("referralsLead")}
+                        </p>
+                        <label className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={editReferrals}
+                            onChange={(e) => setEditReferrals(e.target.checked)}
+                          />
+                          {t("referralsReceive")}
+                        </label>
+                        <Label htmlFor={`edit-depts-${row.id}`}>
+                          {t("referralsDepartments")}
+                        </Label>
+                        <Input
+                          id={`edit-depts-${row.id}`}
+                          value={editDepartments}
+                          placeholder="CI-AB, CI-BK"
+                          onChange={(e) => setEditDepartments(e.target.value)}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          {t("referralsDepartmentsHint")}
+                        </p>
                       </div>
                       <div className="space-y-2">
                         <p className="text-sm font-medium">{t("permissionsTitle")}</p>

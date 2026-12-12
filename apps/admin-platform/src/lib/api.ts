@@ -1651,6 +1651,8 @@ export type InstitutionConsoleUserDto = {
   statSectionPermissions?: Record<string, boolean>;
   scheduledReports?: InstitutionScheduledReportsConfig;
   isActive: boolean;
+  departmentCodes?: string[];
+  receivesCaseReferrals?: boolean;
   invitedBy: string | null;
   invitedAt: string;
   acceptedAt: string | null;
@@ -1695,6 +1697,8 @@ export function updateInstitutionConsoleUser(
     menuPermissions?: Record<string, "read" | "write">;
     statSectionPermissions?: Record<string, boolean>;
     scheduledReports?: InstitutionScheduledReportsConfig;
+    departmentCodes?: string[];
+    receivesCaseReferrals?: boolean;
   }
 ) {
   return apiFetch<InstitutionConsoleUserDto>(
@@ -2861,5 +2865,59 @@ export function adminRecomputeProducerScore(token: string, userId: string) {
     `/admin/producers/${userId}/score/recompute`,
     token,
     { method: "POST", body: "{}" }
+  );
+}
+
+export type AuthorityCaseReferralDto = {
+  id: string;
+  status: "open" | "acknowledged" | "closed";
+  createdAt: string;
+  acknowledgedAt: string | null;
+  closedAt: string | null;
+  diseaseCode: string;
+  diseaseLabel: string;
+  departmentCode: string | null;
+  departmentName: string | null;
+  occurredAt: string | null;
+  severity: string | null;
+  confirmationStatus: "suspected" | "confirmed" | "ruled_out" | null;
+  nominative: boolean;
+  farm: {
+    name: string;
+    locationCity: string | null;
+    locationSector: string | null;
+    address: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    ownerName: string | null;
+    ownerPhone: string | null;
+  } | null;
+};
+
+export function fetchAuthorityCaseReferrals(token: string, status?: string) {
+  const q = status ? `?status=${encodeURIComponent(status)}` : "";
+  return apiFetch<{ items: AuthorityCaseReferralDto[] }>(
+    `/admin/sanitary/case-referrals${q}`,
+    token
+  );
+}
+
+export function acknowledgeAuthorityCaseReferral(token: string, id: string) {
+  return apiFetch<{ id: string; status: string }>(
+    `/admin/sanitary/case-referrals/${encodeURIComponent(id)}/acknowledge`,
+    token,
+    { method: "POST" }
+  );
+}
+
+export function closeAuthorityCaseReferral(
+  token: string,
+  id: string,
+  body: { decision: "confirmed" | "ruled_out"; diseaseCode?: string; note: string }
+) {
+  return apiFetch<{ id: string; status: string }>(
+    `/admin/sanitary/case-referrals/${encodeURIComponent(id)}/outcome`,
+    token,
+    { method: "POST", body: JSON.stringify(body) }
   );
 }

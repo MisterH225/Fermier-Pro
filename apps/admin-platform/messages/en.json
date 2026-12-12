@@ -1092,7 +1092,12 @@
       "scheduledReportsWeekly": "Weekly",
       "inviteError": "Could not send the invitation.",
       "updateError": "Could not update the account.",
-      "removeError": "Could not remove the account."
+      "removeError": "Could not remove the account.",
+      "referralsTitle": "Case referrals",
+      "referralsLead": "For a departmental veterinary office: it is notified of every suspected or confirmed notifiable disease in its departments.",
+      "referralsReceive": "Receives case referrals",
+      "referralsDepartments": "Departments covered (codes)",
+      "referralsDepartmentsHint": "Comma-separated codes. Leave empty for national coverage."
     }
   },
   "common": {
@@ -1856,5 +1861,32 @@
     "reviewLegend": "Amber rows come from the seed catalog and have not been reviewed yet. Any nutrition edit or a manual validation sets the review date.",
     "reviewedAt": "Reviewed on {date}",
     "needsReviewHint": "Not yet reviewed by an admin"
+  },
+  "caseReferrals": {
+    "title": "Case referrals",
+    "lead": "Notifiable diseases reported in your departments. Take the case, send a veterinarian, then record the outcome of the visit.",
+    "filter": {
+      "open": "New",
+      "acknowledged": "In progress",
+      "closed": "Closed"
+    },
+    "empty": "No referrals.",
+    "loadError": "Could not load referrals.",
+    "actionError": "Action failed.",
+    "noteRequired": "Add a note about the visit.",
+    "confirmation": {
+      "suspected": "Suspected",
+      "confirmed": "Confirmed",
+      "ruled_out": "Ruled out"
+    },
+    "noDepartment": "Department unknown",
+    "farmLine": "{name} · {place} · farmer: {owner} ({phone})",
+    "anonymous": "The farmer has not allowed their contact details to be shared.",
+    "acknowledge": "Take the case",
+    "recordOutcome": "Record outcome",
+    "notePlaceholder": "Visit report",
+    "confirm": "Confirmed",
+    "ruleOut": "Ruled out",
+    "cancel": "Cancel"
   }
 }

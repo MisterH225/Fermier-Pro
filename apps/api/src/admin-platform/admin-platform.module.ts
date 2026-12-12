@@ -9,6 +9,8 @@ import { FarmHealthModule } from "../farm-health/farm-health.module";
 import { AdminAiService } from "./admin-ai.service";
 import { AdminConsoleAuthModule } from "./admin-console-auth.module";
 import { AdminPlatformController } from "./admin-platform.controller";
+import { AuthorityReferralController } from "./authority-referral.controller";
+import { AuthorityReferralService } from "./authority-referral.service";
 import { AdminPlatformService } from "./admin-platform.service";
 import { MarketModule } from "../market/market.module";
 import { MarketplaceModule } from "../marketplace/marketplace.module";
@@ -48,9 +50,10 @@ import { StatsQueryService } from "./stats-query.service";
     FeedFormulationModule,
     FarmHealthModule
   ],
-  controllers: [AdminPlatformController],
+  controllers: [AdminPlatformController, AuthorityReferralController],
   providers: [
     AdminPlatformService,
+    AuthorityReferralService,
     AdminAiService,
     AdminMerchantSubscriptionsService,
     AdminProducerSubscriptionsService,

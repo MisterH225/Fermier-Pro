@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { AlertCreationModal } from "@/components/map/AlertCreationModal";
+import { CaseReferralsPanel } from "@/components/map/CaseReferralsPanel";
 import {
   fetchHealthMap,
   fetchSanitaryAlerts,
@@ -387,6 +388,9 @@ export default function CarteSanitairePage() {
         </Card>
       </div>
       </AdminSection>
+      {token && !isPreviewActive && profile ? (
+        <CaseReferralsPanel token={token} />
+      ) : null}
     </AdminPageShell>
   );
 }

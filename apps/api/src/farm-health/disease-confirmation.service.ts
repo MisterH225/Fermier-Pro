@@ -13,9 +13,10 @@ import {
 import { AUDIT_ACTION } from "../common/audit.constants";
 import { AuditService } from "../common/audit.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { AuthorityReferralTrigger } from "./authority-referral.trigger";
 import type { DiseaseConfirmationDecision } from "./dto/confirm-disease-case.dto";
 
-export type DiseaseConfirmationSource = "farm_vet" | "admin";
+export type DiseaseConfirmationSource = "farm_vet" | "admin" | "authority";
 
 export type DiseaseConfirmationInput = {
   decision: DiseaseConfirmationDecision;
@@ -57,7 +58,8 @@ export function confirmationData(
 export class DiseaseConfirmationService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly audit: AuditService
+    private readonly audit: AuditService,
+    private readonly referrals: AuthorityReferralTrigger
   ) {}
 
   async confirmAsFarmVet(
@@ -101,6 +103,15 @@ export class DiseaseConfirmationService {
     return this.apply(recordId, null, input, adminUserId, "admin");
   }
 
+  /** Vétérinaire des services de l'État, après visite (signalement). */
+  async confirmAsAuthority(
+    userId: string,
+    recordId: string,
+    input: DiseaseConfirmationInput
+  ) {
+    return this.apply(recordId, null, input, userId, "authority");
+  }
+
   private async apply(
     recordId: string,
     farmId: string | null,
@@ -138,6 +149,9 @@ export class DiseaseConfirmationService {
         source
       }
     });
+
+    // Un cas confirmé d'une maladie à déclaration obligatoire non encore signalé l'est maintenant.
+    await this.referrals.onCaseChanged(recordId);
 
     return detail;
   }
