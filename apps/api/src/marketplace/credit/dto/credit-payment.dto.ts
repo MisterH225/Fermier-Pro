@@ -7,7 +7,8 @@ import {
   IsString,
   Max,
   MaxLength,
-  Min
+  Min,
+  MinLength
 } from "class-validator";
 
 export class CreditPaymentDeclareDto {
@@ -37,6 +38,30 @@ export class CreditConfirmReceivedDto {
 export class ResolveCreditArbitrationDto {
   @IsIn(["paid_late", "defaulted", "cancelled"])
   resolution!: "paid_late" | "defaulted" | "cancelled";
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+}
+
+export class ContestCreditDefaultDto {
+  @IsString()
+  @MinLength(10)
+  @MaxLength(2000)
+  reason!: string;
+}
+
+export class LiftCreditDefaultDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+}
+
+export class ReviewCreditDefaultDto {
+  @IsIn(["upheld", "overturned"])
+  outcome!: "upheld" | "overturned";
 
   @IsOptional()
   @IsString()

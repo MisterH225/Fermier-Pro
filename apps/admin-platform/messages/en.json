@@ -1116,6 +1116,7 @@
       "transactions": "Transactions",
       "incompleteSettlements": "Incomplete settlements",
       "disputes": "Weight disputes",
+      "creditDefaults": "Credit unpaid balances",
       "revenue": "Commissions",
       "receipts": "PDF receipts",
       "merchantProducts": "Merchant products",
@@ -1387,6 +1388,37 @@
         "failed": "Failed",
         "cancelled": "Cancelled"
       }
+    },
+    "creditDefaults": {
+      "lead": "Credit sale unpaid balances reported by sellers. While one is active, the buyer can no longer buy on the marketplace. Review contests: \"Cancel the unpaid balance\" reopens their purchases, \"Uphold\" keeps them suspended.",
+      "filter": {
+        "contested": "Contested, to review",
+        "active": "Active",
+        "all": "All"
+      },
+      "empty": "No unpaid balance in this view.",
+      "colListing": "Listing",
+      "colBuyer": "Buyer",
+      "colSeller": "Seller",
+      "colAmount": "Balance due",
+      "colDeclared": "Reported on",
+      "colStatus": "Status",
+      "colContest": "Contest",
+      "colActions": "Decision",
+      "status": {
+        "active": "Active",
+        "contested": "Contested",
+        "upheld": "Upheld",
+        "overturned": "Cancelled",
+        "lifted": "Lifted (balance received)"
+      },
+      "notesPlaceholder": "Decision note (visible to buyer and seller)",
+      "overturn": "Cancel the unpaid balance",
+      "uphold": "Uphold",
+      "saving": "Saving…",
+      "confirmOverturn": "Cancel this unpaid balance? The buyer's purchases will reopen if they have no other unpaid balance.",
+      "confirmUphold": "Uphold this unpaid balance? The buyer stays suspended.",
+      "reviewError": "Decision failed."
     }
   },
   "vetAppointments": {

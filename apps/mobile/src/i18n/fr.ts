@@ -873,9 +873,9 @@ export const fr = {
         payDirect: "Le solde se règle directement au vendeur.",
         payDirectBefore: "Solde à régler directement au vendeur avant le {{date}}.",
         defaultConfirmTitle: "Signaler un impayé ?",
-        defaultConfirmBody: "L'acheteur perdra l'accès au crédit et sa météo baissera. Cette action est définitive.",
+        defaultConfirmBody: "Les achats de l'acheteur seront suspendus et sa météo baissera. Il pourra contester. Si vous recevez le solde plus tard, vous pourrez lever l'impayé.",
         defaultConfirmAction: "Signaler",
-        defaultSuccess: "Impayé signalé. L'acheteur ne peut plus acheter à crédit.",
+        defaultSuccess: "Impayé signalé. Les achats de l'acheteur sont suspendus.",
         confirmedSuccess: "Crédit soldé."
       },
       dashboard: {
@@ -885,6 +885,38 @@ export const fr = {
         transactions: "{{count}} achat(s) crédit",
         onTime: "{{count}} paiement(s) à temps",
         late: "{{count}} retard(s)"
+      },
+      defaults: {
+        suspendedTitle: "Achats suspendus",
+        suspendedBody: "Un vendeur a signalé un solde impayé. Réglez-le directement au vendeur : il lèvera l'impayé. Si c'est une erreur, contestez-le.",
+        suspendedShort: "Vos achats sont suspendus (solde impayé). Voir le détail",
+        buyerTitle: "Mes impayés",
+        sellerTitle: "Impayés que j'ai signalés",
+        amount: "{{amount}} pour « {{title}} »",
+        declaredOn: "Signalé le {{date}}",
+        contestUntil: "Contestation possible jusqu'au {{date}}",
+        status: {
+          active: "Impayé en cours",
+          contested: "Contesté, en cours d'examen",
+          upheld: "Maintenu après examen",
+          overturned: "Annulé après examen",
+          lifted: "Levé : solde reçu"
+        },
+        yourReason: "Votre contestation : {{reason}}",
+        buyerReason: "Contestation de l'acheteur : {{reason}}",
+        reviewNotes: "Note de l'équipe : {{notes}}",
+        contest: "Contester cet impayé",
+        contestTitle: "Contester l'impayé",
+        contestPlaceholder: "Expliquez pourquoi (ex. : solde payé en espèces le 10 déc., reçu disponible)",
+        contestHint: "Une seule contestation possible. L'équipe Fermier Pro examinera.",
+        contestSubmit: "Envoyer la contestation",
+        contestTooShort: "Expliquez en au moins 10 caractères.",
+        contestSuccess: "Contestation envoyée. Le vendeur est prévenu, l'équipe va examiner.",
+        lift: "J'ai finalement reçu le solde",
+        liftConfirmTitle: "Lever l'impayé ?",
+        liftConfirmBody: "Confirmez que l'acheteur vous a réglé le solde. Ses achats seront rouverts s'il n'a pas d'autre impayé.",
+        liftConfirmAction: "Lever l'impayé",
+        liftSuccess: "Impayé levé. La vente est close."
       }
     },
     transferModal: {

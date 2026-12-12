@@ -122,6 +122,7 @@ export class CreditOffersService {
       buyerFarmId?: string;
     }
   ) {
+    await this.creditScore.assertBuyerNotSuspended(user.id);
     if (await this.creditScore.isCreditBlocked(user.id)) {
       throw new ForbiddenException(
         "Votre score crédit ne vous permet pas de faire des offres à crédit pour le moment"
@@ -243,6 +244,16 @@ export class CreditOffersService {
     if (isBuyer && offer.status !== OfferStatus.countered) {
       throw new BadRequestException(
         "L'acheteur ne peut accepter qu'une contre-proposition"
+      );
+    }
+    await this.creditScore.assertBuyerNotSuspended(offer.buyerUserId, {
+      asSeller: isSeller
+    });
+    if (await this.creditScore.isCreditBlocked(offer.buyerUserId)) {
+      throw new ForbiddenException(
+        isSeller
+          ? "Le crédit de cet acheteur est bloqué : accord à crédit impossible."
+          : "Votre score crédit ne vous permet pas d'acheter à crédit pour le moment"
       );
     }
 
@@ -765,13 +776,13 @@ export class CreditOffersService {
     void this.push.sendToUser(
       offer.buyerUserId,
       "🔴 Impayé signalé par le vendeur",
-      `Le vendeur signale ne pas avoir reçu le solde de ${amountLabel}. Votre accès au crédit est suspendu.`,
+      `Le vendeur signale ne pas avoir reçu le solde de ${amountLabel}. Vos achats sur la marketplace sont suspendus jusqu'au règlement. Vous pouvez contester dans l'application.`,
       { type: "marketplace_credit_defaulted", offerId: offer.id }
     );
     void this.push.sendToUser(
       offer.listing.sellerUserId,
       "Impayé enregistré",
-      "L'acompte vous est versé. L'acheteur ne peut plus acheter à crédit.",
+      "L'acompte vous est versé. Les achats de l'acheteur sont suspendus. Si vous recevez le solde, levez l'impayé dans l'application.",
       { type: "marketplace_credit_defaulted", offerId: offer.id }
     );
   }
@@ -876,8 +887,10 @@ export class CreditOffersService {
           { type: "marketplace_credit_reminder_seller", offerId: offer.id }
         );
       } else if (daysLate >= 2) {
+        // Un seul arbitrage automatique par offre : si le vendeur l'a déjà
+        // clos (« annulé »), on ne le relance pas chaque jour.
         const existing = await this.prisma.marketplaceCreditArbitration.findFirst({
-          where: { offerId: offer.id, resolvedAt: null }
+          where: { offerId: offer.id }
         });
         if (existing) {
           continue;
@@ -933,7 +946,7 @@ export class CreditOffersService {
       throw new BadRequestException("Arbitrage introuvable ou déjà résolu");
     }
     // Seul le vendeur clôt l'arbitrage : l'acheteur ne peut pas s'en
-    // libérer seul (aucun recours acheteur à ce stade).
+    // libérer seul. Son recours passe par la contestation d'un impayé.
     if (row.sellerUserId !== user.id) {
       throw new ForbiddenException("Seul le vendeur peut clore l'arbitrage");
     }
@@ -949,13 +962,27 @@ export class CreditOffersService {
       await this.declareDefault(offer, notes);
       return { ok: true };
     }
-    await this.prisma.marketplaceCreditArbitration.update({
-      where: { id: arbitrationId },
-      data: {
-        resolvedAt: new Date(),
-        resolution: "cancelled",
-        notes: notes?.trim() || null
-      }
+    // « Annulé » par le vendeur : il laisse plus de temps. L'arbitrage est
+    // clos et l'offre revient en attente de solde (la dette reste due) ;
+    // le vendeur peut toujours confirmer le solde ou signaler l'impayé.
+    const now = new Date();
+    await this.prisma.$transaction(async (db) => {
+      await db.marketplaceCreditArbitration.update({
+        where: { id: arbitrationId },
+        data: {
+          resolvedAt: now,
+          resolution: "cancelled",
+          notes: notes?.trim() || null
+        }
+      });
+      await db.marketplaceOffer.updateMany({
+        where: { id: row.offerId, status: OfferStatus.arbitration },
+        data: { status: OfferStatus.balance_pending }
+      });
+      await db.marketplaceListing.update({
+        where: { id: row.listingId },
+        data: { disputedAt: null }
+      });
     });
     return { ok: true };
   }

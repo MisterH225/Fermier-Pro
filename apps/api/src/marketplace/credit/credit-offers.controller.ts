@@ -15,12 +15,15 @@ import { RequirePlatformModule } from "../../feature-flags/require-platform-modu
 import { PlatformModuleEnabledGuard } from "../../feature-flags/platform-module-enabled.guard";
 import { CreditScoreService } from "./credit-score.service";
 import { CreditOffersService } from "./credit-offers.service";
+import { CreditDefaultsService } from "./credit-defaults.service";
 import { CreateCreditOfferDto } from "./dto/create-credit-offer.dto";
 import { InitiatePaymentDto } from "../dto/initiate-payment.dto";
 import {
   CreditBalanceDeclareDto,
   CreditConfirmReceivedDto,
+  ContestCreditDefaultDto,
   CreditPaymentDeclareDto,
+  LiftCreditDefaultDto,
   ResolveCreditArbitrationDto
 } from "./dto/credit-payment.dto";
 
@@ -30,7 +33,8 @@ import {
 export class CreditOffersController {
   constructor(
     private readonly creditOffers: CreditOffersService,
-    private readonly creditScore: CreditScoreService
+    private readonly creditScore: CreditScoreService,
+    private readonly creditDefaults: CreditDefaultsService
   ) {}
 
   @Post("offers/credit")
@@ -174,5 +178,33 @@ export class CreditOffersController {
       body.resolution,
       body.notes
     );
+  }
+
+  @Get("buyers/me/credit-defaults")
+  myDefaults(@CurrentUser() user: User) {
+    return this.creditDefaults.listMine(user);
+  }
+
+  @Get("sellers/me/credit-defaults")
+  defaultsAsSeller(@CurrentUser() user: User) {
+    return this.creditDefaults.listAsSeller(user);
+  }
+
+  @Post("credit-defaults/:id/contest")
+  contestDefault(
+    @CurrentUser() user: User,
+    @Param("id") id: string,
+    @Body() body: ContestCreditDefaultDto
+  ) {
+    return this.creditDefaults.contest(user, id, body.reason);
+  }
+
+  @Post("credit-defaults/:id/lift")
+  liftDefault(
+    @CurrentUser() user: User,
+    @Param("id") id: string,
+    @Body() body: LiftCreditDefaultDto
+  ) {
+    return this.creditDefaults.lift(user, id, body.notes);
   }
 }

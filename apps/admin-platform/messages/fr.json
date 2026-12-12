@@ -1144,6 +1144,7 @@
       "transactions": "Transactions",
       "incompleteSettlements": "Règlements incomplets",
       "disputes": "Litiges poids",
+      "creditDefaults": "Impayés crédit",
       "revenue": "Commissions",
       "receipts": "Reçus PDF",
       "merchantProducts": "Produits commerçants",
@@ -1415,6 +1416,37 @@
         "failed": "Échouée",
         "cancelled": "Annulée"
       }
+    },
+    "creditDefaults": {
+      "lead": "Impayés de vente à crédit déclarés par les vendeurs. Tant qu'un impayé est actif, l'acheteur ne peut plus acheter sur la marketplace. Examinez les contestations : « Annuler l'impayé » rouvre ses achats, « Maintenir » le laisse suspendu.",
+      "filter": {
+        "contested": "Contestés à examiner",
+        "active": "Actifs",
+        "all": "Tous"
+      },
+      "empty": "Aucun impayé dans cette vue.",
+      "colListing": "Annonce",
+      "colBuyer": "Acheteur",
+      "colSeller": "Vendeur",
+      "colAmount": "Solde dû",
+      "colDeclared": "Signalé le",
+      "colStatus": "Statut",
+      "colContest": "Contestation",
+      "colActions": "Décision",
+      "status": {
+        "active": "Actif",
+        "contested": "Contesté",
+        "upheld": "Maintenu",
+        "overturned": "Annulé",
+        "lifted": "Levé (solde reçu)"
+      },
+      "notesPlaceholder": "Note de décision (visible par l'acheteur et le vendeur)",
+      "overturn": "Annuler l'impayé",
+      "uphold": "Maintenir",
+      "saving": "Enregistrement…",
+      "confirmOverturn": "Annuler cet impayé ? Les achats de l'acheteur seront rouverts s'il n'a pas d'autre impayé.",
+      "confirmUphold": "Maintenir cet impayé ? L'acheteur reste suspendu.",
+      "reviewError": "Décision impossible."
     }
   },
   "vetAppointments": {

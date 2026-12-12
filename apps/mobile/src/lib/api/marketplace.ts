@@ -538,6 +538,94 @@ export function confirmMarketplaceBalanceReceived(
   );
 }
 
+/** Impayé crédit déclaré par un vendeur (recours acheteur). */
+export type CreditDefaultStatus =
+  | "active"
+  | "contested"
+  | "upheld"
+  | "overturned"
+  | "lifted";
+
+export type CreditDefaultDto = {
+  id: string;
+  offerId: string;
+  listingId: string;
+  listingTitle: string;
+  currency: string;
+  balanceAmount: number;
+  declaredAt: string | null;
+  status: CreditDefaultStatus;
+  isActive: boolean;
+  contestedAt: string | null;
+  contestReason: string | null;
+  contestDeadline: string | null;
+  canContest: boolean;
+  reviewedAt: string | null;
+  reviewOutcome: "upheld" | "overturned" | null;
+  reviewNotes: string | null;
+  liftedAt: string | null;
+  buyer?: { id: string; fullName: string | null };
+  seller?: { id: string; fullName: string | null };
+};
+
+export type MyCreditDefaultsDto = {
+  suspended: boolean;
+  activeCount: number;
+  items: CreditDefaultDto[];
+};
+
+/** Code renvoyé par l'API quand les achats d'un acheteur sont suspendus. */
+export const BUYER_SUSPENDED_CODE = "BUYER_SUSPENDED_UNPAID_CREDIT";
+
+export function fetchMyCreditDefaults(
+  accessToken: string,
+  activeProfileId?: string | null
+): Promise<MyCreditDefaultsDto> {
+  return apiGetJson<MyCreditDefaultsDto>(
+    "/marketplace/buyers/me/credit-defaults",
+    accessToken,
+    activeProfileId
+  );
+}
+
+export function fetchSellerCreditDefaults(
+  accessToken: string,
+  activeProfileId?: string | null
+): Promise<CreditDefaultDto[]> {
+  return apiGetJson<CreditDefaultDto[]>(
+    "/marketplace/sellers/me/credit-defaults",
+    accessToken,
+    activeProfileId
+  );
+}
+
+export function contestCreditDefault(
+  accessToken: string,
+  defaultId: string,
+  reason: string,
+  activeProfileId?: string | null
+): Promise<CreditDefaultDto> {
+  return apiPostJson<CreditDefaultDto>(
+    `/marketplace/credit-defaults/${defaultId}/contest`,
+    { reason },
+    accessToken,
+    activeProfileId
+  );
+}
+
+export function liftCreditDefault(
+  accessToken: string,
+  defaultId: string,
+  activeProfileId?: string | null
+): Promise<CreditDefaultDto> {
+  return apiPostJson<CreditDefaultDto>(
+    `/marketplace/credit-defaults/${defaultId}/lift`,
+    {},
+    accessToken,
+    activeProfileId
+  );
+}
+
 export type CreditPendingRow = {
   id: string;
   listingId: string;

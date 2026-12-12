@@ -26,6 +26,7 @@ import {
 } from "../marketplace/escrow/mobile-money.gateway";
 import { PlatformSettingsService } from "../platform-settings/platform-settings.service";
 import { UserNotificationsService } from "../user-notifications/user-notifications.service";
+import { assertBuyerNotSuspendedWith } from "../marketplace/credit/credit-score.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { UserWalletService } from "../wallet/user-wallet.service";
 import { MERCHANT_ERROR, MERCHANT_ORDER_CONFIRM_TIMEOUT_MS, MERCHANT_ORDER_DISPUTE_WINDOW_MS } from "./merchant-shop.constants";
@@ -1009,6 +1010,8 @@ export class MerchantOrdersService {
     if (product.shop.merchantProfile.userId === buyer.id) {
       throw new ForbiddenException("Vous ne pouvez pas acheter votre propre produit");
     }
+    // Acheteur en défaut de paiement crédit : bloqué partout.
+    await assertBuyerNotSuspendedWith(this.prisma, buyer.id);
     if (product.stock < dto.quantity) {
       throw new ConflictException({
         statusCode: 409,

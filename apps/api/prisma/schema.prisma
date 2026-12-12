@@ -1771,6 +1771,12 @@ enum MarketplaceCreditArbitrationResolution {
   cancelled
 }
 
+/// Issue de la revue admin d'un impayé contesté.
+enum MarketplaceCreditDefaultReview {
+  upheld
+  overturned
+}
+
 enum MarketplaceTransactionStatus {
   OFFER_ACCEPTED
   PAYMENT_PENDING
@@ -3469,6 +3475,18 @@ model MarketplaceCreditArbitration {
   resolvedAt    DateTime?
   resolution    MarketplaceCreditArbitrationResolution?
   notes         String?
+  /// Impayé déclaré : contestation par l'acheteur (une seule fois).
+  contestedAt      DateTime?
+  contestReason    String?
+  /// Revue admin d'un impayé contesté.
+  reviewedAt       DateTime?
+  reviewedByUserId String?
+  reviewOutcome    MarketplaceCreditDefaultReview?
+  reviewNotes      String?
+  /// Le vendeur confirme avoir finalement reçu le solde après l'impayé.
+  liftedAt         DateTime?
+  /// Dernière relance envoyée à l'acheteur après l'impayé.
+  lastReminderAt   DateTime?
   createdAt     DateTime                            @default(now())
   updatedAt     DateTime                            @updatedAt
 
@@ -3476,6 +3494,7 @@ model MarketplaceCreditArbitration {
   @@index([listingId])
   @@index([buyerUserId])
   @@index([resolvedAt])
+  @@index([buyerUserId, resolution])
 }
 
 model BuyerPriceAlert {

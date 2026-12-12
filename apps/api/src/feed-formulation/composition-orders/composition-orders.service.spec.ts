@@ -104,6 +104,9 @@ describe("CompositionOrdersService", () => {
     } | null = null;
 
     const prisma = {
+      marketplaceCreditArbitration: {
+        count: jest.fn().mockResolvedValue(0)
+      },
       compositionOrder: {
         findUnique: jest.fn().mockImplementation(async (args?: {
           include?: { delivery?: boolean; dispute?: boolean };
@@ -390,6 +393,17 @@ describe("CompositionOrdersService", () => {
       expect.stringMatching(/27000/),
       expect.objectContaining({ type: "composition_order_sent" })
     );
+  });
+
+  it("sendToMill refuse un acheteur suspendu pour impayé crédit", async () => {
+    const { service, prisma } = build();
+    prisma.marketplaceCreditArbitration.count.mockResolvedValue(1);
+    await expect(
+      service.sendToMill(producer, "comp-1", { millProfileId: "mill-1" })
+    ).rejects.toMatchObject({
+      response: { code: "BUYER_SUSPENDED_UNPAID_CREDIT" }
+    });
+    expect(prisma.compositionOrder.create).not.toHaveBeenCalled();
   });
 
   it("MILL_REVISED exige les deux dates (rejet si manquantes)", async () => {
