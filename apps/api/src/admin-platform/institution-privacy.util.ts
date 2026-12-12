@@ -53,7 +53,14 @@ export type HealthMapZoneAggregated = {
   label: string;
   level: HealthMapGranularity;
   farmsAffectedCount: number;
+  /** Fermes localisées dans la zone (dénominateur). */
+  farmsMonitoredCount: number;
+  /** Fermes touchées pour 100 fermes suivies. */
+  affectedFarmsPer100: number | null;
+  /** Suspicions déclarées (dont confirmées). */
   casesCount: number;
+  /** Cas confirmés par un vétérinaire. */
+  confirmedCasesCount: number;
   activeCasesCount: number;
   dominantDiagnoses: Array<{ name: string; count: number }>;
   centerLat: number | null;

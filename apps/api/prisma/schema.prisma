@@ -1605,6 +1605,25 @@ model HealthDiseaseDetail {
   treatmentOngoing        Boolean               @default(false)
   resolvedAt              DateTime?
   linkedTreatmentRecordId String?
+  /// Maladie suspectée, code du catalogue (apps/api/src/farm-health/disease-catalogue.ts).
+  suspectedDiseaseCode    String?
+  /// Suspicion déclarée par l'éleveur, puis confirmée ou infirmée par un vétérinaire.
+  confirmationStatus      DiseaseConfirmationStatus @default(suspected)
+  /// Maladie retenue par le vétérinaire (code catalogue), si confirmée.
+  confirmedDiseaseCode    String?
+  confirmedAt             DateTime?
+  confirmedByUserId       String?
+  /// farm_vet (vétérinaire membre de la ferme) ou admin (saisie console).
+  confirmationSource      String?
+  confirmationNote        String?
+
+  @@index([confirmationStatus])
+}
+
+enum DiseaseConfirmationStatus {
+  suspected
+  confirmed
+  ruled_out
 }
 
 model HealthVetVisitDetail {

@@ -1,5 +1,7 @@
 import {
   HEALTH_MAP_STALE_ACTIVE_DAYS,
+  affectedFarmsPer100,
+  matchesDiseaseFilter,
   granularityForAggregatedView,
   isCountedAsActive,
   isStaleActive,
@@ -100,5 +102,41 @@ describe("health-map-rules", () => {
       );
       expect(out).toEqual([]);
     });
+  });
+});
+
+describe("health-map-rules — taux et filtre maladie", () => {
+  it("calcule les fermes touchées pour 100 fermes suivies", () => {
+    expect(affectedFarmsPer100(3, 40)).toBe(7.5);
+    expect(affectedFarmsPer100(1, 3)).toBe(33.3);
+  });
+
+  it("renvoie null sans ferme suivie", () => {
+    expect(affectedFarmsPer100(2, 0)).toBeNull();
+  });
+
+  it("filtre par code catalogue, suspecté ou confirmé", () => {
+    expect(
+      matchesDiseaseFilter(
+        { suspectedDiseaseCode: "african_swine_fever" },
+        "african_swine_fever",
+        null
+      )
+    ).toBe(true);
+    expect(
+      matchesDiseaseFilter(
+        { suspectedDiseaseCode: "coccidiosis", confirmedDiseaseCode: "african_swine_fever" },
+        "african_swine_fever",
+        null
+      )
+    ).toBe(true);
+    expect(
+      matchesDiseaseFilter({ diagnosis: "PPA" }, "african_swine_fever", null)
+    ).toBe(false);
+  });
+
+  it("filtre par libellé libre normalisé", () => {
+    expect(matchesDiseaseFilter({ diagnosis: "Pésté " }, "peste", "peste")).toBe(true);
+    expect(matchesDiseaseFilter({ diagnosis: "Rouget" }, "peste", "peste")).toBe(false);
   });
 });

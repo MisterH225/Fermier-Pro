@@ -119,7 +119,15 @@ export default function IaPage() {
         }
       >
         {epidemic?.unavailable ? <UnavailableNotice message={t("unavailable")} /> : null}
-        {epidemic && !epidemic.unavailable ? (
+        {epidemic?.insufficientData ? (
+          <UnavailableNotice
+            message={t("epidemic.insufficientData", {
+              farms: epidemic.farmsWithCases ?? 0,
+              min: epidemic.minFarmsRequired ?? 0
+            })}
+          />
+        ) : null}
+        {epidemic && !epidemic.unavailable && !epidemic.insufficientData ? (
           <div className="space-y-3 text-sm">
             <p className="leading-relaxed">{epidemic.summary}</p>
             <ListBlock label={t("epidemic.emerging")} items={epidemic.emergingDiseases} />

@@ -46,4 +46,8 @@ jobs:
       - name: Seed geo reference data
         run: npm run prisma:seed --workspace @fermier/api
       - name: Run API e2e suite
+        # Jest --runInBand + ts-jest compile toutes les suites dans un seul processus :
+        # le tas dépasse la limite par défaut (~2 Go) quand le code grossit.
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: npm run test:e2e

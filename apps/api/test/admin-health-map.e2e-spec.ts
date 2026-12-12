@@ -261,4 +261,68 @@ describeOrSkip("Carte sanitaire console (e2e)", () => {
       .set("Authorization", `Bearer ${ctx.peerToken}`);
     expect(res.status).toBe(403);
   });
+  it("superadmin confirme un cas : compté comme confirmé avec un taux par zone", async () => {
+    const recordId = recordIds[0];
+    const confirm = await request(app.getHttpServer())
+      .post(`/api/v1/admin/health-cases/${recordId}/confirmation`)
+      .send({
+        decision: "confirmed",
+        diseaseCode: "swine_erysipelas",
+        note: "Visite vétérinaire e2e"
+      })
+      .set("Authorization", `Bearer ${ctx.token}`);
+    expect([200, 201]).toContain(confirm.status);
+
+    const detail = await ctx.prisma.healthDiseaseDetail.findUnique({
+      where: { healthRecordId: recordId }
+    });
+    expect(detail?.confirmationStatus).toBe("confirmed");
+    expect(detail?.confirmedDiseaseCode).toBe("swine_erysipelas");
+    expect(detail?.confirmationSource).toBe("admin");
+
+    const res = await request(app.getHttpServer())
+      .get("/api/v1/admin/health-map")
+      .query({ periodDays: "30", granularity: "department", mode: "aggregated" })
+      .set("Authorization", `Bearer ${ctx.token}`);
+    expect(res.status).toBe(200);
+    const high = (res.body.zones as Array<Record<string, unknown>>).find(
+      (z) => z.zoneId === `department:${deptHigh}`
+    );
+    expect(high?.confirmedCasesCount).toBeGreaterThanOrEqual(1);
+    expect(high?.farmsMonitoredCount).toBeGreaterThanOrEqual(5);
+    expect(typeof high?.affectedFarmsPer100).toBe("number");
+  });
+
+  it("confirmation admin refusée sans note (400) et à une institution (403)", async () => {
+    const noNote = await request(app.getHttpServer())
+      .post(`/api/v1/admin/health-cases/${recordIds[1]}/confirmation`)
+      .send({ decision: "ruled_out" })
+      .set("Authorization", `Bearer ${ctx.token}`);
+    expect(noNote.status).toBe(400);
+
+    const asInstitution = await request(app.getHttpServer())
+      .post(`/api/v1/admin/health-cases/${recordIds[1]}/confirmation`)
+      .send({ decision: "ruled_out", note: "Pas autorisé" })
+      .set("Authorization", `Bearer ${ctx.peerToken}`);
+    expect(asInstitution.status).toBe(403);
+  });
+
+  it("un cas infirmé sort de la carte", async () => {
+    const recordId = recordIds[recordIds.length - 1];
+    const res = await request(app.getHttpServer())
+      .post(`/api/v1/admin/health-cases/${recordId}/confirmation`)
+      .send({ decision: "ruled_out", note: "Visite : pas de maladie" })
+      .set("Authorization", `Bearer ${ctx.token}`);
+    expect([200, 201]).toContain(res.status);
+
+    const map = await request(app.getHttpServer())
+      .get("/api/v1/admin/health-map")
+      .query({ periodDays: "30", granularity: "sector" })
+      .set("Authorization", `Bearer ${ctx.token}`);
+    expect(map.status).toBe(200);
+    const ids = (map.body.points as Array<{ recordId: string }>).map(
+      (p) => p.recordId
+    );
+    expect(ids).not.toContain(recordId);
+  });
 });

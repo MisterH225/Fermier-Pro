@@ -25,3 +25,22 @@ describe("region-stats-zscore.util", () => {
     expect(isOvermortality(null)).toBe(false);
   });
 });
+
+describe("region-stats-zscore.util — petits volumes", () => {
+  it("ne signale pas 1 mort après une série à zéro", () => {
+    const z = computeZScore(1, [0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(z).toBe(1);
+    expect(isOvermortality(z, 1)).toBe(false);
+  });
+
+  it("ne signale pas un z-score élevé sous le volume minimal", () => {
+    const z = computeZScore(8, [1, 1, 1, 1, 1, 1, 1, 1]);
+    expect(z!).toBeGreaterThan(2);
+    expect(isOvermortality(z, 8)).toBe(false);
+  });
+
+  it("signale un pic réel au-dessus du volume minimal", () => {
+    const z = computeZScore(30, [5, 6, 4, 5, 6, 5, 4, 5]);
+    expect(isOvermortality(z, 30)).toBe(true);
+  });
+});

@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsIn,
   IsBoolean,
   IsEnum,
   IsOptional,
@@ -7,6 +8,7 @@ import {
   MaxLength
 } from "class-validator";
 import { FarmDiseaseSeverity } from "@prisma/client";
+import { DISEASE_CODES } from "../disease-catalogue";
 
 export class UpdateDiseaseCaseDto {
   @IsOptional()
@@ -18,6 +20,11 @@ export class UpdateDiseaseCaseDto {
   @IsString()
   @MaxLength(2000)
   diagnosis?: string;
+
+  /** Maladie suspectée, code du catalogue (GET /health/disease-catalogue). */
+  @IsOptional()
+  @IsIn(DISEASE_CODES)
+  suspectedDiseaseCode?: string;
 
   @IsOptional()
   @IsEnum(FarmDiseaseSeverity)

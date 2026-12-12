@@ -1,4 +1,6 @@
 import type { HealthMapGranularity } from "./health-map-geo.helper";
+import { findDisease } from "../farm-health/disease-catalogue";
+import { normalizeDiagnosis } from "./region-stats-p28.util";
 
 /**
  * Règles de fiabilité de la carte sanitaire (audit déc. 2026).
@@ -91,4 +93,49 @@ export function selectAlertCandidates(
       threshold: settings.alertCaseThreshold,
       alertPeriodDays: settings.alertPeriodDays
     }));
+}
+
+/**
+ * Part des fermes suivies touchées dans une zone, pour 100 fermes.
+ * `null` quand la zone ne compte aucune ferme suivie (pas de dénominateur).
+ */
+export function affectedFarmsPer100(
+  farmsAffected: number,
+  farmsMonitored: number
+): number | null {
+  if (farmsMonitored <= 0) {
+    return null;
+  }
+  return Math.round((farmsAffected / farmsMonitored) * 1000) / 10;
+}
+
+type DiseaseFilterInput = {
+  diagnosis?: string | null;
+  suspectedDiseaseCode?: string | null;
+  confirmedDiseaseCode?: string | null;
+} | null | undefined;
+
+/**
+ * Filtre maladie de la carte : par code catalogue (suspecté ou confirmé), ou
+ * par libellé libre historique normalisé.
+ */
+export function matchesDiseaseFilter(
+  disease: DiseaseFilterInput,
+  filter: string,
+  normalizedFilter: string | null
+): boolean {
+  const f = filter.trim();
+  if (!f) {
+    return true;
+  }
+  if (findDisease(f)) {
+    return (
+      disease?.confirmedDiseaseCode === f ||
+      disease?.suspectedDiseaseCode === f
+    );
+  }
+  return (
+    normalizedFilter != null &&
+    normalizeDiagnosis(disease?.diagnosis) === normalizedFilter
+  );
 }

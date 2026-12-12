@@ -784,6 +784,8 @@
     "truncated": "Volume élevé : seuls les 10 000 derniers dossiers sont agrégés. Affinez la période ou le périmètre.",
     "activeCases": "{count} suspicions actives",
     "periodCases": "{count} suspicions déclarées sur la période",
+    "confirmedCases": "{count} cas confirmés par un vétérinaire",
+    "affectedRate": "{rate} fermes touchées pour 100 suivies ({monitored} suivies)",
     "farms": "{count} fermes",
     "totalCases": "{count} suspicions déclarées",
     "activePoints": "{count} suspicions actives géolocalisées",
@@ -824,7 +826,7 @@
       "noData": "Aucune donnée",
       "insufficientData": "Données insuffisantes"
     },
-    "dataCaveat": "Lecture : ces chiffres sont des suspicions saisies par les éleveurs utilisateurs de FermierPro (diagnostic libre, sans confirmation vétérinaire ni labo). Ils reflètent la couverture de l'application, pas la situation sanitaire nationale.",
+    "dataCaveat": "Lecture : ces chiffres sont des suspicions saisies par les éleveurs utilisateurs de FermierPro. Seuls les cas marqués « confirmés » ont été validés par un vétérinaire vérifié ; les cas infirmés sont retirés. Ils reflètent la couverture de l'application, pas la situation sanitaire nationale.",
     "staleActive": "{count} suspicions restées « actives » plus de 60 jours sans clôture : elles sont exclues des compteurs actifs.",
     "candidatesTitle": "Zones à examiner (aucune alerte envoyée)",
     "candidatesHint": "Seuil atteint en nombre de fermes distinctes. Vérifiez avec un vétérinaire avant de publier une alerte.",
@@ -847,7 +849,8 @@
       "emerging": "Maladies émergentes",
       "riskZones": "Zones à risque",
       "trends": "Tendances",
-      "recommendations": "Recommandations prioritaires"
+      "recommendations": "Recommandations prioritaires",
+      "insufficientData": "Pas d'analyse : seulement {farms} ferme(s) avec des cas sur 30 jours, il en faut au moins {min} pour dégager une tendance."
     },
     "ask": {
       "title": "Aide à la décision",
