@@ -55,4 +55,18 @@ describe("staleOfferIdsAfterClosedTransaction", () => {
       ])
     ).toEqual([]);
   });
+
+  it("ignore une offre crédit au solde encore dû (TX clôturée au retrait)", () => {
+    const closed = {
+      id: "t1",
+      status: MarketplaceTransactionStatus.TRANSACTION_CLOSED
+    };
+    expect(
+      staleOfferIdsAfterClosedTransaction([
+        { id: "o1", status: OfferStatus.balance_pending, transaction: closed },
+        { id: "o2", status: OfferStatus.balance_declared, transaction: closed },
+        { id: "o3", status: OfferStatus.arbitration, transaction: closed }
+      ])
+    ).toEqual([]);
+  });
 });

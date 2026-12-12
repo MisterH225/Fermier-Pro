@@ -112,6 +112,13 @@ const CREDIT_OFFER_OPEN_STATUSES = [
   OfferStatus.arbitration
 ] as const;
 
+/** Solde crédit réglé en direct, pas encore confirmé ni déclaré impayé. */
+const CREDIT_BALANCE_OPEN_OFFER_STATUSES = [
+  OfferStatus.balance_pending,
+  OfferStatus.balance_declared,
+  OfferStatus.arbitration
+];
+
 @Injectable()
 export class MarketplaceTransactionService {
   private readonly log = new Logger(MarketplaceTransactionService.name);
@@ -3064,10 +3071,17 @@ export class MarketplaceTransactionService {
       }
     }
 
+    // Crédit : la TX se clôt au retrait (acompte versé) alors que le solde
+    // reste dû en direct — l'offre reste ouverte jusqu'à confirmation du
+    // vendeur ou impayé déclaré (credit-offers.service).
     await this.prisma.marketplaceOffer.updateMany({
       where: {
         id: tx.offerId,
-        status: { not: OfferStatus.completed }
+        status: {
+          notIn: tx.isCredit
+            ? [OfferStatus.completed, ...CREDIT_BALANCE_OPEN_OFFER_STATUSES]
+            : [OfferStatus.completed]
+        }
       },
       data: { status: OfferStatus.completed, completedAt: new Date() }
     });
