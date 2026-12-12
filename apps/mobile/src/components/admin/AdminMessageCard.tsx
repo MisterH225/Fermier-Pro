@@ -6,15 +6,15 @@ import type { AdminMessageDto, AdminMessageTypeDto } from "../../lib/api";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
 import { merchantColors } from "../../theme/merchantTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const TYPE_META: Record<
   AdminMessageTypeDto,
   { icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }
 > = {
   warning: { icon: "warning", color: producerColors.warningDeep, bg: producerColors.kpiAmberSoft },
-  info: { icon: "information-circle", color: uiNamedColors.c1D4ED8, bg: merchantColors.blueSoftBg },
-  notification: { icon: "megaphone", color: merchantColors.greenText, bg: uiNamedColors.cD1FAE5 }
+  info: { icon: "information-circle", color: semantic.status.info.text, bg: merchantColors.blueSoftBg },
+  notification: { icon: "megaphone", color: merchantColors.greenText, bg: semantic.status.success.soft }
 };
 
 type Props = {

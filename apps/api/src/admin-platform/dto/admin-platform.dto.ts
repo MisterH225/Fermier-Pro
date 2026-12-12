@@ -388,3 +388,20 @@ export class UpdateInstitutionConsoleUserDto {
   @IsOptional()
   scheduledReports?: Record<string, unknown>;
 }
+
+/** Remboursement manuel d'un RDV vétérinaire (montant optionnel, strictement positif). */
+export class AdminVetAppointmentRefundDto {
+  @IsOptional()
+  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 })
+  @Min(0.01)
+  @Max(1_000_000_000)
+  amount?: number;
+}
+
+/** Poids arbitré par l'admin sur un litige marketplace (kg, strictement positif). */
+export class AdminArbitrateWeightDto {
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(0.001)
+  @Max(1_000_000)
+  arbitrationWeightKg!: number;
+}

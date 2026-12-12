@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { FarmPredictionsPayload } from "../../lib/api/predictions";
 import { mobileRadius, mobileSpacing, mobileTypography, mobileColors } from "../../theme/mobileTheme";
 import { formatPredictionDate } from "./predictionFormatters";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   payload: FarmPredictionsPayload;
@@ -35,7 +35,7 @@ export function AlerteTresorerieCard({ payload, locale }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: uiNamedColors.cFDECEC,
+    backgroundColor: semantic.status.danger.subtle,
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.lg,
     gap: mobileSpacing.sm,
@@ -44,5 +44,5 @@ const styles = StyleSheet.create({
   },
   title: { ...mobileTypography.cardTitle, color: mobileColors.error },
   message: { ...mobileTypography.body },
-  date: { ...mobileTypography.meta, color: uiNamedColors.c8B3A3A }
+  date: { ...mobileTypography.meta, color: semantic.status.danger.onSoft }
 });

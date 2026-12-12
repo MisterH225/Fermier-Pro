@@ -9,7 +9,7 @@ import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFont
 import { ConfidenceBadge } from "./ConfidenceBadge";
 import { HorizonTabs } from "./HorizonTabs";
 import { formatCurrency } from "./predictionFormatters";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   payload: FarmPredictionsPayload;
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     borderRadius: mobileRadius.pill,
     overflow: "hidden"
   },
-  barFillRev: { height: "100%", backgroundColor: uiNamedColors.c1D9E75 },
+  barFillRev: { height: "100%", backgroundColor: semantic.dataviz.green.solid },
   barExp: {
     height: 8,
     backgroundColor: mobileColors.border,

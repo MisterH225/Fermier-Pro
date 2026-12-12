@@ -1,9 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { FilterPill } from "./types";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
-const DEFAULT_ACTIVE_BG = uiNamedColors.c1B3B2E;
+const DEFAULT_ACTIVE_BG = semantic.brand.forest;
 
 type Props = {
   pills: FilterPill[];

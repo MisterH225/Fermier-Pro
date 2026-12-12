@@ -18,6 +18,8 @@ import { SupabaseJwtGuard } from "../auth/guards/supabase-jwt.guard";
 import { FARM_SCOPE } from "../common/farm-scopes.constants";
 import { RequireFarmScopes } from "../common/decorators/require-farm-scopes.decorator";
 import { FarmScopesGuard } from "../common/guards/farm-scopes.guard";
+import { FarmMemberGuard } from "../common/guards/farm-member.guard";
+import { FarmOwnerGuard } from "../common/guards/farm-owner.guard";
 import { CreateFarmDto } from "./dto/create-farm.dto";
 import { UpdateFarmCheptelConfigDto } from "./dto/update-farm-cheptel-config.dto";
 import { TransferFarmOwnershipDto } from "./dto/transfer-farm-ownership.dto";
@@ -60,6 +62,7 @@ export class FarmsController {
   }
 
   @Post(":farmId/transfer-ownership")
+  @UseGuards(FarmOwnerGuard)
   transferOwnership(
     @CurrentUser() user: User,
     @Param("farmId") farmId: string,
@@ -170,6 +173,7 @@ export class FarmsController {
   }
 
   @Patch(":farmId/archive")
+  @UseGuards(FarmOwnerGuard)
   archive(
     @CurrentUser() user: User,
     @Param("farmId") farmId: string,
@@ -179,6 +183,7 @@ export class FarmsController {
   }
 
   @Patch(":farmId/restore")
+  @UseGuards(FarmOwnerGuard)
   restore(
     @CurrentUser() user: User,
     @Param("farmId") farmId: string
@@ -187,6 +192,7 @@ export class FarmsController {
   }
 
   @Delete(":farmId")
+  @UseGuards(FarmOwnerGuard)
   delete(@CurrentUser() user: User, @Param("farmId") farmId: string) {
     return this.farms.deleteFarm(user, farmId);
   }
@@ -201,8 +207,9 @@ export class FarmsController {
     return this.farms.setActiveFarm(user, dto.farmId);
   }
 
-  @Get(":id")
-  one(@CurrentUser() user: User, @Param("id") id: string) {
-    return this.farms.findOneForUser(user, id);
+  @Get(":farmId")
+  @UseGuards(FarmMemberGuard)
+  one(@CurrentUser() user: User, @Param("farmId") farmId: string) {
+    return this.farms.findOneForUser(user, farmId);
   }
 }

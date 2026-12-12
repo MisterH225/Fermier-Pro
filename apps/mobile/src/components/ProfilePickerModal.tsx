@@ -9,7 +9,7 @@ import {
 import type { AuthMeResponse } from "../lib/api";
 import { mobileColors, mobileRadius, mobileFontSize } from "../theme/mobileTheme";
 import { producerColors } from "../theme/producerTheme";
-import { uiNamedColors } from "../theme/uiNamedColors";
+import { semantic } from "../theme/tokens";
 
 const PROFILE_LABEL: Record<string, string> = {
   producer: "Producteur",
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   rowActive: {
     borderColor: mobileColors.accent,
-    backgroundColor: uiNamedColors.cF0F4E4
+    backgroundColor: semantic.accentSoft
   },
   rowText: {
     fontSize: mobileFontSize.lg,

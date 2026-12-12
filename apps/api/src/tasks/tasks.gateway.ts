@@ -8,6 +8,7 @@ import {
   WebSocketServer
 } from "@nestjs/websockets";
 import type { Server, Socket } from "socket.io";
+import { accountBlockReason } from "../auth/account-status.util";
 import { AuthService } from "../auth/auth.service";
 import { FarmAccessService } from "../common/farm-access.service";
 import { websocketCorsOptions } from "../common/ws-cors.util";
@@ -50,6 +51,12 @@ export class TasksGateway implements OnGatewayConnection {
     }
     try {
       const user = await this.auth.userFromAccessToken(token);
+      const blocked = accountBlockReason(user);
+      if (blocked) {
+        this.logger.debug(`WS tasks refus: compte ${blocked} (${user.id})`);
+        client.disconnect(true);
+        return;
+      }
       client.data.userId = user.id;
     } catch (err) {
       this.logger.debug(`WS tasks refus: ${(err as Error).message}`);
@@ -80,6 +87,14 @@ export class TasksGateway implements OnGatewayConnection {
     const userId = client.data.userId as string | undefined;
     if (!userId || !body?.farmId) {
       return { ok: false, error: "unauthorized" };
+    }
+    // Compte banni / suspendu après la connexion : on coupe la session.
+    const blocked = await this.auth.getAccountBlockReason(userId);
+    if (blocked) {
+      this.logger.debug(`WS tasks coupé: compte ${blocked} (${userId})`);
+      client.data.userId = undefined;
+      client.disconnect(true);
+      return { ok: false, error: "account_blocked" };
     }
     try {
       await this.farmAccess.requireFarmAccess(userId, body.farmId);

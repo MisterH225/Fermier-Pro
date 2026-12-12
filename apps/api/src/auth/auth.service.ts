@@ -13,6 +13,10 @@ import type { Decimal } from "@prisma/client/runtime/library";
 import { CguService } from "../cgu/cgu.service";
 import { normalizePhone } from "../invitations/identifier-utils";
 import { PrismaService } from "../prisma/prisma.service";
+import {
+  accountBlockReason,
+  type AccountBlockReason
+} from "./account-status.util";
 import type { UpdateMeProfileDto } from "./dto/update-me-profile.dto";
 import { verifySupabaseAccessToken as verifySupabaseJwt } from "./supabase-jwt.verifier";
 import type { SupabaseJwtPayload } from "./types/supabase-jwt.payload";
@@ -79,6 +83,22 @@ export class AuthService {
   }
 
   /** Jeton brut JWT Supabase (sans prefix Bearer). */
+  /**
+   * Relit le statut du compte en base (bannissement / suspension).
+   * Utilisé par les gateways WebSocket, dont la session survit à la
+   * vérification initiale du JWT. Un utilisateur supprimé est traité comme banni.
+   */
+  async getAccountBlockReason(userId: string): Promise<AccountBlockReason | null> {
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { accountStatus: true, suspendedUntil: true }
+    });
+    if (!row) {
+      return "banned";
+    }
+    return accountBlockReason(row);
+  }
+
   async userFromAccessToken(accessToken: string): Promise<User> {
     const payload = await this.verifySupabaseAccessToken(accessToken);
     return this.syncUserFromSupabasePayload(payload);

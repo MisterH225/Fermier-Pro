@@ -14,7 +14,7 @@ import {
   mobileTypography
 } from "../../theme/mobileTheme";
 import { marketplaceColors } from "../../theme/marketplaceTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   insights: ProfitabilityInsightDto[];
@@ -24,9 +24,9 @@ type Props = {
 };
 
 const PRIORITY_COLOR: Record<string, string> = {
-  high: uiNamedColors.cDC2626,
+  high: semantic.status.danger.solid,
   medium: marketplaceColors.pending,
-  low: uiNamedColors.c2563EB
+  low: semantic.dataviz.blue.solid
 };
 
 export function ProfitabilityInsightsCard({

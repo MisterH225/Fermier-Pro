@@ -11,17 +11,17 @@ import {
 } from "../../lib/onboardingPenLayout";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { marketplaceColors } from "../../theme/marketplaceTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const KIND_STYLE: Record<
   PenAssignmentKind,
   { bg: string; border: string; dot: string }
 > = {
-  females: { bg: uiNamedColors.cFDF2F8, border: uiNamedColors.cF9A8D4, dot: uiNamedColors.cDB2777 },
-  male: { bg: uiNamedColors.cFFF7ED, border: uiNamedColors.cFDBA74, dot: uiNamedColors.cEA580C },
-  starter: { bg: uiNamedColors.cEFF6FF, border: uiNamedColors.c93C5FD, dot: uiNamedColors.c2563EB },
-  fattening: { bg: uiNamedColors.cF0FDF4, border: uiNamedColors.c86EFAC, dot: uiNamedColors.c16A34A },
-  mixed: { bg: uiNamedColors.cFFFBEB, border: uiNamedColors.cFCD34D, dot: marketplaceColors.pending }
+  females: { bg: semantic.dataviz.pink.soft, border: semantic.dataviz.pink.muted, dot: semantic.dataviz.pink.solid },
+  male: { bg: semantic.status.warning.subtle, border: semantic.dataviz.orange.muted, dot: semantic.dataviz.orange.solid },
+  starter: { bg: semantic.status.info.subtle, border: semantic.dataviz.blue.muted, dot: semantic.dataviz.blue.solid },
+  fattening: { bg: semantic.status.success.subtle, border: semantic.dataviz.green.muted, dot: semantic.dataviz.green.solid },
+  mixed: { bg: semantic.status.warning.subtle, border: semantic.dataviz.yellow.muted, dot: marketplaceColors.pending }
 };
 
 type Props = {

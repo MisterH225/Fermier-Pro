@@ -11,6 +11,7 @@ import type { UpgradeLimitModalPayload } from "../../context/ModalContext";
 import { upgradeLimitCopy } from "../../lib/subscriptionLimitsUi";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
+import { radius } from "../../theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: radius.pill,
     backgroundColor: producerColors.primaryMuted,
     alignItems: "center",
     justifyContent: "center",

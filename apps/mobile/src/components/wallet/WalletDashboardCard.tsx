@@ -18,7 +18,7 @@ import { fetchUserWallet } from "../../lib/api";
 import { formatMarketMoney } from "../marketplace/MarketplaceListingCard";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const BALANCE_HIDDEN_KEY = "@fermier/wallet_balance_hidden";
 
@@ -218,10 +218,10 @@ export function WalletDashboardCard({
   );
 }
 
-const CARD_BG = uiNamedColors.cEBEBF0;
-const DOCK_BG = uiNamedColors.c161616;
-const DOCK_BTN = uiNamedColors.c2A2A2A;
-const DOCK_SQUARE = uiNamedColors.cE8E8ED;
+const CARD_BG = semantic.border;
+const DOCK_BG = semantic.inverse.surface;
+const DOCK_BTN = semantic.inverse.surfaceRaised;
+const DOCK_SQUARE = semantic.inverse.textMuted;
 
 const styles = StyleSheet.create({
   wrap: {
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: uiNamedColors.c1A1A1A,
+    backgroundColor: semantic.inverse.surface,
     paddingVertical: 3,
     paddingHorizontal: 10,
     borderRadius: mobileRadius.pill,

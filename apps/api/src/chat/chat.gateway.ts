@@ -8,6 +8,7 @@ import {
   WebSocketServer
 } from "@nestjs/websockets";
 import type { Server, Socket } from "socket.io";
+import { accountBlockReason } from "../auth/account-status.util";
 import { AuthService } from "../auth/auth.service";
 import { websocketCorsOptions } from "../common/ws-cors.util";
 import { FeatureFlagService } from "../config-client/feature-flags.service";
@@ -48,11 +49,35 @@ export class ChatGateway implements OnGatewayConnection {
     }
     try {
       const user = await this.auth.userFromAccessToken(token);
+      const blocked = accountBlockReason(user);
+      if (blocked) {
+        this.logger.debug(`WS chat refus: compte ${blocked} (${user.id})`);
+        client.disconnect(true);
+        return;
+      }
       client.data.userId = user.id;
     } catch (err) {
       this.logger.debug(`WS chat refus: ${(err as Error).message}`);
       client.disconnect(true);
     }
+  }
+
+  /**
+   * Revérifie le statut du compte à chaque action : un compte banni ou
+   * suspendu après la connexion est déconnecté (comme SupabaseJwtGuard en HTTP).
+   */
+  private async rejectIfAccountBlocked(
+    client: Socket,
+    userId: string
+  ): Promise<boolean> {
+    const blocked = await this.auth.getAccountBlockReason(userId);
+    if (!blocked) {
+      return false;
+    }
+    this.logger.debug(`WS chat coupé: compte ${blocked} (${userId})`);
+    client.data.userId = undefined;
+    client.disconnect(true);
+    return true;
   }
 
   private extractToken(client: Socket): string | null {
@@ -83,6 +108,9 @@ export class ChatGateway implements OnGatewayConnection {
     if (!userId) {
       return { ok: false, error: "unauthorized" };
     }
+    if (await this.rejectIfAccountBlocked(client, userId)) {
+      return { ok: false, error: "account_blocked" };
+    }
     await this.chat.assertRoomMember(userId, body.roomId);
     await client.join(this.roomChannel(body.roomId));
     return { ok: true, roomId: body.roomId };
@@ -108,6 +136,9 @@ export class ChatGateway implements OnGatewayConnection {
     const userId = client.data.userId as string | undefined;
     if (!userId) {
       return { ok: false, error: "unauthorized" };
+    }
+    if (await this.rejectIfAccountBlocked(client, userId)) {
+      return { ok: false, error: "account_blocked" };
     }
     const msg = await this.chat.createMessage(userId, body.roomId, body.body);
     this.chat.notifyPeersOfNewMessage(userId, body.roomId, msg.body);

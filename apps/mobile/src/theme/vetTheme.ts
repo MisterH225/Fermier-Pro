@@ -1,43 +1,60 @@
+/**
+ * @deprecated Adaptateur de compatibilité — dérivé de `theme/tokens`.
+ * Nouveau code : `semantic` + `roleAccents.veterinarian` + `shapeRadius` / `elevation`.
+ * Le rôle véto ne surcharge plus que l'accent bleu ; fonds, textes, statuts,
+ * rayons, ombres et typo sont partagés. Voir `theme/SCALE.md`.
+ */
 import type { NativeStackNavigationOptions } from "@react-navigation/native-stack";
-import { mobileColors } from "./mobileTheme";
+import {
+  elevation,
+  fontSize,
+  fontWeight,
+  palette,
+  radius,
+  roleAccents,
+  semantic,
+  shapeRadius
+} from "./tokens";
 
-/** Thème bleu médical (#2B7FFF) — module vétérinaire (réf. maquette MedApp). */
+const { blue, neutral } = palette;
+const accent = roleAccents.veterinarian;
+const st = semantic.status;
+
+/** @deprecated Utiliser `semantic` / `roleAccents.veterinarian` (theme/tokens). */
 export const vetColors = {
-  primary: "#2B7FFF",
-  primarySoft: "#5B9DFF",
-  primaryLight: "#E8F1FF",
-  primaryMuted: "#D6E8FF",
-  primaryDark: "#1A5FCC",
-  secondary: "#F0F4FF",
-  accent: "#4ECDC4",
-  canvas: "#EFF3F9",
-  background: "#F5F8FC",
-  cardBg: "#FFFFFF",
-  onPrimary: mobileColors.onAccent,
-  textPrimary: "#1A1D23",
-  /** Secondaire plus sombre pour contraste WCAG sur canvas clair. */
-  textSecondary: "#4A5568",
+  primary: accent.accent,
+  primarySoft: blue[400],
+  primaryLight: accent.accentSoft,
+  primaryMuted: accent.accentMuted,
+  primaryDark: accent.accentStrong,
+  secondary: blue[50],
+  accent: semantic.dataviz.teal.solid,
+  canvas: semantic.background,
+  background: semantic.background,
+  cardBg: semantic.surface,
+  onPrimary: accent.onAccent,
+  textPrimary: semantic.text,
+  textSecondary: semantic.textMuted,
   /** Inactif / placeholder — lisible sans concurrencer le primaire. */
-  textMuted: "#6B7280",
-  success: "#10B981",
-  warning: "#F59E0B",
+  textMuted: semantic.textSubtle,
+  success: st.success.solid,
+  warning: st.warning.solid,
   /** Ambre soutenu (prix / CTA secondaires). */
-  warningDeep: "#B45309",
-  danger: "#EF4444",
-  /** Bordure plus visible (anciennement trop pâle ~8 % d’opacité). */
-  border: "rgba(43, 127, 255, 0.22)",
-  modalScrim: "rgba(26, 29, 35, 0.4)",
+  warningDeep: st.warning.solid,
+  danger: st.danger.solid,
+  border: semantic.border,
+  modalScrim: semantic.overlay,
   /** Créneaux agenda */
-  slotAvailable: "#E8F1FF",
-  slotOccupied: "#6B7280",
-  slotUnavailable: "#D1D5DB",
+  slotAvailable: accent.accentSoft,
+  slotOccupied: semantic.textSubtle,
+  slotUnavailable: neutral[300],
   /** Pastels KPI accueil */
-  kpiBlue: "#E3F0FF",
-  kpiGreen: "#E8F8F0",
-  kpiAmber: "#FFF8E6",
+  kpiBlue: st.info.soft,
+  kpiGreen: st.success.soft,
+  kpiAmber: st.warning.subtle,
   /** Ambre clair (badges conflit / warning soft). */
-  kpiAmberSoft: "#FEF3C7",
-  kpiRose: "#FCE8F0"
+  kpiAmberSoft: st.warning.soft,
+  kpiRose: st.danger.subtle
 } as const;
 
 /** Tokens sémantiques ok / watch / alert — dossier vétérinaire uniquement. */
@@ -64,80 +81,62 @@ export const vetStatus = {
 
 export type VetStatusKey = keyof typeof vetStatus;
 
+/** @deprecated Rayons partagés : utiliser `shapeRadius` / `radius` (theme/tokens). */
 export const vetRadius = {
-  card: 20,
-  button: 16,
-  search: 20,
-  pill: 999,
-  day: 14,
-  iconBtn: 18
+  card: shapeRadius.card,
+  button: shapeRadius.button,
+  search: shapeRadius.input,
+  pill: radius.pill,
+  day: radius.md,
+  iconBtn: shapeRadius.iconButton
 } as const;
 
 /**
- * Typo dossier véto.
- * Chiffres : graisse 800 (équivalent Outfit 800).
- * Libellés : 500 (équivalent Inter Medium).
- * Pas de dépendance font ajoutée — fallback système natif.
+ * @deprecated Typo dossier véto — tailles ramenées sur l'échelle partagée `fontSize`.
+ * Chiffres : graisse 800. Libellés : 500.
  */
 export const vetType = {
   figure: {
-    fontWeight: "800" as const,
-    fontSize: 22,
+    fontWeight: fontWeight.heavy,
+    fontSize: fontSize.xl,
     color: vetColors.textPrimary
   },
   figureSm: {
-    fontWeight: "800" as const,
-    fontSize: 16,
+    fontWeight: fontWeight.heavy,
+    fontSize: fontSize.lg,
     color: vetColors.textPrimary
   },
   label: {
-    fontWeight: "500" as const,
-    fontSize: 12,
+    fontWeight: fontWeight.medium,
+    fontSize: fontSize.sm,
     color: vetColors.textSecondary
   },
   body: {
-    fontWeight: "400" as const,
-    fontSize: 14,
+    fontWeight: fontWeight.regular,
+    fontSize: fontSize.md,
     color: vetColors.textPrimary
   },
   title: {
-    fontWeight: "700" as const,
-    fontSize: 15,
+    fontWeight: fontWeight.bold,
+    fontSize: fontSize.md,
     color: vetColors.textPrimary
   }
 } as const;
 
+/** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const vetShadow = {
-  card: {
-    shadowColor: "#1A2B4A",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3
-  },
-  floating: {
-    shadowColor: "#1A2B4A",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 8
-  },
-  soft: {
-    shadowColor: "#2B7FFF",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2
-  }
+  card: elevation.md,
+  floating: elevation.lg,
+  soft: elevation.sm
 } as const;
 
-/** En-tête stack + fond des écrans véto (bleu, pas vert producteur). */
+/** En-tête stack + fond des écrans véto (accent bleu). */
 export const vetStackScreenOptions: NativeStackNavigationOptions = {
   headerStyle: { backgroundColor: vetColors.cardBg },
   headerTintColor: vetColors.primary,
   headerTitleStyle: {
     fontWeight: "700",
-    fontSize: 17,
+    fontSize: fontSize.lg,
     color: vetColors.textPrimary
   },
   headerShadowVisible: false,
