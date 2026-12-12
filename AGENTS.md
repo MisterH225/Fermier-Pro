@@ -72,7 +72,7 @@ Any change that touches escrow settlement, fund release/refund, credit settle, o
 1. **No receipt without complete settlement** — do not emit/generate a marketplace receipt until close + listing `sold` + `RELEASE_TO_SELLER` (+ `REFUND_BUYER` when `buyerRefundAmount > 0`) are true.
 2. **Settlement is idempotent** — at most one `RELEASE_TO_SELLER` and one owed `REFUND_BUYER` per transaction; retries must finish missing side-effects, never double-pay.
 3. **`TRANSACTION_CLOSED` ≠ done** — a closed tx with listing not sold, missing release, or missing owed refund is **incomplete** and must be recoverable.
-4. **Credit has an explicit trigger** — `settleCreditTransaction` must run on a defined event (receipt when balance is 0 / already paid, or seller balance confirmation). Never leave credit stuck on `BUYER_RECEIVED` with only a notification.
+4. **Credit has an explicit trigger** — `settleCreditTransaction` runs at buyer receipt (pickup): only the escrowed advance (plus any balance already held on the platform) is released to the seller, minus commission. The remaining balance is settled directly between buyer and seller; the seller then confirms receipt or, after `balanceDueAt`, declares a default (offer cancelled, listing stays `sold`, buyer credit blocked). Only the seller may close a credit arbitration. Never leave credit stuck on `BUYER_RECEIVED` with only a notification.
 5. **Real mutual exclusion** — use `DistributedLockService` (Redis) for settle paths. Do **not** reintroduce session `pg_advisory_lock` via Prisma (broken behind transaction poolers).
 
 #### Workflow before a PR
@@ -81,7 +81,7 @@ Any change that touches escrow settlement, fund release/refund, credit settle, o
 2. **List invariants + files/functions** to change — human OK; keep the diff minimal (prefer 1 critical bug per PR).
 3. **Implement** — no silent early `return` on financial guards without `log.warn` (or stronger).
 4. **Mandatory tests** — if the PR changes `settleTransaction` / `settleCreditTransaction` / prior-release recovery / receipt gating:
-   - extend or add cases in `apps/api/test/escrow-settle-failure-modes.e2e-spec.ts` (partial RELEASE recovery, double settle, weight↓ refund, credit balance 0, CLOSED incomplete);
+   - extend or add cases in `apps/api/test/escrow-settle-failure-modes.e2e-spec.ts` (partial RELEASE recovery, double settle, weight↓ refund, credit balance 0, credit balance > 0 with declared default, CLOSED incomplete);
    - do not merge on happy-path e2e alone.
 5. **Done means** CI `e2e-api` green for those cases — not only lint/unit.
 

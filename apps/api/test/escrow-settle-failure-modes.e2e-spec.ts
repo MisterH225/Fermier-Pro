@@ -39,6 +39,7 @@ const describeOrSkip = hasDb && hasJwt ? describe : describe.skip;
  * - double settle idempotent
  * - facture seulement après règlement vérifiable
  * - crédit solde = 0 → settle à la réception
+ * - crédit solde > 0 → acompte versé à la réception, impayé déclaré bloque l'acheteur
  */
 describeOrSkip("Escrow settle — failure modes (e2e)", () => {
   let app: NestExpressApplication;
@@ -385,5 +386,166 @@ describeOrSkip("Escrow settle — failure modes (e2e)", () => {
     });
     expect(releases).toBe(1);
 
+  });
+
+  it("crédit solde > 0 : acompte versé à la réception, impayé déclaré → acheteur bloqué, annonce vendue", async () => {
+    await cleanupBuyerMarketplaceState(ctx.prisma, [ctx.userId, ctx.peerUserId]);
+    const profileBefore = await ctx.prisma.buyerProfile.findUnique({
+      where: { userId: ctx.peerUserId }
+    });
+
+    const species = await ctx.prisma.species.findUniqueOrThrow({
+      where: { code: "porcin" }
+    });
+    const animal = await ctx.prisma.animal.create({
+      data: {
+        farmId: ctx.farmId,
+        speciesId: species.id,
+        sex: AnimalSex.unknown,
+        status: "active"
+      }
+    });
+
+    const listingRes = await request(app.getHttpServer())
+      .post("/api/v1/marketplace/listings")
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId)
+      .send({
+        title: "E2E crédit impayé",
+        farmId: ctx.farmId,
+        animalId: animal.id,
+        category: "butcher",
+        pricePerKg: 1_250,
+        totalPrice: 100_000,
+        totalWeightKg: 80,
+        weightBasis: "live"
+      });
+    expect([200, 201]).toContain(listingRes.status);
+    const listingId = listingRes.body.id as string;
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/marketplace/listings/${listingId}`)
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId)
+      .send({ creditEnabled: true });
+    await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/listings/${listingId}/publish`)
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId)
+      .send({ durationDays: 14 });
+
+    // Avance 50 % = 50 000. Poids réel 80 kg → final 100 000 → solde 50 000.
+    const createOffer = await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/listings/${listingId}/offers/credit`)
+      .set("Authorization", `Bearer ${ctx.peerToken}`)
+      .send({
+        offeredPrice: 100_000,
+        advancePercentage: 50,
+        balanceDueDays: 7,
+        message: "E2E impayé"
+      });
+    expect([200, 201]).toContain(createOffer.status);
+    const offerId = createOffer.body.id as string;
+
+    const agree = await request(app.getHttpServer())
+      .patch(
+        `/api/v1/marketplace/listings/${listingId}/offers/${offerId}/agree-credit`
+      )
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId);
+    expect(agree.status).toBe(200);
+    const transactionId = agree.body.transactionId as string;
+
+    await payMarketplaceWallet({ app, buyerToken: ctx.peerToken, transactionId });
+    await advanceMarketplaceToSellerShipped({
+      app,
+      sellerToken: ctx.token,
+      buyerToken: ctx.peerToken,
+      transactionId,
+      animalId: animal.id,
+      animalWeightKg: 80
+    });
+
+    const receipt = await request(app.getHttpServer())
+      .post(`/api/v1/marketplace/transactions/${transactionId}/confirm-receipt`)
+      .set("Authorization", `Bearer ${ctx.peerToken}`)
+      .send({
+        receivedAt: new Date().toISOString().slice(0, 10),
+        condition: "conform",
+        receivedAnimalIds: [animal.id]
+      });
+    expect(receipt.status).toBe(201);
+    expect(receipt.body.status).toBe("TRANSACTION_CLOSED");
+
+    const countReleases = () =>
+      ctx.prisma.marketplaceFundMovement.count({
+        where: {
+          transactionId,
+          kind: MarketplaceFundMovementKind.RELEASE_TO_SELLER
+        }
+      });
+    expect(await countReleases()).toBe(1);
+
+    // Échéance dépassée, arbitrage ouvert (comme le ferait la relance J+2).
+    await ctx.prisma.marketplaceOffer.update({
+      where: { id: offerId },
+      data: {
+        balanceDueAt: new Date(Date.now() - 3 * 24 * 3600 * 1000),
+        status: "arbitration"
+      }
+    });
+    const arbitration = await ctx.prisma.marketplaceCreditArbitration.create({
+      data: {
+        offerId,
+        listingId,
+        buyerUserId: ctx.peerUserId,
+        sellerUserId: ctx.userId,
+        balanceAmount: new Prisma.Decimal(50_000)
+      }
+    });
+
+    // L'acheteur ne peut pas clore lui-même l'arbitrage.
+    const buyerResolve = await request(app.getHttpServer())
+      .patch(`/api/v1/marketplace/arbitrations/${arbitration.id}/resolve`)
+      .set("Authorization", `Bearer ${ctx.peerToken}`)
+      .send({ resolution: "paid_late" });
+    expect(buyerResolve.status).toBe(403);
+
+    // Le vendeur signale l'impayé.
+    const defaultRes = await request(app.getHttpServer())
+      .patch(`/api/v1/marketplace/offers/${offerId}/confirm-balance-received`)
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId)
+      .send({ received: false });
+    expect(defaultRes.status).toBe(200);
+
+    const offer = await ctx.prisma.marketplaceOffer.findUniqueOrThrow({
+      where: { id: offerId }
+    });
+    expect(offer.status).toBe("cancelled");
+    const listing = await ctx.prisma.marketplaceListing.findUniqueOrThrow({
+      where: { id: listingId }
+    });
+    expect(listing.status).toBe(ListingStatus.sold);
+    const profile = await ctx.prisma.buyerProfile.findUniqueOrThrow({
+      where: { userId: ctx.peerUserId }
+    });
+    expect(profile.creditBlocked).toBe(true);
+    expect(await countReleases()).toBe(1);
+    const arbitrationAfter =
+      await ctx.prisma.marketplaceCreditArbitration.findUniqueOrThrow({
+        where: { id: arbitration.id }
+      });
+    expect(arbitrationAfter.resolution).toBe("defaulted");
+
+    // Remet le profil acheteur en état pour les autres suites.
+    await ctx.prisma.buyerProfile.update({
+      where: { userId: ctx.peerUserId },
+      data: {
+        creditBlocked: profileBefore?.creditBlocked ?? false,
+        creditScore: profileBefore?.creditScore ?? undefined,
+        creditDefaultCount: profileBefore?.creditDefaultCount ?? 0
+      }
+    });
   });
 });
