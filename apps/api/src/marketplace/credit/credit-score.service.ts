@@ -74,6 +74,31 @@ export function activeDefaultWhere(
   };
 }
 
+/**
+ * Garde de suspension utilisable hors du module marketplace (boutiques
+ * commerçants, commandes de composition) sans dépendance circulaire : un
+ * acheteur en défaut est bloqué partout tant que l'impayé reste actif.
+ */
+export async function assertBuyerNotSuspendedWith(
+  prisma: Pick<PrismaService, "marketplaceCreditArbitration">,
+  buyerUserId: string,
+  opts: { asSeller?: boolean } = {}
+): Promise<void> {
+  const active = await prisma.marketplaceCreditArbitration.count({
+    where: activeDefaultWhere(buyerUserId)
+  });
+  if (active === 0) {
+    return;
+  }
+  throw new ForbiddenException({
+    code: BUYER_SUSPENDED_CODE,
+    message: opts.asSeller
+      ? "Cet acheteur a un impayé en cours : ses achats sont suspendus. Vous ne pouvez pas accepter son offre."
+      : "Vos achats sont suspendus : un vendeur a signalé un solde impayé. Réglez-le ou contestez-le depuis l'application."
+  });
+}
+
+
 @Injectable()
 export class CreditScoreService {
   constructor(private readonly prisma: PrismaService) {}
@@ -219,7 +244,8 @@ export class CreditScoreService {
   }
 
   /**
-   * Achats marketplace suspendus tant qu'un impayé reste actif. L'accès à
+   * Achats suspendus partout (marketplace, boutiques commerçants,
+   * compositions) tant qu'un impayé reste actif. L'accès à
    * l'application, la vente et la gestion de ferme restent ouverts pour
    * que l'acheteur puisse régler et contester.
    */
@@ -235,15 +261,7 @@ export class CreditScoreService {
     buyerUserId: string,
     opts: { asSeller?: boolean } = {}
   ): Promise<void> {
-    if (!(await this.isMarketplaceBuyingSuspended(buyerUserId))) {
-      return;
-    }
-    throw new ForbiddenException({
-      code: BUYER_SUSPENDED_CODE,
-      message: opts.asSeller
-        ? "Cet acheteur a un impayé en cours : ses achats sont suspendus. Vous ne pouvez pas accepter son offre."
-        : "Vos achats sont suspendus : un vendeur a signalé un solde impayé. Réglez-le ou contestez-le depuis l'application."
-    });
+    return assertBuyerNotSuspendedWith(this.prisma, buyerUserId, opts);
   }
 
   /**

@@ -30,6 +30,7 @@ import {
   MOBILE_MONEY_GATEWAY,
   type MobileMoneyGateway
 } from "../../marketplace/escrow/mobile-money.gateway";
+import { assertBuyerNotSuspendedWith } from "../../marketplace/credit/credit-score.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { UserNotificationsService } from "../../user-notifications/user-notifications.service";
 import { CompositionPricingService } from "../assist/composition-pricing.service";
@@ -100,6 +101,8 @@ export class CompositionOrdersService {
     savedCompositionId: string,
     dto: CreateCompositionOrderDto
   ) {
+    // Acheteur en défaut de paiement crédit : bloqué partout.
+    await assertBuyerNotSuspendedWith(this.prisma, user.id);
     const prices = await this.pricing.priceForMills(
       user,
       savedCompositionId,
@@ -401,6 +404,7 @@ export class CompositionOrdersService {
   ) {
     const order = await this.requireProducerOrder(user, orderId);
     this.assertTransition(order.status, "PAYMENT_CONFIRMED", "producer");
+    await assertBuyerNotSuspendedWith(this.prisma, user.id);
     if (order.finalPriceXof == null) {
       throw new BadRequestException("Prix final manquant.");
     }
