@@ -7,7 +7,9 @@ import * as path from "node:path";
 import { PrismaService } from "../../prisma/prisma.service";
 import {
   collectLocalityCandidates,
-  preferDepartmentForLocality
+  decideFarmDepartment,
+  preferDepartmentForLocality,
+  type GeoMatchMethod
 } from "./geo-rollup.pure";
 import { levenshtein } from "./levenshtein";
 import { normalizeLocalityName } from "./normalize-locality-name";
@@ -30,7 +32,23 @@ export type FarmGeoInput = {
 export type FarmGeoResolution = {
   departmentCode: string | null;
   source: GeoResolutionSource;
+  method: GeoMatchMethod | null;
+  /** Département de la commune / adresse saisie, même si le point l'emporte. */
+  statedDepartmentCode: string | null;
+  /** Point GPS et commune saisie en désaccord : à vérifier. */
+  conflict: boolean;
 };
+
+/** Colonnes Farm à écrire après une résolution géographique. */
+export function farmGeoColumns(geo: FarmGeoResolution) {
+  return {
+    departmentCode: geo.departmentCode,
+    geoResolutionSource: geo.source,
+    geoMatchMethod: geo.method,
+    statedDepartmentCode: geo.statedDepartmentCode,
+    geoConflict: geo.conflict
+  };
+}
 
 type DeptFeature = {
   type: "Feature";
@@ -249,17 +267,25 @@ export class GeoRollupService implements OnModuleInit {
   }
 
   /**
-   * Priorité : coordonnées (source=gps) puis textes localité
-   * (ville → secteur → segments d’adresse).
+   * Résout le point (polygone, sinon localité la plus proche) et la commune
+   * saisie séparément, puis décide avec `decideFarmDepartment`.
    */
   async resolveFarmDepartment(farm: FarmGeoInput): Promise<FarmGeoResolution> {
     const lat = toNum(farm.latitude);
     const lng = toNum(farm.longitude);
+    let gps: { departmentCode: string; method: "polygon" | "nearest_locality" } | null =
+      null;
     if (lat != null && lng != null) {
-      const code = await this.resolveDepartmentFromPoint(lat, lng);
-      if (code) return { departmentCode: code, source: "gps" };
+      const fromPoly = this.resolveDepartmentFromPolygon(lat, lng);
+      if (fromPoly) {
+        gps = { departmentCode: fromPoly, method: "polygon" };
+      } else {
+        const nearest = await this.resolveDepartmentFromNearestLocality(lat, lng);
+        if (nearest) gps = { departmentCode: nearest, method: "nearest_locality" };
+      }
     }
 
+    let stated: LocalityResolution | null = null;
     const candidates = collectLocalityCandidates({
       locationCity: farm.locationCity,
       locationSector: farm.locationSector,
@@ -268,11 +294,19 @@ export class GeoRollupService implements OnModuleInit {
     for (const localityText of candidates) {
       const match = await this.resolveDepartmentFromLocality(localityText);
       if (match) {
-        return { departmentCode: match.departmentCode, source: "locality" };
+        stated = match;
+        break;
       }
     }
 
-    return { departmentCode: null, source: "unresolved" };
+    const decision = decideFarmDepartment({ gps, stated });
+    return {
+      departmentCode: decision.departmentCode,
+      source: decision.source,
+      method: decision.method,
+      statedDepartmentCode: decision.statedDepartmentCode,
+      conflict: decision.conflict
+    };
   }
 
   async rollupToRegion(

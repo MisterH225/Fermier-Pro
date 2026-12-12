@@ -427,6 +427,12 @@ model Farm {
   departmentCode      String?
   /// Source de la résolution départementale (gps / localité / manuel / non résolu).
   geoResolutionSource GeoResolutionSource @default(unresolved)
+  /// polygon | nearest_locality | locality_exact | locality_fuzzy | manual
+  geoMatchMethod       String?
+  /// Département de la commune / adresse saisie (peut différer du point GPS).
+  statedDepartmentCode String?
+  /// Point GPS et commune saisie donnent deux départements différents.
+  geoConflict          Boolean @default(false)
   /// Accord de l'éleveur pour que ses suspicions de maladies à déclaration
   /// obligatoire soient transmises nominativement aux services vétérinaires.
   authorityShareConsentAt       DateTime?
@@ -499,6 +505,7 @@ model Farm {
   @@index([status])
   @@index([departmentCode])
   @@index([geoResolutionSource])
+  @@index([geoConflict])
 }
 
 /// Référentiel administratif Côte d'Ivoire (district / région / département).

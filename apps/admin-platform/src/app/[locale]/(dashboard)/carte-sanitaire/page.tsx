@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { AlertCreationModal } from "@/components/map/AlertCreationModal";
+import { FarmGeoReviewPanel } from "@/components/map/FarmGeoReviewPanel";
 import { CaseReferralsPanel } from "@/components/map/CaseReferralsPanel";
 import {
   fetchHealthMap,
@@ -388,6 +389,9 @@ export default function CarteSanitairePage() {
         </Card>
       </div>
       </AdminSection>
+      {profile?.role === "superadmin" && !isPreviewActive && token ? (
+        <FarmGeoReviewPanel token={token} />
+      ) : null}
       {token && !isPreviewActive && profile ? (
         <CaseReferralsPanel token={token} />
       ) : null}

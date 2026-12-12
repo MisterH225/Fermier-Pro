@@ -33,6 +33,12 @@ export class PatchFarmGeoDto {
   @MinLength(2)
   @MaxLength(64)
   departmentCode!: string;
+
+  /** Pourquoi ce département (visite, appel à l'éleveur…). Tracé dans l'audit. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
 }
 
 export class UpdatePlatformSettingsDto {

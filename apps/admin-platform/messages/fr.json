@@ -1890,5 +1890,36 @@
     "confirm": "Cas confirmé",
     "ruleOut": "Cas infirmé",
     "cancel": "Annuler"
+  },
+  "farmGeo": {
+    "title": "Rattachement des fermes à vérifier",
+    "subtitle": "{count} fermes dont le département est douteux. Ce département décidera quelle direction départementale sera prévenue.",
+    "loadError": "Impossible de charger les fermes à vérifier.",
+    "saveError": "L'enregistrement a échoué. Réessayez.",
+    "empty": "Aucune ferme à vérifier.",
+    "previewRecompute": "Recalculer (à blanc)",
+    "applyRecompute": "Appliquer les {count} changements",
+    "recomputePreview": "À blanc : {scanned} fermes relues, {moved} changeraient de département, {conflicts} en désaccord point / commune. Rien n'est écrit.",
+    "recomputeApplied": "Appliqué : {scanned} fermes relues, {moved} ont changé de département, {conflicts} en désaccord point / commune.",
+    "stated": "Commune saisie : {place} → {department}",
+    "current": "Département retenu : {department} ({method})",
+    "none": "aucun",
+    "department": "Département",
+    "pickDepartment": "Choisir un département",
+    "notePlaceholder": "Pourquoi ce département (appel, visite…)",
+    "confirm": "Valider ce département",
+    "reason": {
+      "unresolved": "Non rattachée",
+      "conflict": "Point et commune en désaccord",
+      "approximate_point": "Point hors carte, rattachement approximatif",
+      "fuzzy_locality": "Commune reconnue approximativement"
+    },
+    "method": {
+      "polygon": "point GPS",
+      "nearest_locality": "localité la plus proche du point",
+      "locality_exact": "commune saisie",
+      "locality_fuzzy": "commune saisie, orthographe approchée",
+      "manual": "corrigé à la main"
+    }
   }
 }

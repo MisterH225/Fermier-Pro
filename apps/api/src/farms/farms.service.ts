@@ -84,6 +84,9 @@ export class FarmsService {
           locationCountry: dto.locationCountry?.trim() || undefined,
           departmentCode: geo.departmentCode ?? undefined,
           geoResolutionSource: geo.source,
+          geoMatchMethod: geo.method,
+          statedDepartmentCode: geo.statedDepartmentCode,
+          geoConflict: geo.conflict,
           capacity: dto.capacity
         }
       });
