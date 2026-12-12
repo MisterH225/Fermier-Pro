@@ -11,6 +11,10 @@ import request from "supertest";
 import { MarketplaceTransactionService } from "../src/marketplace/escrow/marketplace-transaction.service";
 import { createTestApp } from "./helpers/create-test-app";
 import {
+  attachSuperAdminToUser,
+  detachSuperAdmin
+} from "./helpers/e2e-admin-seed";
+import {
   cleanupE2eFixtures,
   seedE2eFixtures,
   type E2ESeedResult
@@ -568,20 +572,29 @@ describeOrSkip("Escrow settle — failure modes (e2e)", () => {
       .send({ reason: "Deuxième tentative de contestation." });
     expect(contestAgain.status).toBe(400);
 
-    const adminList = await request(app.getHttpServer())
-      .get("/api/v1/admin/marketplace/credit-defaults?status=contested")
-      .set("Authorization", `Bearer ${ctx.token}`);
-    expect(adminList.status).toBe(200);
-    expect(
-      adminList.body.some((r: { id: string }) => r.id === arbitration.id)
-    ).toBe(true);
+    // Revue par l'équipe : l'utilisateur de la suite joue aussi le superadmin.
+    const { superAdminId } = await attachSuperAdminToUser(
+      ctx.prisma,
+      ctx.userId
+    );
+    try {
+      const adminList = await request(app.getHttpServer())
+        .get("/api/v1/admin/marketplace/credit-defaults?status=contested")
+        .set("Authorization", `Bearer ${ctx.token}`);
+      expect(adminList.status).toBe(200);
+      expect(
+        adminList.body.some((r: { id: string }) => r.id === arbitration.id)
+      ).toBe(true);
 
-    const review = await request(app.getHttpServer())
-      .post(`/api/v1/admin/marketplace/credit-defaults/${arbitration.id}/review`)
-      .set("Authorization", `Bearer ${ctx.token}`)
-      .send({ outcome: "overturned", notes: "E2E reçu fourni" });
-    expect(review.status).toBe(201);
-    expect(review.body.status).toBe("overturned");
+      const review = await request(app.getHttpServer())
+        .post(`/api/v1/admin/marketplace/credit-defaults/${arbitration.id}/review`)
+        .set("Authorization", `Bearer ${ctx.token}`)
+        .send({ outcome: "overturned", notes: "E2E reçu fourni" });
+      expect(review.status).toBe(201);
+      expect(review.body.status).toBe("overturned");
+    } finally {
+      await detachSuperAdmin(ctx.prisma, superAdminId);
+    }
 
     const unblocked = await ctx.prisma.buyerProfile.findUniqueOrThrow({
       where: { userId: ctx.peerUserId }
