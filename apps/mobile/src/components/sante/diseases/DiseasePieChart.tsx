@@ -8,15 +8,15 @@ import {
 import type { FarmDiseasesOverviewDto } from "../../../lib/api";
 import { ScreenSection } from "../../layout/ScreenSection";
 import { mobileColors, mobileSpacing, mobileTypography, mobileRadius } from "../../../theme/mobileTheme";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 const PIE_COLORS = [
-  uiNamedColors.cFF6B6B,
-  uiNamedColors.c4ECDC4,
-  uiNamedColors.c45B7D1,
-  uiNamedColors.c96CEB4,
-  uiNamedColors.cFFEAA7,
-  uiNamedColors.cDDA0DD
+  semantic.status.danger.vivid,
+  semantic.dataviz.teal.muted,
+  semantic.dataviz.cyan.solid,
+  semantic.dataviz.green.muted,
+  semantic.dataviz.yellow.soft,
+  semantic.dataviz.pink.muted
 ];
 
 type Props = {

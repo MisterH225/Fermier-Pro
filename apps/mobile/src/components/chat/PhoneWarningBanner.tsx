@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 export type PhoneWarningVariant =
   | "realtime_warning"
@@ -65,9 +65,9 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: uiNamedColors.cFFF8E7,
+    backgroundColor: semantic.status.warning.subtle,
     borderWidth: 1,
-    borderColor: uiNamedColors.cBA7517,
+    borderColor: semantic.status.warning.text,
     borderRadius: mobileRadius.sm
   },
   wrapRealtime: {
@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: mobileFontSize.sm,
     lineHeight: 16,
-    color: uiNamedColors.cBA7517
+    color: semantic.status.warning.text
   }
 });

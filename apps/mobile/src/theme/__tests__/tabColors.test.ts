@@ -3,13 +3,16 @@ import {
   getTabLabelColor,
   tabColors
 } from "../tabColors";
+import { palette, semantic } from "../tokens";
 
 describe("tabColors", () => {
-  it("expose la palette unifiée", () => {
-    expect(tabColors.ACTIVE).toBe("#B5654A");
-    expect(tabColors.INACTIVE_1).toBe("#3D6B73");
-    expect(tabColors.INACTIVE_2).toBe("#7A8B6F");
-    expect(tabColors.INACTIVE_TEXT).toBe("#757575");
+  it("expose la palette unifiée (dérivée des tokens)", () => {
+    expect(tabColors.ACTIVE).toBe(palette.terracotta[600]);
+    expect(tabColors.INACTIVE_1).toBe(semantic.textDisabled);
+    expect(tabColors.INACTIVE_2).toBe(semantic.borderStrong);
+    expect(tabColors.INACTIVE_TEXT).toBe(semantic.textSubtle);
+    // `TabItem` concatène un suffixe alpha : l'actif doit rester un hex #RRGGBB.
+    expect(tabColors.ACTIVE).toMatch(/^#[0-9A-F]{6}$/);
   });
 
   it("alterne les accents inactifs selon la position", () => {

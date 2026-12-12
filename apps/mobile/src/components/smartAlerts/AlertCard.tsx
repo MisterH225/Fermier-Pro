@@ -13,7 +13,7 @@ import { navigateToAlert } from "../../services/navigation/DeepNavigationService
 import { useSession } from "../../context/SessionContext";
 import { merchantColors } from "../../theme/merchantTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 function moduleIcon(
   m: SmartAlertListItemDto["module"]
@@ -42,19 +42,19 @@ function moduleIconColors(m: SmartAlertListItemDto["module"]): {
 } {
   switch (m) {
     case "finance":
-      return { bg: uiNamedColors.cD1FAE5, fg: merchantColors.greenText };
+      return { bg: semantic.status.success.soft, fg: merchantColors.greenText };
     case "stock":
       return { bg: producerColors.kpiAmberSoft, fg: producerColors.warningDeep };
     case "health":
       return { bg: mobileStatusSurfaces.errorBg, fg: producerColors.dangerStrong };
     case "market":
-      return { bg: merchantColors.blueSoftBg, fg: uiNamedColors.c1D4ED8 };
+      return { bg: merchantColors.blueSoftBg, fg: semantic.status.info.text };
     case "gestation":
-      return { bg: uiNamedColors.cFCE7F3, fg: uiNamedColors.cBE185D };
+      return { bg: semantic.dataviz.pink.soft, fg: semantic.dataviz.pink.solid };
     case "cheptel":
-      return { bg: producerColors.financeIndigoBg, fg: uiNamedColors.c4338CA };
+      return { bg: producerColors.financeIndigoBg, fg: semantic.dataviz.indigo.solid };
     default:
-      return { bg: uiNamedColors.cD1FAE5, fg: merchantColors.greenText };
+      return { bg: semantic.status.success.soft, fg: merchantColors.greenText };
   }
 }
 

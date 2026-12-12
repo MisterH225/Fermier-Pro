@@ -1,5 +1,5 @@
 import type { AnimalListItem } from "../../../lib/api";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 export type AnimalStatusKey =
   | "active"
@@ -61,12 +61,12 @@ export function sexIconName(
 
 export function sexIconColor(sex: string): string {
   if (sex === "male") {
-    return uiNamedColors.c2563EB;
+    return semantic.dataviz.blue.solid;
   }
   if (sex === "female") {
-    return uiNamedColors.cDB2777;
+    return semantic.dataviz.pink.solid;
   }
-  return uiNamedColors.c6B7280;
+  return semantic.dataviz.slate.solid;
 }
 
 export function sexDisplayLabel(

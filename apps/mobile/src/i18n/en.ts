@@ -5103,5 +5103,42 @@ export const en = {
       optional: "Optional",
       starsHint: "Choose a rating from 1 to 5"
     }
+  },
+  feedCompositionDetail: {
+    adjustment: {
+      title: "Proposed adjustment",
+      byline: "By {{name}}",
+      bylineFallback: "By your veterinarian",
+      current: "Current",
+      proposed: "Proposed",
+      energyDelta: "Energy {{value}} %",
+      proteinDelta: "Protein {{value}} pts",
+      fatRisk: "Fat risk: energy exceeds the cap for this stage.",
+      moreLines: "+{{count}} more ingredients",
+      apply: "Apply this version",
+      applyA11yHint: "Replaces the current ration. The vet still has to validate.",
+      reject: "Decline",
+      rejectA11yHint: "Keeps the current ration and notifies the vet.",
+      producerHint: "After applying, your veterinarian still has to validate.",
+      waitingProducer: "Waiting for the producer's decision.",
+      notFeasible: "This version is not feasible and cannot be applied.",
+      appliedTitle: "Version applied",
+      appliedBody: "The composition is updated. It stays under review: the vet still has to validate.",
+      rejectConfirmTitle: "Decline this proposal?",
+      rejectConfirmBody: "The current ration will be kept.",
+      rejectedTitle: "Proposal declined",
+      rejectedBody: "The vet has been notified.",
+      proposedTitle: "Adjustment proposed",
+      proposedBody: "The producer sees it on this composition and can apply it."
+    },
+    thread: {
+      title: "Latest messages",
+      empty: "No messages yet.",
+      unavailable: "Messages unavailable right now.",
+      loading: "Loading messages",
+      you: "You",
+      photo: "Photo",
+      messageA11y: "{{sender}}, {{time}}: {{text}}"
+    }
   }
 } as const;

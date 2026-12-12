@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
 import { merchantColors } from "../../theme/merchantTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   onComplete: () => void;
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     padding: mobileSpacing.md,
     marginBottom: mobileSpacing.md,
     borderWidth: 1,
-    borderColor: uiNamedColors.cFCD34D
+    borderColor: semantic.status.warning.border
   },
   icon: { fontSize: mobileFontSize.xl },
   textCol: { flex: 1 },

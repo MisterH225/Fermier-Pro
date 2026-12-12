@@ -8,7 +8,7 @@ import type {
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { HorizonTabs } from "./HorizonTabs";
 import { formatCurrency } from "./predictionFormatters";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   payload: FarmPredictionsPayload;
@@ -47,11 +47,11 @@ const styles = StyleSheet.create({
     padding: mobileSpacing.lg,
     gap: mobileSpacing.sm
   },
-  positive: { backgroundColor: uiNamedColors.cE8F8F1 },
-  negative: { backgroundColor: uiNamedColors.cFDECEC },
+  positive: { backgroundColor: semantic.status.success.subtle },
+  negative: { backgroundColor: semantic.status.danger.subtle },
   title: { ...mobileTypography.cardTitle },
   margin: { fontSize: mobileFontSize.xxl, fontWeight: "700" },
   pct: { ...mobileTypography.body, fontWeight: "600" },
-  textPos: { color: uiNamedColors.c1D9E75 },
+  textPos: { color: semantic.status.success.vivid },
   textNeg: { color: mobileColors.error }
 });

@@ -14,7 +14,7 @@ import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypogra
 import { navigateFromInsightRoute } from "../../services/navigation/DeepNavigationService";
 import type { RootStackParamList } from "../../types/navigation";
 import { merchantColors } from "../../theme/merchantTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   insights: AIInsight[];
@@ -22,8 +22,8 @@ type Props = {
   onRefresh?: () => void;
 };
 
-const INSIGHT_BLUE = uiNamedColors.c2563EB;
-const INSIGHT_BLUE_SOFT = uiNamedColors.cEFF6FF;
+const INSIGHT_BLUE = semantic.dataviz.blue.solid;
+const INSIGHT_BLUE_SOFT = semantic.status.info.subtle;
 const INSIGHT_BLUE_SHIMMER = merchantColors.blueSoftBg;
 
 const PRIORITY_ACCENT: Record<AIInsightPriority, string> = {

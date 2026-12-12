@@ -1,20 +1,20 @@
 import type { ProfileType } from "@fermier/types";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const PROFILE_AVATAR_COLORS: Record<ProfileType, string> = {
-  producer: uiNamedColors.c1D9E75,
-  veterinarian: uiNamedColors.c4A90D9,
-  technician: uiNamedColors.c7C3AED,
-  buyer: uiNamedColors.cFF8C00,
-  merchant: uiNamedColors.cC2410C
+  producer: semantic.dataviz.green.solid,
+  veterinarian: semantic.status.info.vivid,
+  technician: semantic.dataviz.violet.solid,
+  buyer: semantic.status.warning.vivid,
+  merchant: semantic.status.warning.text
 };
 
 const LIKER_PLACEHOLDER_COLORS = [
-  uiNamedColors.c1D9E75,
-  uiNamedColors.c4A90D9,
-  uiNamedColors.c7C3AED,
-  uiNamedColors.cFF8C00,
-  uiNamedColors.c2F9E44
+  semantic.dataviz.green.solid,
+  semantic.status.info.vivid,
+  semantic.dataviz.violet.solid,
+  semantic.status.warning.vivid,
+  semantic.dataviz.green.solid
 ];
 
 export function displayInitials(name: string | null | undefined): string {
@@ -42,7 +42,7 @@ export function formatFeedTime(iso: string): string {
 }
 
 export function avatarColorForProfileType(profileType: ProfileType): string {
-  return PROFILE_AVATAR_COLORS[profileType] ?? uiNamedColors.c6B6B6B;
+  return PROFILE_AVATAR_COLORS[profileType] ?? semantic.textSubtle;
 }
 
 export function likerPlaceholderColor(index: number): string {

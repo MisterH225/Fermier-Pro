@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { EventItem } from "./types";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 function iconFor(item: EventItem): keyof typeof Ionicons.glyphMap {
   if (item.iconType === "custom" && item.customIcon) {
@@ -32,7 +32,7 @@ function circleColors(item: EventItem): { bg: string; fg: string } {
     case "out":
       return { bg: mobileStatusSurfaces.errorBg, fg: mobileColors.error };
     case "cancelled":
-      return { bg: uiNamedColors.cFFEDD5, fg: uiNamedColors.cC2410C };
+      return { bg: semantic.dataviz.orange.soft, fg: semantic.status.warning.text };
     case "check":
       return { bg: mobileColors.surfaceMuted, fg: mobileColors.textSecondary };
     default:

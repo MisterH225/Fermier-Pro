@@ -26,6 +26,7 @@ import {
   mobileRadius,
   mobileSpacing
 } from "../../theme/mobileTheme";
+import { semantic } from "../../theme/tokens";
 import { FeedIngredientIcon } from "./FeedIngredientIcon";
 
 const PACKAGING: MillIngredientPackaging[] = [
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   },
   switchLabel: { flex: 1, fontWeight: "700", color: mobileColors.textPrimary },
   hint: { fontSize: mobileFontSize.sm, color: mobileColors.textSecondary },
-  err: { color: "#B91C1C", fontWeight: "600" },
+  err: { color: semantic.status.danger.text, fontWeight: "600" },
   primaryBtn: {
     marginTop: 8,
     backgroundColor: merchantColors.primary,

@@ -1,22 +1,31 @@
+/**
+ * Palette par rôle — UNIQUE (fusionne l'ancienne palette « commande » de
+ * `components/orders/orderTheme.ts`). Dérivée de `theme/tokens` :
+ * seul l'accent change selon le rôle ; fonds, textes, statuts, rayons et
+ * ombres sont partagés.
+ *
+ * Nouveau code : préférer `semanticForRole(role)` / `roleAccents` (theme/tokens).
+ */
 import type { ViewStyle } from "react-native";
-import type { ProfileType } from "@fermier/types";
-import { buyerColors, buyerRadius, buyerShadow } from "../../theme/buyerTheme";
 import {
-  merchantColors,
-  merchantRadius,
-  merchantShadow
-} from "../../theme/merchantTheme";
-import {
-  producerColors,
-  producerRadius,
-  producerShadow
-} from "../../theme/producerTheme";
-import { techColors, techRadius, techShadow } from "../../theme/technicianTheme";
-import { vetColors, vetRadius, vetShadow } from "../../theme/vetTheme";
+  elevation,
+  radius,
+  roleAccents,
+  roleKeyForProfileType,
+  semantic,
+  shapeRadius,
+  type RoleKey
+} from "../../theme/tokens";
+
+type BadgeColors = { background: string; foreground: string };
 
 export type RolePalette = {
+  role: RoleKey;
   primary: string;
+  primarySoft: string;
   primaryLight: string;
+  primaryMuted: string;
+  primaryDark: string;
   canvas: string;
   cardBg: string;
   onPrimary: string;
@@ -31,117 +40,100 @@ export type RolePalette = {
   radiusButton: number;
   radiusPill: number;
   shadowCard: ViewStyle;
+  /** Suivi de commande : rail / nœud inactifs, poignée de feuille. */
+  railIdle: string;
+  nodeIdle: string;
+  activityHandle: string;
+  radius: {
+    card: number;
+    button: number;
+    pill: number;
+  };
+  shadow: {
+    card: ViewStyle;
+    floating: ViewStyle;
+  };
+  badges: {
+    pending: BadgeColors;
+    active: BadgeColors;
+    success: BadgeColors;
+    danger: BadgeColors;
+    neutral: BadgeColors;
+  };
 };
 
-export const buyerPalette: RolePalette = {
-  primary: buyerColors.primary,
-  primaryLight: buyerColors.primaryLight,
-  canvas: buyerColors.canvas,
-  cardBg: buyerColors.cardBg,
-  onPrimary: buyerColors.onPrimary,
-  textPrimary: buyerColors.textPrimary,
-  textSecondary: buyerColors.textSecondary,
-  textMuted: buyerColors.textMuted,
-  success: buyerColors.success,
-  warning: buyerColors.warning,
-  danger: buyerColors.danger,
-  border: buyerColors.border,
-  radiusCard: buyerRadius.card,
-  radiusButton: buyerRadius.button,
-  radiusPill: buyerRadius.pill,
-  shadowCard: buyerShadow.card
+const st = semantic.status;
+
+function buildRolePalette(role: RoleKey): RolePalette {
+  const a = roleAccents[role];
+  return {
+    role,
+    primary: a.accent,
+    primarySoft: a.ramp[400],
+    primaryLight: a.accentSoft,
+    primaryMuted: a.accentMuted,
+    primaryDark: a.accentStrong,
+    canvas: semantic.background,
+    cardBg: semantic.surface,
+    onPrimary: a.onAccent,
+    textPrimary: semantic.text,
+    textSecondary: semantic.textMuted,
+    textMuted: semantic.textSubtle,
+    success: st.success.solid,
+    warning: st.warning.solid,
+    danger: st.danger.solid,
+    border: semantic.border,
+    radiusCard: shapeRadius.card,
+    radiusButton: shapeRadius.button,
+    radiusPill: radius.pill,
+    shadowCard: elevation.md,
+    railIdle: semantic.border,
+    nodeIdle: semantic.background,
+    activityHandle: semantic.borderStrong,
+    radius: {
+      card: shapeRadius.card,
+      button: shapeRadius.button,
+      pill: radius.pill
+    },
+    shadow: {
+      card: elevation.md,
+      floating: elevation.lg
+    },
+    badges: {
+      pending: { background: a.accentSoft, foreground: a.accentStrong },
+      active: { background: st.info.soft, foreground: st.info.onSoft },
+      success: { background: st.success.soft, foreground: st.success.onSoft },
+      danger: { background: st.danger.soft, foreground: st.danger.onSoft },
+      neutral: { background: semantic.background, foreground: semantic.textMuted }
+    }
+  };
+}
+
+export const producerPalette: RolePalette = buildRolePalette("producer");
+export const vetPalette: RolePalette = buildRolePalette("veterinarian");
+export const buyerPalette: RolePalette = buildRolePalette("buyer");
+export const merchantPalette: RolePalette = buildRolePalette("merchant");
+export const technicianPalette: RolePalette = buildRolePalette("technician");
+
+const palettesByRole: Record<RoleKey, RolePalette> = {
+  producer: producerPalette,
+  veterinarian: vetPalette,
+  buyer: buyerPalette,
+  merchant: merchantPalette,
+  technician: technicianPalette
 };
 
-export const vetPalette: RolePalette = {
-  primary: vetColors.primary,
-  primaryLight: vetColors.primaryLight,
-  canvas: vetColors.canvas,
-  cardBg: vetColors.cardBg,
-  onPrimary: vetColors.onPrimary,
-  textPrimary: vetColors.textPrimary,
-  textSecondary: vetColors.textSecondary,
-  textMuted: vetColors.textMuted,
-  success: vetColors.success,
-  warning: vetColors.warning,
-  danger: vetColors.danger,
-  border: vetColors.border,
-  radiusCard: vetRadius.card,
-  radiusButton: vetRadius.button,
-  radiusPill: vetRadius.pill,
-  shadowCard: vetShadow.card
-};
+export function paletteForProfileType(type: string | null | undefined): RolePalette {
+  return palettesByRole[roleKeyForProfileType(type)];
+}
 
-export const producerPalette: RolePalette = {
-  primary: producerColors.primary,
-  primaryLight: producerColors.primaryLight,
-  canvas: producerColors.canvas,
-  cardBg: producerColors.cardBg,
-  onPrimary: producerColors.onPrimary,
-  textPrimary: producerColors.textPrimary,
-  textSecondary: producerColors.textSecondary,
-  textMuted: producerColors.textMuted,
-  success: producerColors.success,
-  warning: producerColors.warning,
-  danger: producerColors.danger,
-  border: producerColors.border,
-  radiusCard: producerRadius.card,
-  radiusButton: producerRadius.button,
-  radiusPill: producerRadius.pill,
-  shadowCard: producerShadow.card
-};
-
-export const merchantPalette: RolePalette = {
-  primary: merchantColors.primary,
-  primaryLight: merchantColors.primaryLight,
-  canvas: merchantColors.canvas,
-  cardBg: merchantColors.cardBg,
-  onPrimary: merchantColors.onPrimary,
-  textPrimary: merchantColors.textPrimary,
-  textSecondary: merchantColors.textSecondary,
-  textMuted: merchantColors.textMuted,
-  success: merchantColors.success,
-  warning: merchantColors.warning,
-  danger: merchantColors.danger,
-  border: merchantColors.border,
-  radiusCard: merchantRadius.card,
-  radiusButton: merchantRadius.button,
-  radiusPill: merchantRadius.pill,
-  shadowCard: merchantShadow.card
-};
-
-export const technicianPalette: RolePalette = {
-  primary: techColors.primary,
-  primaryLight: techColors.primaryLight,
-  canvas: techColors.canvas,
-  cardBg: techColors.cardBg,
-  onPrimary: techColors.onPrimary,
-  textPrimary: techColors.textPrimary,
-  textSecondary: techColors.textSecondary,
-  textMuted: techColors.textMuted,
-  success: techColors.success,
-  warning: techColors.warning,
-  danger: techColors.danger,
-  border: techColors.border,
-  radiusCard: techRadius.card,
-  radiusButton: techRadius.button,
-  radiusPill: techRadius.pill,
-  shadowCard: techShadow.card
-};
-
-export function paletteForProfileType(
-  type: string | null | undefined
-): RolePalette {
-  switch (type as ProfileType | undefined) {
-    case "veterinarian":
-      return vetPalette;
-    case "buyer":
-      return buyerPalette;
-    case "merchant":
-      return merchantPalette;
-    case "technician":
-      return technicianPalette;
-    case "producer":
-    default:
-      return producerPalette;
-  }
+/** Variante badge « problème » ambre (sémantique, indépendante du rôle). */
+export function warningRolePalette(base: RolePalette): RolePalette {
+  return {
+    ...base,
+    badges: {
+      ...base.badges,
+      danger: { background: st.warning.soft, foreground: st.warning.onSoft }
+    }
+  };
 }

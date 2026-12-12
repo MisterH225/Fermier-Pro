@@ -16,7 +16,7 @@ import { obtainExpoPushToken } from "../../lib/expoPush";
 import { mobileColors, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { useRolePalette } from "../../hooks/useRolePalette";
 import { Card } from "../ui/Card";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 function pushPlatformParam():
   | "ios"
@@ -136,9 +136,9 @@ export function NotificationSettingsRow() {
             onValueChange={(v) => void onToggle(v)}
             trackColor={{
               false: mobileColors.border,
-              true: uiNamedColors.cC7DDFF
+              true: semantic.status.info.soft
             }}
-            thumbColor={displayOn ? palette.primary : uiNamedColors.cF4F4F5}
+            thumbColor={displayOn ? palette.primary : semantic.background}
             accessibilityLabel={t("account.notificationsA11y")}
           />
         )}

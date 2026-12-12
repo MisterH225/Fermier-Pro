@@ -4,7 +4,7 @@ import { mobileSpacing, mobileTypography, mobileRadius, mobileFontSize } from ".
 import type { PigPriceIndexStatsDto } from "../../lib/api";
 import { producerColors } from "../../theme/producerTheme";
 import { buyerColors } from "../../theme/buyerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   stats: PigPriceIndexStatsDto | undefined;
@@ -44,8 +44,8 @@ export function PriceStatsRow({ stats, category }: Props) {
     row.variation24h != null && row.variation24h > 0
       ? producerColors.primary
       : row.variation24h != null && row.variation24h < 0
-        ? uiNamedColors.cE03131
-        : uiNamedColors.c868E96;
+        ? semantic.status.danger.solid
+        : semantic.textSubtle;
 
   return (
     <View style={styles.grid}>
@@ -58,11 +58,11 @@ export function PriceStatsRow({ stats, category }: Props) {
       </View>
       <View style={styles.cell}>
         <Text style={styles.label}>{t("pigPriceIndex.statHigh")}</Text>
-        <Text style={[styles.value, { color: uiNamedColors.c00C9A7 }]}>{fmt(row.high30d)}</Text>
+        <Text style={[styles.value, { color: semantic.dataviz.teal.solid }]}>{fmt(row.high30d)}</Text>
       </View>
       <View style={styles.cell}>
         <Text style={styles.label}>{t("pigPriceIndex.statLow")}</Text>
-        <Text style={[styles.value, { color: uiNamedColors.cFF4757 }]}>{fmt(row.low30d)}</Text>
+        <Text style={[styles.value, { color: semantic.status.danger.vivid }]}>{fmt(row.low30d)}</Text>
       </View>
       <View style={styles.cell}>
         <Text style={styles.label}>{t("pigPriceIndex.statVolume")}</Text>
@@ -80,13 +80,13 @@ const styles = StyleSheet.create({
   },
   cell: {
     width: "47%",
-    backgroundColor: uiNamedColors.cF8F9FA,
+    backgroundColor: semantic.surfaceMuted,
     borderRadius: mobileRadius.md,
     padding: mobileSpacing.sm,
     borderWidth: 1,
-    borderColor: uiNamedColors.cE9ECEF
+    borderColor: semantic.border
   },
-  label: { ...mobileTypography.meta, color: uiNamedColors.c868E96, fontSize: mobileFontSize.xs },
+  label: { ...mobileTypography.meta, color: semantic.textSubtle, fontSize: mobileFontSize.xs },
   value: { ...mobileTypography.cardTitle, fontSize: mobileFontSize.lg, marginTop: 4 },
   delta: { ...mobileTypography.meta, marginTop: 2, fontWeight: "600" }
 });

@@ -13,7 +13,7 @@ import { useOfflineSync } from "../context/OfflineSyncContext";
 import { isPermanentFailure } from "../lib/offline/types";
 import type { OfflineQueueItem } from "../lib/offline/types";
 import { mobileColors, mobileSpacing, mobileRadius, mobileFontSize } from "../theme/mobileTheme";
-import { uiNamedColors } from "../theme/uiNamedColors";
+import { semantic } from "../theme/tokens";
 
 function statusLabel(
   item: OfflineQueueItem,
@@ -146,7 +146,7 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   wrap: {
-    backgroundColor: uiNamedColors.c6D4C41,
+    backgroundColor: semantic.inverse.surfaceRaised,
     paddingHorizontal: 14,
     paddingBottom: 10,
     gap: 6
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     lineHeight: 16
   },
   syncBtn: {
-    color: uiNamedColors.cFFE082,
+    color: semantic.inverse.warning,
     fontSize: mobileFontSize.sm,
     fontWeight: "700",
     textDecorationLine: "underline"
@@ -197,11 +197,11 @@ const styles = StyleSheet.create({
     fontWeight: "600"
   },
   itemStatus: {
-    color: uiNamedColors.cFFE082,
+    color: semantic.inverse.warning,
     fontSize: mobileFontSize.xs
   },
   itemError: {
-    color: uiNamedColors.cFFCDD2,
+    color: semantic.inverse.danger,
     fontSize: mobileFontSize.xs,
     lineHeight: 13
   },

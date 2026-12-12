@@ -16,7 +16,7 @@ import { CategorySelector, type PigPriceCategoryKey } from "./CategorySelector";
 import { PriceStatsRow } from "./PriceStatsRow";
 import { PriceTickerBar } from "./PriceTickerBar";
 import { buyerColors } from "../../theme/buyerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 function chartToLines(
   series: Awaited<ReturnType<typeof fetchPigPriceIndexChart>>["series"]
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     marginBottom: mobileSpacing.sm
   },
   badge: {
-    backgroundColor: uiNamedColors.cF3F0FF,
+    backgroundColor: semantic.dataviz.violet.soft,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: mobileRadius.pill
@@ -173,10 +173,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: mobileRadius.pill,
-    backgroundColor: uiNamedColors.cF1F3F5
+    backgroundColor: semantic.background
   },
   periodChipOn: { backgroundColor: mobileColors.accent },
-  periodTx: { ...mobileTypography.meta, fontWeight: "600", color: uiNamedColors.c495057 },
+  periodTx: { ...mobileTypography.meta, fontWeight: "600", color: semantic.textMuted },
   periodTxOn: { color: mobileColors.onAccent },
   empty: {
     ...mobileTypography.body,

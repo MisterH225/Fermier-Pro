@@ -12,7 +12,7 @@ import { FeedCommentThread } from "./FeedCommentThread";
 import { FeedLikesRow } from "./FeedLikesRow";
 import { formatFeedTime, resolveAuthorDisplayName } from "./feedDisplayUtils";
 import { merchantColors } from "../../theme/merchantTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const POST_TYPE_LABELS: Record<string, string> = {
   question: "Question",
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     borderColor: mobileColors.border
   },
   vetHighlight: {
-    borderColor: uiNamedColors.c4A90D9,
+    borderColor: semantic.status.info.vivid,
     borderWidth: 1
   },
   header: {

@@ -11,7 +11,7 @@ import {
   mobileTypography,
   mobileStatusSurfaces
 } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   notification: UserNotificationDto;
@@ -33,12 +33,12 @@ export function UserNotificationCard({
       "finance-expense-inactive"
     );
   const iconBg = isOrder
-    ? uiNamedColors.cDBEAFE
+    ? semantic.dataviz.blue.soft
     : isFinanceReminder
       ? mobileStatusSurfaces.successBg
       : palette.primaryLight;
   const iconColor = isOrder
-    ? uiNamedColors.c1D4ED8
+    ? semantic.status.info.text
     : isFinanceReminder
       ? mobileStatusSurfaces.successText
       : palette.primary;

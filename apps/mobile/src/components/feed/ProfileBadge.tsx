@@ -2,17 +2,17 @@ import { StyleSheet, Text, View } from "react-native";
 import type { ProfileType } from "@fermier/types";
 import { mobileTypography, mobileKpiPalette, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import { buyerColors } from "../../theme/buyerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 const BADGE_META: Record<
   ProfileType,
   { emoji: string; label: string; color: string }
 > = {
-  producer: { emoji: "🌾", label: "Éleveur", color: uiNamedColors.c1D9E75 },
-  veterinarian: { emoji: "🩺", label: "Vétérinaire", color: uiNamedColors.c4A90D9 },
+  producer: { emoji: "🌾", label: "Éleveur", color: semantic.dataviz.green.solid },
+  veterinarian: { emoji: "🩺", label: "Vétérinaire", color: semantic.status.info.vivid },
   technician: { emoji: "🔧", label: "Technicien", color: buyerColors.primary },
   buyer: { emoji: "🛒", label: "Acheteur", color: mobileKpiPalette.gestation.accent },
-  merchant: { emoji: "🏪", label: "Commerçant", color: uiNamedColors.cC2410C }
+  merchant: { emoji: "🏪", label: "Commerçant", color: semantic.status.warning.text }
 };
 
 type Props = {
