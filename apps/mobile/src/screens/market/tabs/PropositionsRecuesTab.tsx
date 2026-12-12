@@ -280,10 +280,31 @@ export function PropositionsRecuesTab({
   const rejectBalanceMut = useMutation({
     mutationFn: (row: MarketplaceOfferReceivedRow) =>
       confirmMarketplaceBalanceReceived(accessToken!, row.id, false, activeProfileId),
-    onSuccess: (_data, row) => invalidateAll(row.listing.id),
+    onSuccess: (_data, row) => {
+      invalidateAll(row.listing.id);
+      open("success", {
+        message: t("marketScreen.credit.balance.defaultSuccess"),
+        autoDismissMs: 2500
+      });
+    },
     onError: (e: Error) =>
       Alert.alert(t("common.error"), marketplaceActionErrorMessage(e, t))
   });
+
+  /** Impayé = définitif (blocage crédit acheteur) → confirmation explicite. */
+  const askRejectBalance = (row: MarketplaceOfferReceivedRow) =>
+    Alert.alert(
+      t("marketScreen.credit.balance.defaultConfirmTitle"),
+      t("marketScreen.credit.balance.defaultConfirmBody"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("marketScreen.credit.balance.defaultConfirmAction"),
+          style: "destructive",
+          onPress: () => rejectBalanceMut.mutate(row)
+        }
+      ]
+    );
 
   const counterMut = useMutation({
     mutationFn: (input: {
@@ -514,7 +535,7 @@ export function PropositionsRecuesTab({
                       }}
                       onNegotiate={() => chatMut.mutate(row)}
                       onConfirmBalance={() => confirmBalanceMut.mutate(row)}
-                      onRejectBalance={() => rejectBalanceMut.mutate(row)}
+                      onRejectBalance={() => askRejectBalance(row)}
                     />
                   ))
                 : null}

@@ -1,5 +1,6 @@
 import {
   buildBuyerTrackedOffers,
+  isBuyerActionableOffer,
   isBuyerTrackedOffer
 } from "../buyerMarketplacePending";
 import type { MarketplaceOfferMineRow, MarketplaceTransactionDto } from "../api";
@@ -66,5 +67,19 @@ describe("buildBuyerTrackedOffers", () => {
       ]
     );
     expect(tracked).toHaveLength(0);
+  });
+});
+
+describe("crédit : solde dû en direct au vendeur", () => {
+  it("garde l'offre suivie et actionnable même si la TX est clôturée", () => {
+    for (const status of ["balance_pending", "arbitration"]) {
+      const row = offer({
+        id: "o1",
+        status,
+        transaction: { id: "t1", status: "TRANSACTION_CLOSED" }
+      });
+      expect(isBuyerTrackedOffer(row)).toBe(true);
+      expect(isBuyerActionableOffer(row)).toBe(true);
+    }
   });
 });

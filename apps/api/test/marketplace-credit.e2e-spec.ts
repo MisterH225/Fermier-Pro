@@ -6,7 +6,6 @@ import {
   advanceMarketplaceToSellerShipped,
   confirmMarketplacePayment
 } from "./helpers/marketplace-delivery-e2e";
-import { creditWalletViaDevTopUp } from "./helpers/wallet-payout-e2e";
 import {
   cleanupE2eFixtures,
   seedE2eFixtures,
@@ -213,14 +212,7 @@ describeOrSkip("Marketplace vente à crédit escrow (e2e)", () => {
     expect(offerBalanced.balanceDueAt).toBeTruthy();
   });
 
-  it("solde payé via escrow et clôture vendeur", async () => {
-    process.env.MOBILE_MONEY_PROVIDER = "dev";
-    await creditWalletViaDevTopUp({
-      app,
-      token: ctx.peerToken,
-      amount: 100_000
-    });
-
+  it("réception : acompte versé au vendeur moins commission, solde en direct", async () => {
     const receipt = await request(app.getHttpServer())
       .post(`/api/v1/marketplace/transactions/${transactionId}/confirm-receipt`)
       .set("Authorization", `Bearer ${ctx.peerToken}`)
@@ -230,21 +222,54 @@ describeOrSkip("Marketplace vente à crédit escrow (e2e)", () => {
         receivedAnimalIds: [animalId]
       });
     expect(receipt.status).toBe(201);
-    expect(receipt.body.status).toBe("BUYER_RECEIVED");
+    expect(receipt.body.status).toBe("TRANSACTION_CLOSED");
 
+    const tx = await ctx.prisma.marketplaceTransaction.findUniqueOrThrow({
+      where: { id: transactionId }
+    });
+    const expectedRelease =
+      30_000 - Math.round(30_000 * Number(tx.commissionRate));
+    const releases = await ctx.prisma.marketplaceFundMovement.findMany({
+      where: { transactionId, kind: "RELEASE_TO_SELLER" }
+    });
+    expect(releases).toHaveLength(1);
+    expect(Number(releases[0].amount)).toBe(expectedRelease);
+
+    const offer = await ctx.prisma.marketplaceOffer.findUniqueOrThrow({
+      where: { id: offerId }
+    });
+    expect(offer.status).toBe("balance_pending");
+
+    const listing = await ctx.prisma.marketplaceListing.findUniqueOrThrow({
+      where: { id: listingId }
+    });
+    expect(listing.status).toBe("sold");
+  });
+
+  it("solde : pas de paiement via la plateforme, pas d'impayé avant l'échéance", async () => {
     const initBal = await request(app.getHttpServer())
       .post(`/api/v1/marketplace/offers/${offerId}/balance-payment/initiate`)
       .set("Authorization", `Bearer ${ctx.peerToken}`)
       .send({ paymentMethod: "wallet" });
-    expect(initBal.status).toBe(201);
+    expect(initBal.status).toBe(400);
 
-    const confirmBal = await request(app.getHttpServer())
-      .patch(`/api/v1/marketplace/offers/${offerId}/balance-payment/confirm`)
+    const early = await request(app.getHttpServer())
+      .patch(`/api/v1/marketplace/offers/${offerId}/confirm-balance-received`)
+      .set("Authorization", `Bearer ${ctx.token}`)
+      .set("X-Profile-Id", ctx.producerProfileId)
+      .send({ received: false });
+    expect(early.status).toBe(400);
+  });
+
+  it("l'acheteur ne peut pas confirmer le solde à la place du vendeur", async () => {
+    const res = await request(app.getHttpServer())
+      .patch(`/api/v1/marketplace/offers/${offerId}/confirm-balance-received`)
       .set("Authorization", `Bearer ${ctx.peerToken}`)
-      .send({ providerRef: initBal.body.providerRef });
-    expect(confirmBal.status).toBe(200);
-    expect(confirmBal.body.status).toBe("balance_declared");
+      .send({ received: true });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+  });
 
+  it("vendeur confirme le solde reçu en direct : offre clôturée", async () => {
     const close = await request(app.getHttpServer())
       .patch(`/api/v1/marketplace/offers/${offerId}/confirm-balance-received`)
       .set("Authorization", `Bearer ${ctx.token}`)
@@ -253,9 +278,15 @@ describeOrSkip("Marketplace vente à crédit escrow (e2e)", () => {
     expect(close.status).toBe(200);
     expect(close.body.status).toBe("completed");
 
-    const txClosed = await ctx.prisma.marketplaceTransaction.findUniqueOrThrow({
-      where: { id: transactionId }
+    const offer = await ctx.prisma.marketplaceOffer.findUniqueOrThrow({
+      where: { id: offerId }
     });
-    expect(txClosed.status).toBe("TRANSACTION_CLOSED");
+    expect(offer.balancePaymentMode).toBe("direct");
+    expect(offer.balanceConfirmedAt).toBeTruthy();
+
+    const releases = await ctx.prisma.marketplaceFundMovement.count({
+      where: { transactionId, kind: "RELEASE_TO_SELLER" }
+    });
+    expect(releases).toBe(1);
   });
 });

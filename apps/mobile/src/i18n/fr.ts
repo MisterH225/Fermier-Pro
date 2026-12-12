@@ -868,8 +868,14 @@ export const fr = {
         statusPaid: "Soldé",
         statusArbitration: "Aide Fermier Pro en cours",
         declaredSuccess: "Solde déclaré — le vendeur va confirmer la réception.",
-        confirmReceived: "✅ Confirmer la réception du solde",
-        notReceived: "❌ Je n'ai pas reçu le solde",
+        confirmReceived: "✅ J'ai reçu le solde",
+        notReceived: "❌ Signaler un impayé",
+        payDirect: "Le solde se règle directement au vendeur.",
+        payDirectBefore: "Solde à régler directement au vendeur avant le {{date}}.",
+        defaultConfirmTitle: "Signaler un impayé ?",
+        defaultConfirmBody: "L'acheteur perdra l'accès au crédit et sa météo baissera. Cette action est définitive.",
+        defaultConfirmAction: "Signaler",
+        defaultSuccess: "Impayé signalé. L'acheteur ne peut plus acheter à crédit.",
         confirmedSuccess: "Crédit soldé."
       },
       dashboard: {

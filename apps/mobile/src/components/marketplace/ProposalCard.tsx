@@ -14,6 +14,9 @@ import type { BuyerMeteoDto } from "../../lib/api";
 import { formatMarketMoney, parseMarketNum } from "./MarketplaceListingCard";
 import { BuyerMeteoBadge } from "./BuyerMeteoBadge";
 import { BalanceTrackingCard } from "./BalanceTrackingCard";
+
+/** Statuts où le solde crédit reste à régler en direct au vendeur. */
+const CREDIT_BALANCE_OPEN = ["balance_pending", "balance_declared", "arbitration"];
 import { MemberAvatar } from "../collaboration/MemberAvatar";
 import { ListingShareButton } from "./ListingShareButton";
 import type { ListingShareInput } from "../../lib/shareMarketplaceListing";
@@ -145,6 +148,8 @@ export function ProposalCard(props: ProposalCardProps) {
   } = props;
 
   const isCredit = offerType === "credit";
+  const balanceOverdue =
+    balanceDueAt != null && new Date(balanceDueAt).getTime() < Date.now();
   const buyerSuspended =
     variant === "received" && buyerMeteo?.creditBlocked === true;
   const acceptDisabled =
@@ -261,7 +266,7 @@ export function ProposalCard(props: ProposalCardProps) {
       ) : null}
 
       {isCredit &&
-      (status === "balance_pending" || status === "balance_declared") &&
+      CREDIT_BALANCE_OPEN.includes(status) &&
       balanceNum != null ? (
         <BalanceTrackingCard
           balanceAmount={balanceNum}
@@ -407,7 +412,7 @@ export function ProposalCard(props: ProposalCardProps) {
 
       {variant === "received" &&
       isCredit &&
-      status === "balance_declared" &&
+      CREDIT_BALANCE_OPEN.includes(status) &&
       !actionsDisabled ? (
         <View style={styles.actions}>
           <Pressable
@@ -419,15 +424,17 @@ export function ProposalCard(props: ProposalCardProps) {
               {t("marketScreen.credit.balance.confirmReceived")}
             </Text>
           </Pressable>
-          <Pressable
-            style={[styles.btn, styles.btnDangerOutline]}
-            onPress={props.onRejectBalance}
-            disabled={!props.onRejectBalance}
-          >
-            <Text style={styles.btnDangerTx}>
-              {t("marketScreen.credit.balance.notReceived")}
-            </Text>
-          </Pressable>
+          {balanceOverdue ? (
+            <Pressable
+              style={[styles.btn, styles.btnDangerOutline]}
+              onPress={props.onRejectBalance}
+              disabled={!props.onRejectBalance}
+            >
+              <Text style={styles.btnDangerTx}>
+                {t("marketScreen.credit.balance.notReceived")}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -528,18 +535,15 @@ export function ProposalCard(props: ProposalCardProps) {
 
       {variant === "sent" &&
       isCredit &&
-      status === "balance_pending" &&
-      !balancePaidDeclaredAt &&
-      !actionsDisabled ? (
-        <Pressable
-          style={[styles.btn, styles.btnPrimary]}
-          onPress={props.onDeclareBalance}
-          disabled={!props.onDeclareBalance}
-        >
-          <Text style={styles.btnPrimaryTx}>
-            {t("marketScreen.credit.balance.payEscrow")}
-          </Text>
-        </Pressable>
+      CREDIT_BALANCE_OPEN.includes(status) &&
+      !balancePaidDeclaredAt ? (
+        <Text style={styles.message}>
+          {balanceDueAt
+            ? t("marketScreen.credit.balance.payDirectBefore", {
+                date: new Date(balanceDueAt).toLocaleDateString("fr-FR")
+              })
+            : t("marketScreen.credit.balance.payDirect")}
+        </Text>
       ) : null}
 
       {variant === "sent" && status === "pending" && !actionsDisabled && !isCredit ? (

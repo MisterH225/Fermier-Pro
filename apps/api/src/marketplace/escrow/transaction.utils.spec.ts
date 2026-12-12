@@ -1,5 +1,7 @@
 import { MarketplacePriceType, MarketplaceTransactionStatus } from "@prisma/client";
 import {
+  creditBalanceHeldOnPlatform,
+  creditSettlementAmounts,
   calculateAgreedDealAmount,
   calculateBlockedAmount,
   isDefinitiveMobileMoneyFailure,
@@ -187,6 +189,56 @@ describe("transaction.utils", () => {
       expect(
         needsEscrowRefundOnCancel(MarketplaceTransactionStatus.WEIGHT_DISPUTED)
       ).toBe(false);
+    });
+  });
+
+  describe("vente à crédit (acompte versé au retrait, solde en direct)", () => {
+    it("ne compte comme détenu que le solde payé en escrow", () => {
+      const declared = new Date();
+      expect(
+        creditBalanceHeldOnPlatform({
+          balancePaidDeclaredAt: declared,
+          balancePaidAmount: 60_000,
+          balancePaymentMode: "direct"
+        })
+      ).toBe(0);
+      expect(
+        creditBalanceHeldOnPlatform({
+          balancePaidDeclaredAt: declared,
+          balancePaidAmount: 60_000,
+          balancePaymentMode: "escrow"
+        })
+      ).toBe(60_000);
+      expect(
+        creditBalanceHeldOnPlatform({
+          balancePaidDeclaredAt: null,
+          balancePaidAmount: 60_000,
+          balancePaymentMode: "wallet"
+        })
+      ).toBe(0);
+    });
+
+    it("commission sur l'acompte seul, versement = détenu − commission", () => {
+      const a = creditSettlementAmounts({
+        advanceHeld: 40_000,
+        balanceHeldOnPlatform: 0,
+        commissionRate: 0.05
+      });
+      expect(a.totalCommissionAmount).toBe(2_000);
+      expect(a.sellerReceivedAmount).toBe(38_000);
+      expect(a.buyerRefundAmount).toBe(0);
+      expect(a.buyerAdditionalCharge).toBe(0);
+    });
+
+    it("ne verse jamais plus que le détenu", () => {
+      const a = creditSettlementAmounts({
+        advanceHeld: 40_000,
+        balanceHeldOnPlatform: 60_000,
+        commissionRate: 0.05,
+        sellerCommissionRate: 0.02
+      });
+      expect(a.sellerReceivedAmount + a.totalCommissionAmount).toBe(100_000);
+      expect(a.totalCommissionAmount).toBe(2_800);
     });
   });
 });

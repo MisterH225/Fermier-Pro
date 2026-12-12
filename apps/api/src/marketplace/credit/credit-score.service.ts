@@ -175,6 +175,8 @@ export class CreditScoreService {
   }
 
   async recordDefault(userId: string): Promise<CreditScoreView> {
+    // Un impayé doit toujours bloquer l'acheteur, même sans profil existant.
+    await this.ensureProfile(userId);
     const updated = await this.prisma.buyerProfile.update({
       where: { userId },
       data: {
