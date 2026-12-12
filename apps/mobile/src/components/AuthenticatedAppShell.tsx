@@ -38,7 +38,7 @@ import { needsMerchantOnboarding } from "../lib/merchantOnboardingState";
 import { MerchantOnboardingScreen } from "../screens/onboarding/merchant/MerchantOnboardingScreen";
 import { mobileColors, mobileRadius } from "../theme/mobileTheme";
 import { producerColors } from "../theme/producerTheme";
-import { uiNamedColors } from "../theme/uiNamedColors";
+import { semantic } from "../theme/tokens";
 
 /**
  * Après SessionProvider : onboarding profil si aucun profil API, sinon navigation principale.
@@ -59,7 +59,7 @@ function AuthenticatedAppShellInner() {
   if (authLoading) {
     return (
       <View style={styles.loaderWrap}>
-        <ActivityIndicator size="large" color={uiNamedColors.c1B3B2E} />
+        <ActivityIndicator size="large" color={semantic.brand.forest} />
       </View>
     );
   }
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   retryBtn: {
     paddingVertical: 12,
     paddingHorizontal: 20,
-    backgroundColor: uiNamedColors.c1B3B2E,
+    backgroundColor: semantic.brand.forest,
     borderRadius: mobileRadius.xl
   },
   retryLabel: {

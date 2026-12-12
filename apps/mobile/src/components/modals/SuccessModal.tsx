@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import type { SuccessModalPayload } from "../../context/ModalContext";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type SuccessModalProps = {
   visible: boolean;
@@ -58,7 +58,7 @@ export function SuccessModal({ visible, payload, onClose }: SuccessModalProps) {
         <View style={styles.centerLayer} pointerEvents="box-none">
           <View style={styles.card} testID="success-modal">
             <View style={styles.seal}>
-              <Ionicons name="checkmark" size={36} color={uiNamedColors.c1B5E20} />
+              <Ionicons name="checkmark" size={36} color={semantic.status.success.text} />
             </View>
             <Text style={styles.title}>
               {payload.title ?? t("modals.success.title")}
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: mobileRadius.xl,
-    backgroundColor: uiNamedColors.cC8F5C0,
+    backgroundColor: semantic.status.success.soft,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: mobileSpacing.lg
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...mobileTypography.body,
-    color: uiNamedColors.c666666,
+    color: semantic.textSubtle,
     textAlign: "center",
     marginBottom: mobileSpacing.sm
   },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   },
   btn: {
     width: "100%",
-    backgroundColor: uiNamedColors.c1C1C1E,
+    backgroundColor: semantic.inverse.surface,
     borderRadius: mobileRadius.md,
     paddingVertical: mobileSpacing.md,
     alignItems: "center"

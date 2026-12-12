@@ -38,7 +38,7 @@ import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileKpiP
 import { producerColors } from "../../theme/producerTheme";
 import { buyerColors } from "../../theme/buyerTheme";
 import { vetColors } from "../../theme/vetTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   farmId: string;
@@ -176,7 +176,7 @@ export function RentabilityScreen({
               <CheptelStyleKpiCard
                 icon="📊"
                 bg={producerColors.successMintBg}
-                accent={uiNamedColors.c16A34A}
+                accent={semantic.status.success.vivid}
                 label={t("profitability.grossMargin")}
                 value={
                   metrics.grossMargin != null
@@ -189,8 +189,8 @@ export function RentabilityScreen({
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
                 icon="💰"
-                bg={uiNamedColors.cEFF6FF}
-                accent={uiNamedColors.c2563EB}
+                bg={semantic.status.info.subtle}
+                accent={semantic.dataviz.blue.solid}
                 label={t("profitability.netMargin")}
                 value={
                   metrics.netMargin != null
@@ -203,8 +203,8 @@ export function RentabilityScreen({
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
                 icon="⚖️"
-                bg={uiNamedColors.cFFF7ED}
-                accent={uiNamedColors.cEA580C}
+                bg={semantic.status.warning.subtle}
+                accent={semantic.dataviz.orange.solid}
                 label={t("profitability.costPerKg")}
                 value={
                   roundCoerced(metrics.costPerKg) != null
@@ -221,7 +221,7 @@ export function RentabilityScreen({
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
                 icon="📈"
-                bg={uiNamedColors.cF5F3FF}
+                bg={semantic.dataviz.violet.soft}
                 accent={buyerColors.primary}
                 label="ROI"
                 value={formatOptionalPct(metrics.roi) ?? "—"}
@@ -251,7 +251,7 @@ export function RentabilityScreen({
                 label: c.label,
                 value: c.amount,
                 display: `${roundCoerced(c.pct) ?? 0}%`,
-                color: [mobileKpiPalette.gestation.accent, producerColors.chartBlue, producerColors.chartGreen, uiNamedColors.cA855F7, vetColors.danger][i % 5]!
+                color: [mobileKpiPalette.gestation.accent, producerColors.chartBlue, producerColors.chartGreen, semantic.dataviz.violet.solid, vetColors.danger][i % 5]!
               }))}
             />
           </View>
@@ -278,7 +278,7 @@ export function RentabilityScreen({
                     styles.batchPill,
                     selectedBatch?.batchId === b.batchId && styles.batchPillOn,
                     {
-                      borderColor: positive ? uiNamedColors.c16A34A : uiNamedColors.cDC2626
+                      borderColor: positive ? semantic.status.success.vivid : semantic.status.danger.solid
                     }
                   ]}
                   onPress={() => setSelectedBatchId(b.batchId)}
@@ -288,7 +288,7 @@ export function RentabilityScreen({
                     <Text
                       style={[
                         styles.batchPillPct,
-                        { color: positive ? uiNamedColors.c16A34A : uiNamedColors.cDC2626 }
+                        { color: positive ? semantic.status.success.vivid : semantic.status.danger.solid }
                       ]}
                     >
                       {formatOptionalNumber(pctVal, 0)}%

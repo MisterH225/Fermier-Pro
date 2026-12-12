@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { FarmDiseasesOverviewDto } from "../../../lib/api";
 import { mobileColors, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileKpiPalette, mobileRadius, mobileFontSize } from "../../../theme/mobileTheme";
 import { merchantColors } from "../../../theme/merchantTheme";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 type Props = {
   overview: FarmDiseasesOverviewDto | undefined;
@@ -17,8 +17,8 @@ type Props = {
 const CARDS = [
   { key: "active", icon: "🤒", bg: mobileStatusSurfaces.warningBg, accent: mobileKpiPalette.gestation.accent },
   { key: "resolved", icon: "✅", bg: mobileStatusSurfaces.positiveBg, accent: mobileStatusSurfaces.positiveText },
-  { key: "rate", icon: "📊", bg: uiNamedColors.cEDE7F6, accent: uiNamedColors.c6A1B9A },
-  { key: "isolation", icon: "🔒", bg: merchantColors.roseSoftBg, accent: uiNamedColors.cC2185B }
+  { key: "rate", icon: "📊", bg: semantic.dataviz.violet.soft, accent: semantic.dataviz.violet.solid },
+  { key: "isolation", icon: "🔒", bg: merchantColors.roseSoftBg, accent: semantic.dataviz.pink.solid }
 ] as const;
 
 export function DiseaseKPICards({ overview, labels }: Props) {

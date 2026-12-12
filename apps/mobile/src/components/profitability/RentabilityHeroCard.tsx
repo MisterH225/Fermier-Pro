@@ -17,7 +17,7 @@ import { formatFarmMoney as formatMoney } from "../../lib/formatMoney";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
 import { marketplaceColors } from "../../theme/marketplaceTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 import { DashboardPeriodPills } from "../common/DashboardPeriodPills";
 
 type Props = {
@@ -68,7 +68,7 @@ export function RentabilityHeroCard({
   const isProfit = netMargin != null && netMargin > 0;
   const isLoss = netMargin != null && netMargin < 0;
   const bg = isLoss ? mobileStatusSurfaces.errorBg : isProfit ? mobileStatusSurfaces.successBg : producerColors.kpiAmberSoft;
-  const accent = isLoss ? uiNamedColors.cDC2626 : isProfit ? uiNamedColors.c16A34A : marketplaceColors.pending;
+  const accent = isLoss ? semantic.status.danger.solid : isProfit ? semantic.status.success.vivid : marketplaceColors.pending;
 
   const periods = [
     { key: "current_month" as const, label: t("profitability.periodMonth") },

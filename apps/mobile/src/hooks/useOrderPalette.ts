@@ -1,13 +1,10 @@
-import { useMemo } from "react";
-import {
-  orderPaletteForProfileType,
-  type OrderPalette
-} from "../components/orders/orderTheme";
-import { useSession } from "../context/SessionContext";
+/**
+ * @deprecated Adaptateur — utiliser `useRolePalette` (palette de rôle unique).
+ */
+import type { OrderPalette } from "../components/orders/orderTheme";
+import { useRolePalette } from "./useRolePalette";
 
-/** Palette commande du profil actif (producteur / ordersPalette par défaut). */
+/** @deprecated Utiliser `useRolePalette()`. */
 export function useOrderPalette(): OrderPalette {
-  const { authMe } = useSession();
-  const type = authMe?.activeProfile?.type;
-  return useMemo(() => orderPaletteForProfileType(type), [type]);
+  return useRolePalette();
 }

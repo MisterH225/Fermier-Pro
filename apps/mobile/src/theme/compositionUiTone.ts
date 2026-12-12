@@ -1,33 +1,23 @@
-import { mobileColors } from "./mobileTheme";
-import { vetColors } from "./vetTheme";
+/**
+ * @deprecated Adaptateur — utiliser `semanticForRole(role)` (theme/tokens).
+ */
+import { roleAccents, semantic } from "./tokens";
 
 export type CompositionUiTone = "producer" | "vet";
 
 /** Palette partagée écrans / cartes composition (producteur vert vs véto bleu). */
 export function compositionUiColors(tone: CompositionUiTone) {
-  if (tone === "vet") {
-    return {
-      accent: vetColors.primary,
-      accentSoft: vetColors.primaryLight,
-      onAccent: vetColors.onPrimary,
-      canvas: vetColors.canvas,
-      background: vetColors.cardBg,
-      textPrimary: vetColors.textPrimary,
-      textSecondary: vetColors.textSecondary,
-      border: "#C5D4EB",
-      surfaceMuted: vetColors.primaryMuted
-    } as const;
-  }
+  const accent = roleAccents[tone === "vet" ? "veterinarian" : "producer"];
   return {
-    accent: mobileColors.accent,
-    accentSoft: mobileColors.accentSoft,
-    onAccent: mobileColors.onAccent,
-    canvas: mobileColors.canvas,
-    background: mobileColors.background,
-    textPrimary: mobileColors.textPrimary,
-    textSecondary: mobileColors.textSecondary,
-    border: mobileColors.border,
-    surfaceMuted: mobileColors.surfaceMuted
+    accent: accent.accent,
+    accentSoft: accent.accentSoft,
+    onAccent: accent.onAccent,
+    canvas: semantic.background,
+    background: semantic.surface,
+    textPrimary: semantic.text,
+    textSecondary: semantic.textMuted,
+    border: semantic.border,
+    surfaceMuted: semantic.surfaceMuted
   } as const;
 }
 

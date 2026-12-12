@@ -8,7 +8,7 @@ import {
   View
 } from "react-native";
 import { mobileColors, mobileTypography, mobileRadius } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 export type SettingsRowProps =
   | {
@@ -71,7 +71,7 @@ export function SettingsRow(props: SettingsRowProps) {
       props.tone === "danger"
         ? mobileColors.error
         : props.tone === "warning"
-          ? uiNamedColors.cE67E22
+          ? semantic.status.warning.vivid
           : mobileColors.accent;
     return (
       <Pressable
@@ -116,8 +116,8 @@ export function SettingsRow(props: SettingsRowProps) {
           value={props.value}
           onValueChange={props.onValueChange}
           disabled={props.disabled}
-          trackColor={{ false: mobileColors.border, true: uiNamedColors.cC7DDFF }}
-          thumbColor={props.value ? mobileColors.accent : uiNamedColors.cF4F4F4}
+          trackColor={{ false: mobileColors.border, true: semantic.status.info.soft }}
+          thumbColor={props.value ? mobileColors.accent : semantic.background}
         />
       </View>
     );

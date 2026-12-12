@@ -1,4 +1,4 @@
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 import {
   getMeteoLevel,
   type MeteoLevel
@@ -32,7 +32,7 @@ export type MeteoHeaderPresentation = {
   accessibilityLabel: string;
 };
 
-const NEW_TINT = uiNamedColors.c9E9E9E;
+const NEW_TINT = semantic.textDisabled;
 const NEW_ICON = "🌤️";
 
 /**

@@ -23,7 +23,7 @@ import { formatHealthDay } from "../sante/healthUtils";
 import { animalDisplayTag } from "../cheptel/animals/animalUtils";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileKpiPalette, mobileFontSize } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -71,7 +71,7 @@ function severityLabel(
 
 function severityColor(severity?: string | null): string {
   if (severity === "severe") {
-    return uiNamedColors.cDC2626;
+    return semantic.status.danger.solid;
   }
   if (severity === "moderate") {
     return mobileKpiPalette.gestation.accent;

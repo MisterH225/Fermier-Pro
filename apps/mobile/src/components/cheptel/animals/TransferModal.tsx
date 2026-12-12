@@ -29,7 +29,7 @@ import {
 import { optimisticPenMove } from "../../../lib/offline/optimistic";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../../theme/mobileTheme";
 import { animalDisplayTag } from "./animalUtils";
-import { uiNamedColors } from "../../../theme/uiNamedColors";
+import { semantic } from "../../../theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -346,12 +346,12 @@ const styles = StyleSheet.create({
   warnTag: {
     marginTop: 4,
     fontSize: mobileFontSize.xs,
-    color: uiNamedColors.cC2410C,
+    color: semantic.status.warning.text,
     fontWeight: "600"
   },
   warnText: {
     ...mobileTypography.meta,
-    color: uiNamedColors.cC2410C,
+    color: semantic.status.warning.text,
     fontWeight: "600"
   },
   input: {

@@ -13,6 +13,7 @@ import {
   mobileSpacing,
   mobileTypography
 } from "../../theme/mobileTheme";
+import { fontSize } from "../../theme/tokens";
 import { MeteoProgressBar } from "../common/MeteoProgressBar";
 import { BaseModal } from "../modals/BaseModal";
 import { RatingStars } from "./RatingStars";
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     gap: mobileSpacing.md,
     marginBottom: mobileSpacing.lg
   },
-  levelIcon: { fontSize: 36 },
+  levelIcon: { fontSize: fontSize.xxl },
   headerTexts: { flex: 1, gap: 2 },
   levelTitle: {
     ...mobileTypography.title,

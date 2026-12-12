@@ -19,9 +19,9 @@ import { ListItemSkeleton } from "../common/SkeletonBlocks";
 import { ScreenSection } from "../layout/ScreenSection";
 import { useScrollBottomPad } from "../../hooks/useScrollBottomPad";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
-const LIST_BG = uiNamedColors.cF5F5F5;
+const LIST_BG = semantic.background;
 
 export type EventListProps = {
   data: EventItem[];

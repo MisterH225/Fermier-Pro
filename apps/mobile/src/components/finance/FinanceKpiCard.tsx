@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { SmartChart } from "../charts";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileKpiPalette } from "../../theme/mobileTheme";
 import { producerColors } from "../../theme/producerTheme";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 /** Palettes pastel (réf. dashboard bien-être : orange, bleu, jaune, vert). */
 export type FinanceKpiPastelVariant = "orange" | "blue" | "yellow" | "green";
@@ -20,19 +20,19 @@ const PASTEL: Record<
   { bg: string; accent: string; title: string; value: string }
 > = {
   orange: {
-    bg: uiNamedColors.cFFF4EB,
+    bg: semantic.status.warning.subtle,
     accent: mobileKpiPalette.gestation.accent,
     title: mobileColors.textSecondary,
     value: mobileColors.textPrimary
   },
   blue: {
-    bg: uiNamedColors.cEFF6FF,
+    bg: semantic.status.info.subtle,
     accent: producerColors.chartBlue,
     title: mobileColors.textSecondary,
     value: mobileColors.textPrimary
   },
   yellow: {
-    bg: uiNamedColors.cFFFBEB,
+    bg: semantic.status.warning.subtle,
     accent: producerColors.chartYellow,
     title: mobileColors.textSecondary,
     value: mobileColors.textPrimary

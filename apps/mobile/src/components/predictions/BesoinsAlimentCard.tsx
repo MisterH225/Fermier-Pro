@@ -13,7 +13,7 @@ import {
 } from "../../theme/mobileTheme";
 import { HorizonTabs } from "./HorizonTabs";
 import { formatPredictionDate } from "./predictionFormatters";
-import { uiNamedColors } from "../../theme/uiNamedColors";
+import { semantic } from "../../theme/tokens";
 
 type Props = {
   payload: FarmPredictionsPayload;
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   feedName: { ...mobileTypography.body, fontWeight: "600" },
   meta: { ...mobileTypography.meta, color: mobileColors.textSecondary },
   needed: { ...mobileTypography.body },
-  ok: { ...mobileTypography.meta, color: uiNamedColors.c1D9E75 },
-  warn: { ...mobileTypography.meta, color: uiNamedColors.cBA7517 },
+  ok: { ...mobileTypography.meta, color: semantic.status.success.vivid },
+  warn: { ...mobileTypography.meta, color: semantic.status.warning.text },
   critical: { ...mobileTypography.meta, color: mobileColors.error }
 });
