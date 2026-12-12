@@ -494,6 +494,55 @@ describe("SavedCompositionsService", () => {
     );
   });
 
+  it("détail : expose la proposition d'ajustement ouverte (vet_review)", async () => {
+    prisma.savedComposition.findUnique.mockResolvedValue({
+      ...baseRow,
+      status: "vet_review"
+    });
+    prisma.compositionAdjustmentProposal.findFirst.mockResolvedValue({
+      id: "prop-1",
+      savedCompositionId: "comp-1",
+      proposedByUserId: "vet-1",
+      status: "proposed",
+      payload: { comment: "Soja plutôt que maïs" },
+      resultRation: feasibleSub.ration,
+      nutritionResult: feasibleSub.nutritionResult,
+      deviationFromCurrent: { fatRiskAlert: true, energyChangePct: -1.5, crudeProteinPct: 1 },
+      chatMessageId: "msg-1",
+      createdAt: new Date("2026-08-01T00:00:00Z")
+    });
+
+    const out = await service.getOne(user, "comp-1");
+    expect(prisma.compositionAdjustmentProposal.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { savedCompositionId: "comp-1", status: "proposed" }
+      })
+    );
+    expect(out.openAdjustment).toEqual(
+      expect.objectContaining({
+        proposalId: "prop-1",
+        chatMessageId: "msg-1",
+        proposedByName: "Dr Vet",
+        comment: "Soja plutôt que maïs",
+        totalCostXof: 24000,
+        feasible: true,
+        fatRiskAlert: true,
+        energyChangePct: -1.5,
+        crudeProteinDeltaPct: 1
+      })
+    );
+  });
+
+  it("détail : pas de proposition ouverte hors revue", async () => {
+    prisma.savedComposition.findUnique.mockResolvedValue({
+      ...baseRow,
+      status: "validated"
+    });
+    const out = await service.getOne(user, "comp-1");
+    expect(out.openAdjustment).toBeNull();
+    expect(prisma.compositionAdjustmentProposal.findFirst).not.toHaveBeenCalled();
+  });
+
   it("producteur refuse une proposition", async () => {
     prisma.savedComposition.findUnique.mockResolvedValue({
       ...baseRow,
