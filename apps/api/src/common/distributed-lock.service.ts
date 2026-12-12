@@ -5,6 +5,7 @@ import {
   OnModuleInit
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import * as Sentry from "@sentry/nestjs";
 import { randomUUID } from "crypto";
 import Redis from "ioredis";
 import { isDeploymentProduction } from "../marketplace/escrow/runtime-env.util";
@@ -16,7 +17,9 @@ const LOCK_KEY_PREFIX = "lock:";
 
 /**
  * Script Lua compare-and-delete : ne supprime la clé que si la valeur
- * correspond au jeton de cette instance (évite de libérer le verrou d'un autre process).
+ * correspond au jeton de CETTE acquisition (jeton aléatoire par acquire).
+ * Évite qu'un détenteur dont le TTL a expiré libère le verrou repris
+ * entre-temps par un autre appel (même process ou autre instance).
  */
 const RELEASE_LUA = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
@@ -27,6 +30,21 @@ end
 `;
 
 type MemoryLock = { value: string; expiresAt: number };
+
+/**
+ * Résultat d'une tentative d'acquisition :
+ * - acquired : verrou pris, `token` à passer à releaseToken
+ * - busy : verrou détenu par quelqu'un d'autre (cas normal, skip)
+ * - unavailable : Redis injoignable — l'appelant ne doit PAS supposer qu'un
+ *   autre process fait le travail (alerte + reprise ultérieure).
+ */
+export type LockAcquireResult =
+  | { status: "acquired"; token: string }
+  | { status: "busy" }
+  | { status: "unavailable"; error: string };
+
+/** Issue de withLockResult. */
+export type LockRunOutcome = "done" | "busy" | "unavailable";
 
 /**
  * Verrou distribué Redis (SET NX PX + release Lua).
@@ -43,8 +61,11 @@ type MemoryLock = { value: string; expiresAt: number };
 @Injectable()
 export class DistributedLockService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(DistributedLockService.name);
-  /** Jeton unique à cette instance process (valeur stockée dans Redis). */
-  private readonly instanceToken = randomUUID();
+  /**
+   * Jetons des acquisitions faites via l'API legacy tryAcquire/release(key).
+   * withLock / acquire utilisent un jeton explicite par acquisition.
+   */
+  private readonly legacyTokens = new Map<string, string>();
   private redis: Redis | null = null;
   private readonly memoryLocks = new Map<string, MemoryLock>();
   private usingMemoryFallback = false;
@@ -112,48 +133,47 @@ export class DistributedLockService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Tente d'acquérir un verrou nommé. Retourne true si acquis.
+   * Tente d'acquérir un verrou nommé avec un jeton aléatoire propre à cette
+   * acquisition. Distingue « occupé » de « Redis indisponible ».
    * @param ttlMs durée de vie du verrou (défaut 120_000 ms)
    */
-  async tryAcquire(
+  async acquire(
     lockKey: string,
     ttlMs: number = DISTRIBUTED_LOCK_DEFAULT_TTL_MS
-  ): Promise<boolean> {
+  ): Promise<LockAcquireResult> {
     const redisKey = LOCK_KEY_PREFIX + lockKey;
     const ttl = ttlMs > 0 ? ttlMs : DISTRIBUTED_LOCK_DEFAULT_TTL_MS;
+    const token = randomUUID();
 
     if (this.redis && !this.usingMemoryFallback) {
       try {
-        const result = await this.redis.set(
-          redisKey,
-          this.instanceToken,
-          "PX",
-          ttl,
-          "NX"
-        );
-        const acquired = result === "OK";
-        if (!acquired) {
-          this.log.debug(`Verrou occupé — skip: ${lockKey}`);
+        const result = await this.redis.set(redisKey, token, "PX", ttl, "NX");
+        if (result === "OK") {
+          return { status: "acquired", token };
         }
-        return acquired;
+        this.log.debug(`Verrou occupé — skip: ${lockKey}`);
+        return { status: "busy" };
       } catch (e) {
-        this.log.error(
-          `Échec tryAcquire Redis (${lockKey}): ${(e as Error).message}`
-        );
-        return false;
+        const error = (e as Error).message;
+        this.reportUnavailable(lockKey, error);
+        return { status: "unavailable", error };
       }
     }
 
-    return this.tryAcquireMemory(redisKey, ttl);
+    return this.tryAcquireMemory(redisKey, ttl, token)
+      ? { status: "acquired", token }
+      : { status: "busy" };
   }
 
-  async release(lockKey: string): Promise<void> {
+  /** Libère le verrou seulement s'il porte encore `token` (compare-and-delete). */
+  async releaseToken(lockKey: string, token: string): Promise<void> {
     const redisKey = LOCK_KEY_PREFIX + lockKey;
 
     if (this.redis && !this.usingMemoryFallback) {
       try {
-        await this.redis.eval(RELEASE_LUA, 1, redisKey, this.instanceToken);
+        await this.redis.eval(RELEASE_LUA, 1, redisKey, token);
       } catch (e) {
+        // Le verrou expirera via son TTL ; on alerte quand même.
         this.log.error(
           `Échec release Redis (${lockKey}): ${(e as Error).message}`
         );
@@ -161,46 +181,110 @@ export class DistributedLockService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    this.releaseMemory(redisKey);
+    this.releaseMemory(redisKey, token);
+  }
+
+  /**
+   * API legacy : retourne true si acquis. Préférer acquire / withLock,
+   * qui distinguent verrou occupé et Redis indisponible.
+   */
+  async tryAcquire(
+    lockKey: string,
+    ttlMs: number = DISTRIBUTED_LOCK_DEFAULT_TTL_MS
+  ): Promise<boolean> {
+    const res = await this.acquire(lockKey, ttlMs);
+    if (res.status !== "acquired") {
+      return false;
+    }
+    this.legacyTokens.set(lockKey, res.token);
+    return true;
+  }
+
+  /** API legacy : libère une acquisition faite via tryAcquire. */
+  async release(lockKey: string): Promise<void> {
+    const token = this.legacyTokens.get(lockKey);
+    if (!token) {
+      return;
+    }
+    this.legacyTokens.delete(lockKey);
+    await this.releaseToken(lockKey, token);
+  }
+
+  /**
+   * Exécute fn uniquement si le verrou est acquis ; libère en finally
+   * (avec le jeton de CETTE acquisition).
+   * - "done" : fn exécutée
+   * - "busy" : verrou détenu ailleurs (fn non exécutée)
+   * - "unavailable" : Redis indisponible (fn non exécutée, erreur déjà loggée
+   *   + Sentry) — l'appelant doit prévoir une reprise.
+   */
+  async withLockResult(
+    lockKey: string,
+    fn: () => Promise<void>,
+    ttlMs: number = DISTRIBUTED_LOCK_DEFAULT_TTL_MS
+  ): Promise<LockRunOutcome> {
+    const res = await this.acquire(lockKey, ttlMs);
+    if (res.status !== "acquired") {
+      return res.status;
+    }
+    try {
+      await fn();
+      return "done";
+    } finally {
+      await this.releaseToken(lockKey, res.token);
+    }
   }
 
   /**
    * Exécute fn uniquement si le verrou est acquis ; libère en finally.
+   * Retourne false si occupé OU si Redis est indisponible (ce dernier cas est
+   * loggé en erreur + Sentry). Utiliser withLockResult pour distinguer.
    */
   async withLock(
     lockKey: string,
     fn: () => Promise<void>,
     ttlMs: number = DISTRIBUTED_LOCK_DEFAULT_TTL_MS
   ): Promise<boolean> {
-    const acquired = await this.tryAcquire(lockKey, ttlMs);
-    if (!acquired) {
-      return false;
-    }
-    try {
-      await fn();
-      return true;
-    } finally {
-      await this.release(lockKey);
-    }
+    return (await this.withLockResult(lockKey, fn, ttlMs)) === "done";
   }
 
-  private tryAcquireMemory(redisKey: string, ttlMs: number): boolean {
+  private reportUnavailable(lockKey: string, error: string): void {
+    this.log.error(
+      `Redis indisponible — verrou NON acquis (${lockKey}), traitement non exécuté: ${error}`
+    );
+    if (!process.env.SENTRY_DSN?.trim()) {
+      return;
+    }
+    Sentry.captureMessage(
+      `distributed_lock_unavailable: verrou ${lockKey} non acquis (Redis indisponible)`,
+      {
+        level: "error",
+        tags: { lock: "redis_unavailable", lockKey }
+      }
+    );
+  }
+
+  private tryAcquireMemory(
+    redisKey: string,
+    ttlMs: number,
+    token: string
+  ): boolean {
     this.purgeExpiredMemory(redisKey);
     if (this.memoryLocks.has(redisKey)) {
       this.log.debug(`Verrou occupé — skip: ${redisKey}`);
       return false;
     }
     this.memoryLocks.set(redisKey, {
-      value: this.instanceToken,
+      value: token,
       expiresAt: Date.now() + ttlMs
     });
     return true;
   }
 
-  private releaseMemory(redisKey: string): void {
+  private releaseMemory(redisKey: string, token: string): void {
     const current = this.memoryLocks.get(redisKey);
     if (!current) return;
-    if (current.value !== this.instanceToken) return;
+    if (current.value !== token) return;
     this.memoryLocks.delete(redisKey);
   }
 

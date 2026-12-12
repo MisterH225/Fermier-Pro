@@ -2180,6 +2180,12 @@ model MarketplaceFundMovement {
   currency           String                      @default("XOF")
   providerRef        String?
   note               String?
+  /// Idempotence de journalisation (index unique, NULL autorisés) :
+  /// `tx:<id>:<KIND>` / `composition:<id>:<KIND>` pour les mouvements uniques
+  /// (RELEASE_TO_SELLER, REFUND_BUYER, COMMISSION, ADDITIONAL_CHARGE),
+  /// `…:HOLD:<providerRef>` pour HOLD (plusieurs blocages légitimes par tx :
+  /// avance + solde crédit, relance paiement). NULL pour les lignes historiques.
+  idempotencyKey     String?                     @unique
   createdAt          DateTime                    @default(now())
 
   @@index([transactionId])

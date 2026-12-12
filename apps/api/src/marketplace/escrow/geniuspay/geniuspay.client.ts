@@ -13,6 +13,7 @@ import type {
   GeniusPayWalletData
 } from "./geniuspay.types";
 import { throwGeniusPayUserError } from "./geniuspay-errors.util";
+import { GENIUSPAY_HTTP_TIMEOUT_MS } from "./geniuspay.constants";
 
 /** Domaine utilisé en prod lorsque la recharge wallet fonctionne déjà. */
 const DEFAULT_BASE_URL = "https://geniuspay.ci/api/v1/merchant";
@@ -238,7 +239,7 @@ export class GeniusPayClient {
 
     let res: Response;
     try {
-      res = await fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
+      res = await fetch(url, { ...init, signal: AbortSignal.timeout(GENIUSPAY_HTTP_TIMEOUT_MS) });
     } catch (err) {
       this.log.error(`GeniusPay ${method} ${path} réseau: ${String(err)}`);
       return { ok: false, httpStatus: 0, message: "Prestataire GeniusPay injoignable" };

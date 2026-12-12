@@ -8,7 +8,9 @@ import {
   Req
 } from "@nestjs/common";
 import { SkipThrottle } from "@nestjs/throttler";
+import { createHash } from "crypto";
 import type { Request } from "express";
+import { DistributedLockService } from "../../../common/distributed-lock.service";
 import { WithdrawalOrchestratorService } from "../../../wallet/withdrawal-orchestrator.service";
 import { WalletRailsService } from "../../../wallet/wallet-rails.service";
 import { MerchantSubscriptionBillingService } from "../../../merchant-shop/merchant-subscription-billing.service";
@@ -23,11 +25,14 @@ import {
 } from "../../../producer-subscription/producer-subscription-webhook.util";
 import { ProducerSubscriptionBillingService } from "../../../producer-subscription/producer-subscription-billing.service";
 import { CompositionOrdersService } from "../../../feed-formulation/composition-orders/composition-orders.service";
+import { capturePaymentError } from "../../../common/sentry-payment.util";
 import { MarketplaceTransactionService } from "../marketplace-transaction.service";
 import { parsePayoutMetadata } from "./geniuspay-payout.util";
 import {
   GENIUSPAY_KIND_COMPOSITION_ORDER,
   GENIUSPAY_KIND_MARKETPLACE_ESCROW,
+  GENIUSPAY_KIND_MARKETPLACE_REFUND,
+  GENIUSPAY_KIND_MARKETPLACE_SELLER_PAYOUT,
   GENIUSPAY_KIND_MERCHANT_ORDER,
   GENIUSPAY_KIND_MERCHANT_SUBSCRIPTION,
   GENIUSPAY_KIND_PRODUCER_SUBSCRIPTION,
@@ -38,6 +43,33 @@ import {
 import { verifyGeniusPayWebhookSignature } from "./geniuspay-webhook.util";
 
 type RawBodyRequest = Request & { rawBody?: Buffer };
+
+/**
+ * Durée de rétention de la clé de déduplication : ≫ fenêtre anti-rejeu HMAC
+ * (300 s) pour couvrir les rejeux d'une même livraison signée.
+ */
+export const GENIUSPAY_WEBHOOK_DEDUP_TTL_MS = 24 * 60 * 60_000;
+
+/** Identifiant de livraison : id d'événement GeniusPay, sinon hash du corps signé. */
+export function geniusPayWebhookDedupKey(params: {
+  event: string;
+  eventId?: unknown;
+  timestamp?: string;
+  rawBody: Buffer;
+}): string {
+  const id =
+    typeof params.eventId === "string" || typeof params.eventId === "number"
+      ? String(params.eventId).trim()
+      : "";
+  if (id) {
+    return `webhook:geniuspay:${params.event || "unknown"}:${id}`;
+  }
+  const digest = createHash("sha256")
+    .update(`${params.timestamp ?? ""}.`)
+    .update(params.rawBody)
+    .digest("hex");
+  return `webhook:geniuspay:sha256:${digest}`;
+}
 
 /**
  * Webhook GeniusPay (source de vérité asynchrone pour escrow marketplace et recharge wallet).
@@ -54,7 +86,8 @@ export class GeniusPayWebhookController {
     private readonly merchantBilling: MerchantSubscriptionBillingService,
     private readonly producerBilling: ProducerSubscriptionBillingService,
     private readonly merchantOrders: MerchantOrdersService,
-    private readonly compositionOrders: CompositionOrdersService
+    private readonly compositionOrders: CompositionOrdersService,
+    private readonly locks: DistributedLockService
   ) {}
 
   @Post()
@@ -89,6 +122,38 @@ export class GeniusPayWebhookController {
       return { ok: true, test: true };
     }
 
+    // Anti-rejeu : HMAC + fenêtre 300 s ne bloquent pas la ré-émission d'une
+    // même livraison signée dans la fenêtre. La plupart des handlers sont
+    // idempotents en séquentiel (statuts conditionnels, clés wallet uniques),
+    // mais pas sous livraisons concurrentes (ex. comptabilité retrait). On
+    // réserve l'id de livraison ; libéré si le traitement échoue (retry OK).
+    const dedupKey = geniusPayWebhookDedupKey({
+      event: webhookEvent,
+      eventId: body.id,
+      timestamp,
+      rawBody
+    });
+    const claim = await this.locks.acquire(
+      dedupKey,
+      GENIUSPAY_WEBHOOK_DEDUP_TTL_MS
+    );
+    if (claim.status === "busy") {
+      this.log.warn(`webhook GeniusPay déjà traité / en cours — ignoré (${dedupKey})`);
+      return { ok: true, duplicate: true };
+    }
+    // unavailable : Redis KO (déjà alerté) — on traite quand même, les
+    // handlers restant idempotents en séquentiel.
+    try {
+      return await this.dispatch(webhookEvent, body);
+    } catch (e) {
+      if (claim.status === "acquired") {
+        await this.locks.releaseToken(dedupKey, claim.token);
+      }
+      throw e;
+    }
+  }
+
+  private async dispatch(webhookEvent: string, body: GeniusPayWebhookPayload) {
     if (
       webhookEvent === "payout.completed" ||
       webhookEvent === "payout.failed" ||
@@ -391,6 +456,18 @@ export class GeniusPayWebhookController {
     const metadata = parsePayoutMetadata(
       payout?.metadata ?? body.data?.metadata ?? undefined
     );
+    if (
+      metadata &&
+      (metadata.kind === GENIUSPAY_KIND_MARKETPLACE_SELLER_PAYOUT ||
+        metadata.kind === GENIUSPAY_KIND_MARKETPLACE_REFUND)
+    ) {
+      return this.handleMarketplacePayoutWebhook(
+        webhookEvent,
+        reference,
+        metadata.kind,
+        metadata.transaction_id?.trim() ?? ""
+      );
+    }
     if (!metadata || metadata.kind !== GENIUSPAY_KIND_WALLET_WITHDRAW) {
       return { ok: true, ignored: true, reason: "payout hors retrait wallet" };
     }
@@ -424,5 +501,47 @@ export class GeniusPayWebhookController {
     }
 
     return { ok: true, ignored: true, event: webhookEvent };
+  }
+
+  /**
+   * Payout marketplace (versement vendeur / remboursement acheteur).
+   * completed : rejoue le settle sous verrou (chemin retry idempotent) en
+   * arrière-plan — n'écrit aucun mouvement directement. failed : alerte ;
+   * la tx reste reprenable (cron retryStuckSettlements / retry admin).
+   */
+  private handleMarketplacePayoutWebhook(
+    webhookEvent: string,
+    reference: string,
+    kind: string,
+    transactionId: string
+  ) {
+    if (!transactionId) {
+      this.log.warn(
+        `payout marketplace ${kind} ref=${reference} sans transaction_id — ignoré`
+      );
+      return { ok: true, ignored: true, reason: "transaction_id manquant" };
+    }
+    if (
+      webhookEvent === "payout.failed" ||
+      webhookEvent === "cashout.failed"
+    ) {
+      this.log.error(
+        `payout marketplace ${kind} échoué ref=${reference} tx=${transactionId}`
+      );
+      capturePaymentError("payout_failure: payout marketplace échoué (webhook)", {
+        transactionId,
+        provider: "geniuspay"
+      });
+      return { ok: true, failed: true };
+    }
+    // ACK immédiat : le settle peut poller GeniusPay plusieurs minutes.
+    void this.transactions
+      .onMarketplacePayoutCompleted(transactionId)
+      .catch((e: unknown) => {
+        this.log.warn(
+          `payout marketplace completed tx=${transactionId}: ${(e as Error).message} — reprise par le cron`
+        );
+      });
+    return { ok: true, scheduled: true };
   }
 }

@@ -1,3 +1,7 @@
+import {
+  GENIUSPAY_PAYOUT_POLL_ATTEMPTS,
+  GENIUSPAY_PAYOUT_POLL_DELAY_MS
+} from "./geniuspay.constants";
 import type { GeniusPayPayoutData, GeniusPayPayoutMetadata } from "./geniuspay.types";
 
 /** Normalise un numéro ivoirien vers le format international +225… */
@@ -55,8 +59,8 @@ export async function waitForPayoutCompletion(
   reference: string,
   options?: { attempts?: number; delayMs?: number }
 ): Promise<GeniusPayPayoutData | null> {
-  const attempts = options?.attempts ?? 6;
-  const delayMs = options?.delayMs ?? 2000;
+  const attempts = options?.attempts ?? GENIUSPAY_PAYOUT_POLL_ATTEMPTS;
+  const delayMs = options?.delayMs ?? GENIUSPAY_PAYOUT_POLL_DELAY_MS;
 
   for (let i = 0; i < attempts; i++) {
     const payout = await lookup(reference);

@@ -1,5 +1,6 @@
 import { ConfigService } from "@nestjs/config";
 import { Test, TestingModule } from "@nestjs/testing";
+import * as Sentry from "@sentry/nestjs";
 import Redis from "ioredis";
 import {
   DISTRIBUTED_LOCK_DEFAULT_TTL_MS,
@@ -54,12 +55,18 @@ jest.mock("ioredis", () => {
   return jest.fn();
 });
 
+jest.mock("@sentry/nestjs", () => ({
+  captureMessage: jest.fn()
+}));
+
+
 describe("DistributedLockService", () => {
   const envKeys = [
     "APP_ENV",
     "NODE_ENV",
     "REDIS_URL",
-    "ALLOW_NO_REDIS_LOCKS"
+    "ALLOW_NO_REDIS_LOCKS",
+    "SENTRY_DSN"
   ] as const;
   const originals: Record<string, string | undefined> = {};
 
@@ -181,6 +188,44 @@ describe("DistributedLockService", () => {
       await service.release("cron:err");
     });
 
+    it("withLockResult retourne busy si verrou déjà pris", async () => {
+      expect(await service.tryAcquire("cron:busy2")).toBe(true);
+      const fn = jest.fn();
+      await expect(
+        service.withLockResult("cron:busy2", fn)
+      ).resolves.toBe("busy");
+      expect(fn).not.toHaveBeenCalled();
+      await service.release("cron:busy2");
+    });
+
+    it("jeton par acquisition : un détenteur expiré ne libère pas la nouvelle acquisition", async () => {
+      jest.useFakeTimers();
+      try {
+        const first = await service.acquire("settle:tx-1", 1_000);
+        expect(first.status).toBe("acquired");
+        jest.advanceTimersByTime(1_001);
+        const second = await service.acquire("settle:tx-1", 1_000);
+        expect(second.status).toBe("acquired");
+        // Le premier détenteur (TTL expiré) termine et libère avec SON jeton.
+        await service.releaseToken(
+          "settle:tx-1",
+          (first as { token: string }).token
+        );
+        expect((await service.acquire("settle:tx-1", 1_000)).status).toBe(
+          "busy"
+        );
+        await service.releaseToken(
+          "settle:tx-1",
+          (second as { token: string }).token
+        );
+        expect((await service.acquire("settle:tx-1", 1_000)).status).toBe(
+          "acquired"
+        );
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it("utilise le TTL par défaut (120s) si non précisé", async () => {
       jest.useFakeTimers();
       try {
@@ -236,6 +281,76 @@ describe("DistributedLockService", () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+
+    it("jetons distincts par acquisition (pas un jeton par process)", async () => {
+      const mock = (Redis as unknown as jest.Mock).mock.results[0]
+        .value as ReturnType<typeof createRedisMock>;
+      const r1 = await a.acquire("k:1");
+      const r2 = await a.acquire("k:2");
+      expect(r1.status).toBe("acquired");
+      expect(r2.status).toBe("acquired");
+      const t1 = mock.set.mock.calls[0][1];
+      const t2 = mock.set.mock.calls[1][1];
+      expect(t1).not.toBe(t2);
+    });
+
+    it("release après expiration ne supprime pas la ré-acquisition du même process", async () => {
+      jest.useFakeTimers();
+      try {
+        let ran = 0;
+        const first = await a.acquire("settle:tx", 500);
+        expect(first.status).toBe("acquired");
+        jest.advanceTimersByTime(501);
+        const outcome = await a.withLockResult(
+          "settle:tx",
+          async () => {
+            ran++;
+            // Le détenteur expiré libère pendant que la 2e acquisition tourne.
+            await a.releaseToken(
+              "settle:tx",
+              (first as { token: string }).token
+            );
+            expect(await b.tryAcquire("settle:tx", 500)).toBe(false);
+          },
+          500
+        );
+        expect(outcome).toBe("done");
+        expect(ran).toBe(1);
+        expect(await b.tryAcquire("settle:tx", 500)).toBe(true);
+        await b.release("settle:tx");
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("Redis indisponible : unavailable + log error + Sentry, fn non exécutée", async () => {
+      process.env.SENTRY_DSN = "https://example.invalid/1";
+      const mock = (Redis as unknown as jest.Mock).mock.results[0]
+        .value as ReturnType<typeof createRedisMock>;
+      mock.set.mockRejectedValueOnce(new Error("ECONNREFUSED"));
+      const errSpy = jest
+        .spyOn(
+          (a as unknown as { log: { error: (m: string) => void } }).log,
+          "error"
+        )
+        .mockImplementation(() => undefined);
+      const fn = jest.fn();
+      await expect(a.withLockResult("settle:tx-down", fn)).resolves.toBe(
+        "unavailable"
+      );
+      expect(fn).not.toHaveBeenCalled();
+      expect(errSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Redis indisponible")
+      );
+      expect(Sentry.captureMessage as unknown as jest.Mock).toHaveBeenCalledWith(
+        expect.stringContaining("settle:tx-down"),
+        expect.objectContaining({ level: "error" })
+      );
+
+      mock.set.mockRejectedValueOnce(new Error("ECONNREFUSED"));
+      await expect(a.withLock("settle:tx-down", fn)).resolves.toBe(false);
+      expect(fn).not.toHaveBeenCalled();
     });
 
     it("SET NX PX avec le TTL demandé", async () => {
