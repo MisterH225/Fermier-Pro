@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { NavItem } from "./NavItem";
@@ -36,6 +36,13 @@ const TAB_META: Record<
 
 const H = PRODUCER_NAV_BAR_HEIGHT;
 
+/**
+ * Sur Android, expo-blur ne floute pas (sans experimentalBlurMethod) : il ne
+ * pose qu'un voile translucide et le contenu passe à travers la barre. On y
+ * utilise donc un fond quasi opaque ; iOS garde le verre flouté.
+ */
+const ANDROID_SOLID = Platform.OS === "android";
+
 const glassShadow = {
   shadowColor: mobileColors.shadow,
   shadowOffset: { width: 0, height: 2 },
@@ -60,46 +67,59 @@ export function MainTabBar({
   const plusOverlay = dark ? "rgba(45,45,48,0.32)" : "rgba(255,255,255,0.28)";
   const plusIcon = dark ? mobileColors.onAccent : mobileColors.accent;
   const blurTint = dark ? "dark" : "light";
+  const androidFill = dark ? "rgba(30,30,32,0.97)" : "rgba(255,255,255,0.97)";
 
   const ordered = TAB_ORDER.filter((tab) => tabs.includes(tab));
 
+  const pillStyle = [
+    styles.pill,
+    {
+      height: H,
+      minHeight: H,
+      borderColor: pillBorder,
+      ...glassShadow
+    }
+  ];
+  const pillItems = (
+    <View
+      style={[
+        styles.pillOverlay,
+        { backgroundColor: ANDROID_SOLID ? "transparent" : pillOverlay }
+      ]}
+    >
+      {ordered.map((tab) => {
+        const meta = TAB_META[tab];
+        const disabled = tab === "finance" && !financeEnabled;
+        if (disabled) {
+          return null;
+        }
+        return (
+          <NavItem
+            key={tab}
+            dense
+            emoji={meta.emoji}
+            label={t(meta.labelKey)}
+            active={activeTab === tab}
+            onPress={() => onTabPress(tab)}
+            accessibilityLabel={t(meta.labelKey)}
+            testID={`main-tab-${tab}`}
+          />
+        );
+      })}
+    </View>
+  );
+
   return (
     <View style={styles.row} pointerEvents="box-none">
-      <BlurView
-        intensity={dark ? 28 : 40}
-        tint={blurTint}
-        style={[
-          styles.pill,
-          {
-            height: H,
-            minHeight: H,
-            borderColor: pillBorder,
-            ...glassShadow
-          }
-        ]}
-      >
-        <View style={[styles.pillOverlay, { backgroundColor: pillOverlay }]}>
-          {ordered.map((tab) => {
-            const meta = TAB_META[tab];
-            const disabled = tab === "finance" && !financeEnabled;
-            if (disabled) {
-              return null;
-            }
-            return (
-              <NavItem
-                key={tab}
-                dense
-                emoji={meta.emoji}
-                label={t(meta.labelKey)}
-                active={activeTab === tab}
-                onPress={() => onTabPress(tab)}
-                accessibilityLabel={t(meta.labelKey)}
-                testID={`main-tab-${tab}`}
-              />
-            );
-          })}
+      {ANDROID_SOLID ? (
+        <View style={[pillStyle, { backgroundColor: androidFill }]}>
+          {pillItems}
         </View>
-      </BlurView>
+      ) : (
+        <BlurView intensity={dark ? 28 : 40} tint={blurTint} style={pillStyle}>
+          {pillItems}
+        </BlurView>
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t("navigation.extended.openA11y")}
@@ -116,15 +136,20 @@ export function MainTabBar({
           }
         ]}
       >
-        <BlurView
-          intensity={dark ? 28 : 40}
-          tint={blurTint}
-          style={[StyleSheet.absoluteFill, { borderRadius: H / 2, overflow: "hidden" }]}
-        />
+        {ANDROID_SOLID ? null : (
+          <BlurView
+            intensity={dark ? 28 : 40}
+            tint={blurTint}
+            style={[StyleSheet.absoluteFill, { borderRadius: H / 2, overflow: "hidden" }]}
+          />
+        )}
         <View
           style={[
             StyleSheet.absoluteFill,
-            { borderRadius: H / 2, backgroundColor: plusOverlay }
+            {
+              borderRadius: H / 2,
+              backgroundColor: ANDROID_SOLID ? androidFill : plusOverlay
+            }
           ]}
         />
         <Ionicons name="add" size={Math.round(H * 0.38)} color={plusIcon} />
