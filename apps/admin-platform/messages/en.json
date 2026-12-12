@@ -1853,5 +1853,36 @@
     "reviewLegend": "Amber rows come from the seed catalog and have not been reviewed yet. Any nutrition edit or a manual validation sets the review date.",
     "reviewedAt": "Reviewed on {date}",
     "needsReviewHint": "Not yet reviewed by an admin"
+  },
+  "farmGeo": {
+    "title": "Farm locations to check",
+    "subtitle": "{count} farms with a doubtful department. This department decides which departmental office gets notified.",
+    "loadError": "Could not load farms to check.",
+    "saveError": "Saving failed. Try again.",
+    "empty": "No farm to check.",
+    "previewRecompute": "Recompute (dry run)",
+    "applyRecompute": "Apply {count} changes",
+    "recomputePreview": "Dry run: {scanned} farms read, {moved} would change department, {conflicts} with point and commune disagreeing. Nothing written.",
+    "recomputeApplied": "Applied: {scanned} farms read, {moved} changed department, {conflicts} with point and commune disagreeing.",
+    "stated": "Stated commune: {place} → {department}",
+    "current": "Department used: {department} ({method})",
+    "none": "none",
+    "department": "Department",
+    "pickDepartment": "Pick a department",
+    "notePlaceholder": "Why this department (call, visit…)",
+    "confirm": "Confirm this department",
+    "reason": {
+      "unresolved": "Not linked",
+      "conflict": "Point and commune disagree",
+      "approximate_point": "Point outside map, approximate link",
+      "fuzzy_locality": "Commune matched approximately"
+    },
+    "method": {
+      "polygon": "GPS point",
+      "nearest_locality": "nearest locality to the point",
+      "locality_exact": "stated commune",
+      "locality_fuzzy": "stated commune, approximate spelling",
+      "manual": "set manually"
+    }
   }
 }

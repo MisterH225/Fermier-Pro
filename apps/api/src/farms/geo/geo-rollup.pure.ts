@@ -92,6 +92,107 @@ export function pickFarmGeoSource(input: {
   return { departmentCode: null, source: "unresolved" };
 }
 
+/** Méthode de rattachement, du plus fiable au moins fiable. */
+export type GeoMatchMethod =
+  | "polygon"
+  | "locality_exact"
+  | "locality_fuzzy"
+  | "nearest_locality"
+  | "manual";
+
+export type FarmDepartmentDecision = {
+  departmentCode: string | null;
+  source: "gps" | "locality" | "unresolved";
+  method: GeoMatchMethod | null;
+  /** Département déduit de la commune / adresse saisie par l'éleveur. */
+  statedDepartmentCode: string | null;
+  /** Le point GPS et la commune saisie donnent deux départements différents. */
+  conflict: boolean;
+};
+
+/**
+ * Choisit le département d'une ferme à partir du point et de la commune saisie.
+ *
+ * - Point dans un polygone départemental : le point l'emporte (repère fixe posé
+ *   par l'éleveur), conflit signalé si la commune saisie dit autre chose.
+ * - Point hors polygone (rattaché à la localité connue la plus proche, jusqu'à
+ *   75 km) : approximation, la commune saisie l'emporte si elle est reconnue.
+ * - Pas de point : commune saisie.
+ */
+export function decideFarmDepartment(input: {
+  gps: { departmentCode: string; method: "polygon" | "nearest_locality" } | null;
+  stated: { departmentCode: string; confidence: "exact" | "fuzzy" } | null;
+}): FarmDepartmentDecision {
+  const statedDepartmentCode = input.stated?.departmentCode ?? null;
+  const statedMethod: GeoMatchMethod | null = input.stated
+    ? input.stated.confidence === "exact"
+      ? "locality_exact"
+      : "locality_fuzzy"
+    : null;
+  const conflict =
+    input.gps != null &&
+    statedDepartmentCode != null &&
+    input.gps.departmentCode !== statedDepartmentCode;
+
+  if (input.gps?.method === "polygon") {
+    return {
+      departmentCode: input.gps.departmentCode,
+      source: "gps",
+      method: "polygon",
+      statedDepartmentCode,
+      conflict
+    };
+  }
+  if (input.stated) {
+    return {
+      departmentCode: input.stated.departmentCode,
+      source: "locality",
+      method: statedMethod,
+      statedDepartmentCode,
+      conflict
+    };
+  }
+  if (input.gps) {
+    return {
+      departmentCode: input.gps.departmentCode,
+      source: "gps",
+      method: "nearest_locality",
+      statedDepartmentCode,
+      conflict
+    };
+  }
+  return {
+    departmentCode: null,
+    source: "unresolved",
+    method: null,
+    statedDepartmentCode: null,
+    conflict: false
+  };
+}
+
+/** Raison pour laquelle une ferme mérite une vérification humaine. */
+export type FarmGeoReviewReason =
+  | "unresolved"
+  | "conflict"
+  | "approximate_point"
+  | "fuzzy_locality";
+
+export function farmGeoReviewReasons(farm: {
+  geoResolutionSource: string;
+  geoMatchMethod: string | null;
+  geoConflict: boolean;
+}): FarmGeoReviewReason[] {
+  if (farm.geoResolutionSource === "manual") return [];
+  const reasons: FarmGeoReviewReason[] = [];
+  if (farm.geoResolutionSource === "unresolved") reasons.push("unresolved");
+  if (farm.geoConflict) reasons.push("conflict");
+  if (farm.geoMatchMethod === "nearest_locality") {
+    reasons.push("approximate_point");
+  }
+  if (farm.geoMatchMethod === "locality_fuzzy") reasons.push("fuzzy_locality");
+  return reasons;
+}
+
 /** Mots trop génériques à ignorer lors du découpage d’adresse. */
 const LOCALITY_STOP_KEYS = new Set([
   "cote",

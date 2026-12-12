@@ -6,6 +6,8 @@ export const AUDIT_ACTION = {
   farmRestored: "farm.restored",
   farmDeleted: "farm.deleted",
   farmOwnershipTransferred: "farm.ownership.transferred",
+  farmDepartmentSetManually: "farm.department.set_manually",
+  farmDepartmentRecomputed: "farm.department.recomputed",
   financeExpenseCreated: "finance.expense.created",
   financeExpenseUpdated: "finance.expense.updated",
   financeExpenseDeleted: "finance.expense.deleted",

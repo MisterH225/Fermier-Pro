@@ -121,7 +121,10 @@ export class OnboardingService {
           address: locationLabel,
           locationCity: locationLabel,
           departmentCode: geo.departmentCode ?? undefined,
-          geoResolutionSource: geo.source
+          geoResolutionSource: geo.source,
+          geoMatchMethod: geo.method,
+          statedDepartmentCode: geo.statedDepartmentCode,
+          geoConflict: geo.conflict
         }
       });
 

@@ -420,7 +420,10 @@ export class FarmSettingsService {
         ...(geo
           ? {
               departmentCode: geo.departmentCode,
-              geoResolutionSource: geo.source
+              geoResolutionSource: geo.source,
+              geoMatchMethod: geo.method,
+              statedDepartmentCode: geo.statedDepartmentCode,
+              geoConflict: geo.conflict
             }
           : {})
       }

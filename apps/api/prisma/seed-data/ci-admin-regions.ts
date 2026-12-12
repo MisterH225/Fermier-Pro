@@ -8,13 +8,13 @@ export type AdminRegionSeed = {
 
 export const CI_ADMIN_REGIONS: AdminRegionSeed[] = [
   {
-    "code": "CI-AB",
+    "code": "CI-D-AB",
     "name": "Abidjan",
     "level": "district",
     "parentCode": null
   },
   {
-    "code": "CI-YM",
+    "code": "CI-D-YM",
     "name": "Yamoussoukro",
     "level": "district",
     "parentCode": null
@@ -95,13 +95,13 @@ export const CI_ADMIN_REGIONS: AdminRegionSeed[] = [
     "code": "CI-R-AB",
     "name": "Abidjan",
     "level": "region",
-    "parentCode": "CI-AB"
+    "parentCode": "CI-D-AB"
   },
   {
     "code": "CI-R-YM",
     "name": "Yamoussoukro",
     "level": "region",
-    "parentCode": "CI-YM"
+    "parentCode": "CI-D-YM"
   },
   {
     "code": "CI-R-GB",

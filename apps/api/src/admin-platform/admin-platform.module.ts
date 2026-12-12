@@ -2,12 +2,15 @@ import { Module } from "@nestjs/common";
 import { AiModule } from "../ai/ai.module";
 import { AdminModerationModule } from "../admin-moderation/admin-moderation.module";
 import { AuthModule } from "../auth/auth.module";
+import { GeoModule } from "../farms/geo/geo.module";
 import { PushNotificationsModule } from "../push-notifications/push-notifications.module";
 import { UserNotificationsModule } from "../user-notifications/user-notifications.module";
 import { VetsModule } from "../vets/vets.module";
 import { AdminAiService } from "./admin-ai.service";
 import { AdminConsoleAuthModule } from "./admin-console-auth.module";
 import { AdminPlatformController } from "./admin-platform.controller";
+import { FarmGeoReviewController } from "./farm-geo-review.controller";
+import { FarmGeoReviewService } from "./farm-geo-review.service";
 import { AdminPlatformService } from "./admin-platform.service";
 import { MarketModule } from "../market/market.module";
 import { MarketplaceModule } from "../marketplace/marketplace.module";
@@ -32,6 +35,7 @@ import { StatsQueryService } from "./stats-query.service";
   imports: [
     AdminConsoleAuthModule,
     AuthModule,
+    GeoModule,
     AdminModerationModule,
     VetsModule,
     PushNotificationsModule,
@@ -46,9 +50,10 @@ import { StatsQueryService } from "./stats-query.service";
     ProducerSubscriptionModule,
     FeedFormulationModule
   ],
-  controllers: [AdminPlatformController],
+  controllers: [AdminPlatformController, FarmGeoReviewController],
   providers: [
     AdminPlatformService,
+    FarmGeoReviewService,
     AdminAiService,
     AdminMerchantSubscriptionsService,
     AdminProducerSubscriptionsService,

@@ -7,6 +7,8 @@ import {
   levenshtein,
   normalizeLocalityName,
   pickFarmGeoSource,
+  decideFarmDepartment,
+  farmGeoReviewReasons,
   preferDepartmentForLocality,
   resolveDepartmentFromLocalityMemory,
   rollupChainMemory
@@ -215,5 +217,93 @@ describe("levenshtein unit", () => {
   it("distance de base", () => {
     expect(levenshtein("kitten", "sitting")).toBe(3);
     expect(levenshtein("bingerville", "bingervile")).toBe(1);
+  });
+});
+
+describe("decideFarmDepartment", () => {
+  it("point dans un polygone : le point l'emporte, conflit signalé si la commune diffère", () => {
+    const d = decideFarmDepartment({
+      gps: { departmentCode: "CI-AB", method: "polygon" },
+      stated: { departmentCode: "CI-BG", confidence: "exact" }
+    });
+    expect(d).toEqual({
+      departmentCode: "CI-AB",
+      source: "gps",
+      method: "polygon",
+      statedDepartmentCode: "CI-BG",
+      conflict: true
+    });
+  });
+
+  it("point et commune d'accord : pas de conflit", () => {
+    const d = decideFarmDepartment({
+      gps: { departmentCode: "CI-BG", method: "polygon" },
+      stated: { departmentCode: "CI-BG", confidence: "exact" }
+    });
+    expect(d.conflict).toBe(false);
+    expect(d.departmentCode).toBe("CI-BG");
+  });
+
+  it("point hors polygone : la commune saisie l'emporte sur la localité la plus proche", () => {
+    const d = decideFarmDepartment({
+      gps: { departmentCode: "CI-DEP-ADZOPE", method: "nearest_locality" },
+      stated: { departmentCode: "CI-DEP-AKOUPE", confidence: "fuzzy" }
+    });
+    expect(d.departmentCode).toBe("CI-DEP-AKOUPE");
+    expect(d.source).toBe("locality");
+    expect(d.method).toBe("locality_fuzzy");
+    expect(d.conflict).toBe(true);
+  });
+
+  it("point hors polygone sans commune reconnue : localité la plus proche, marquée approximative", () => {
+    const d = decideFarmDepartment({
+      gps: { departmentCode: "CI-DEP-ADZOPE", method: "nearest_locality" },
+      stated: null
+    });
+    expect(d).toMatchObject({
+      departmentCode: "CI-DEP-ADZOPE",
+      source: "gps",
+      method: "nearest_locality",
+      conflict: false
+    });
+  });
+
+  it("ni point ni commune : non rattachée", () => {
+    expect(decideFarmDepartment({ gps: null, stated: null })).toEqual({
+      departmentCode: null,
+      source: "unresolved",
+      method: null,
+      statedDepartmentCode: null,
+      conflict: false
+    });
+  });
+});
+
+describe("farmGeoReviewReasons", () => {
+  it("une ferme corrigée à la main ne revient jamais en vérification", () => {
+    expect(
+      farmGeoReviewReasons({
+        geoResolutionSource: "manual",
+        geoMatchMethod: "manual",
+        geoConflict: true
+      })
+    ).toEqual([]);
+  });
+
+  it("liste conflit et rattachement approximatif", () => {
+    expect(
+      farmGeoReviewReasons({
+        geoResolutionSource: "gps",
+        geoMatchMethod: "nearest_locality",
+        geoConflict: true
+      })
+    ).toEqual(["conflict", "approximate_point"]);
+    expect(
+      farmGeoReviewReasons({
+        geoResolutionSource: "unresolved",
+        geoMatchMethod: null,
+        geoConflict: false
+      })
+    ).toEqual(["unresolved"]);
   });
 });
