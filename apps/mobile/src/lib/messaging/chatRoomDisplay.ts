@@ -32,10 +32,17 @@ export function chatRoomTitle(room: ChatRoomListItem, myUserId?: string): string
 
 export function chatRoomLastPreview(room: ChatRoomListItem): string | null {
   const last = room.messages?.[0];
-  if (!last?.body?.trim()) {
+  return chatMessagePreviewText(last?.body);
+}
+
+/** Texte court d’un message (cartes offre / composition résumées), ≤ 80 car. */
+export function chatMessagePreviewText(
+  rawBody: string | null | undefined
+): string | null {
+  if (!rawBody?.trim()) {
     return null;
   }
-  const body = last.body.trim();
+  const body = rawBody.trim();
   const offer = parseMarketplaceOfferMessage(body);
   const composition = parseFeedCompositionCardMessage(body);
   const text = offer
