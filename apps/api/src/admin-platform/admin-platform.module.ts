@@ -5,6 +5,7 @@ import { AuthModule } from "../auth/auth.module";
 import { PushNotificationsModule } from "../push-notifications/push-notifications.module";
 import { UserNotificationsModule } from "../user-notifications/user-notifications.module";
 import { VetsModule } from "../vets/vets.module";
+import { FarmHealthModule } from "../farm-health/farm-health.module";
 import { AdminAiService } from "./admin-ai.service";
 import { AdminConsoleAuthModule } from "./admin-console-auth.module";
 import { AdminPlatformController } from "./admin-platform.controller";
@@ -44,7 +45,8 @@ import { StatsQueryService } from "./stats-query.service";
     ProducerScoreModule,
     MerchantShopModule,
     ProducerSubscriptionModule,
-    FeedFormulationModule
+    FeedFormulationModule,
+    FarmHealthModule
   ],
   controllers: [AdminPlatformController],
   providers: [

@@ -34,6 +34,7 @@ export const AUDIT_ACTION = {
   farmHealthRecordCreated: "farm.health_record.created",
   farmHealthRecordLinkedFinance: "farm.health_record.linked_finance",
   farmHealthRecordDeleted: "farm.health_record.deleted",
+  farmDiseaseCaseConfirmation: "farm.disease_case.confirmation",
   accountDeleted: "account.deleted",
   profileDeactivated: "profile.deactivated",
   profileReactivated: "profile.reactivated",

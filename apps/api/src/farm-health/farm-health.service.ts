@@ -653,7 +653,8 @@ export class FarmHealthService {
             treatmentOngoing: detail.treatmentOngoing ?? false,
             resolvedAt: detail.resolvedAt ?? undefined,
             linkedTreatmentRecordId:
-              detail.linkedTreatmentRecordId ?? undefined
+              detail.linkedTreatmentRecordId ?? undefined,
+            suspectedDiseaseCode: detail.suspectedDiseaseCode ?? undefined
           }
         });
         if (dto.entityType === FarmHealthEntityType.animal) {
@@ -944,6 +945,7 @@ export class FarmHealthService {
       detail: {
         symptoms: { tags: dto.symptoms },
         diagnosis: dto.diagnosis?.trim() || undefined,
+        suspectedDiseaseCode: dto.suspectedDiseaseCode,
         caseStatus: FarmDiseaseCaseStatus.active,
         severity: dto.severity,
         durationEstimate: dto.durationEstimate,
@@ -1241,6 +1243,9 @@ export class FarmHealthService {
             ? { diagnosis: dto.diagnosis.trim() || null }
             : {}),
           ...(dto.severity !== undefined ? { severity: dto.severity } : {}),
+          ...(dto.suspectedDiseaseCode !== undefined
+            ? { suspectedDiseaseCode: dto.suspectedDiseaseCode }
+            : {}),
           ...(dto.durationEstimate !== undefined
             ? { durationEstimate: dto.durationEstimate.trim() || null }
             : {}),

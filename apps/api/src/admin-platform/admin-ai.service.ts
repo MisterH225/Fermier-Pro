@@ -11,7 +11,17 @@ export type AdminEpidemicAnalysis = {
   recommendations: string[];
   generatedAt: string;
   unavailable?: boolean;
+  /** Trop peu de fermes touchées : aucune analyse IA n'est produite. */
+  insufficientData?: boolean;
+  farmsWithCases?: number;
+  minFarmsRequired?: number;
 };
+
+/**
+ * En dessous de ce nombre de fermes distinctes avec des cas sur 30 jours,
+ * l'analyse IA inventerait des tendances : on ne l'appelle pas.
+ */
+export const EPIDEMIC_ANALYSIS_MIN_FARMS = 10;
 
 export type AdminAiAskResult = {
   answer: string;
@@ -57,9 +67,27 @@ export class AdminAiService {
       };
     }
 
-    const [stats, healthMap, overview] = await Promise.all([
+    const healthMap = await this.admin.getHealthMap(30, "country", "detailed");
+    const farmsWithCases = healthMap.zones.reduce(
+      (sum, z) => sum + z.farmCount,
+      0
+    );
+    if (farmsWithCases < EPIDEMIC_ANALYSIS_MIN_FARMS) {
+      return {
+        summary: "",
+        emergingDiseases: [],
+        riskZones: [],
+        trends: [],
+        recommendations: [],
+        generatedAt,
+        insufficientData: true,
+        farmsWithCases,
+        minFarmsRequired: EPIDEMIC_ANALYSIS_MIN_FARMS
+      };
+    }
+
+    const [stats, overview] = await Promise.all([
       this.admin.getStats("month"),
-      this.admin.getHealthMap(30, "sector", "detailed"),
       this.admin.getOverview()
     ]);
 

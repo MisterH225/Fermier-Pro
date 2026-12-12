@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsIn,
   IsBoolean,
   IsDateString,
   IsEnum,
@@ -8,6 +9,7 @@ import {
   MaxLength
 } from "class-validator";
 import { FarmDiseaseSeverity, FarmHealthEntityType } from "@prisma/client";
+import { DISEASE_CODES } from "../disease-catalogue";
 
 export class CreateDiseaseCaseDto {
   @IsEnum(FarmHealthEntityType)
@@ -36,6 +38,11 @@ export class CreateDiseaseCaseDto {
   @IsString()
   @MaxLength(2000)
   diagnosis?: string;
+
+  /** Maladie suspectée, code du catalogue (GET /health/disease-catalogue). */
+  @IsOptional()
+  @IsIn(DISEASE_CODES)
+  suspectedDiseaseCode?: string;
 
   @IsEnum(FarmDiseaseSeverity)
   severity!: FarmDiseaseSeverity;

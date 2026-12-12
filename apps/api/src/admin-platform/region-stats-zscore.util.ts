@@ -1,4 +1,17 @@
-/** z-score de la valeur courante vs une série historique (moyenne + écart-type). */
+/**
+ * Seuil minimal de morts dans la semaine courante pour signaler une
+ * surmortalité. En dessous, une ou deux morts suffisaient à déclencher
+ * l'alerte sur une série historique plate (écart-type nul).
+ */
+export const MIN_OVERMORTALITY_HEADCOUNT = 10;
+
+/**
+ * z-score de la valeur courante vs une série historique (moyenne + écart-type).
+ *
+ * Les comptages de morts suivent à peu près une loi de Poisson : l'écart-type
+ * retenu est au moins √moyenne (et au moins 1), pour qu'une série plate ou
+ * très faible ne produise pas un z-score artificiellement énorme.
+ */
 export function computeZScore(
   current: number,
   historical: number[]
@@ -10,13 +23,26 @@ export function computeZScore(
   const variance =
     historical.reduce((sum, v) => sum + (v - mean) ** 2, 0) /
     historical.length;
-  const std = Math.sqrt(variance);
-  if (std === 0) {
-    return current > mean ? 3 : current < mean ? -3 : 0;
-  }
+  const std = Math.max(Math.sqrt(variance), Math.sqrt(Math.max(mean, 1)));
   return (current - mean) / std;
 }
 
-export function isOvermortality(zScore: number | null): boolean {
-  return zScore != null && zScore > 2;
+/**
+ * Surmortalité : z-score > 2 ET volume suffisant dans la semaine courante
+ * (quand `currentHeadcount` est fourni).
+ */
+export function isOvermortality(
+  zScore: number | null,
+  currentHeadcount?: number
+): boolean {
+  if (zScore == null || zScore <= 2) {
+    return false;
+  }
+  if (
+    currentHeadcount != null &&
+    currentHeadcount < MIN_OVERMORTALITY_HEADCOUNT
+  ) {
+    return false;
+  }
+  return true;
 }

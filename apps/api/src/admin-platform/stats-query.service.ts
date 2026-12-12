@@ -173,14 +173,15 @@ export class StatsQueryService {
 
     const departments = this.privacyRows(
       rows.map((row) => {
-        const zScore = zByDept.get(row.departmentCode) ?? null;
+        const z = zByDept.get(row.departmentCode);
+        const zScore = z?.zScore ?? null;
         return {
           departmentCode: row.departmentCode,
           farmCount: row.farmCount,
           mortalityHeadcount: row.mortalityHeadcount,
           mortalityByCause: row.mortalityByCause,
           zScore,
-          overmortality: isOvermortality(zScore)
+          overmortality: isOvermortality(zScore, z?.currentHeadcount ?? 0)
         };
       }),
       privacy
@@ -794,7 +795,9 @@ export class StatsQueryService {
     };
   }
 
-  private async mortalityZScoresByDepartment(): Promise<Map<string, number | null>> {
+  private async mortalityZScoresByDepartment(): Promise<
+    Map<string, { zScore: number | null; currentHeadcount: number }>
+  > {
     const currentWeekStart = startOfUtcWeek(new Date());
     const historyStart = addUtcDays(currentWeekStart, -8 * 7);
     const historyEnd = addUtcDays(currentWeekStart, 7);
@@ -824,7 +827,10 @@ export class StatsQueryService {
     }
 
     const currentWeekKey = currentWeekStart.toISOString().slice(0, 10);
-    const result = new Map<string, number | null>();
+    const result = new Map<
+      string,
+      { zScore: number | null; currentHeadcount: number }
+    >();
 
     for (const [departmentCode, weeks] of weekly) {
       const current = weeks.get(currentWeekKey) ?? 0;
@@ -835,7 +841,10 @@ export class StatsQueryService {
           .slice(0, 10);
         historical.push(weeks.get(weekKey) ?? 0);
       }
-      result.set(departmentCode, computeZScore(current, historical));
+      result.set(departmentCode, {
+        zScore: computeZScore(current, historical),
+        currentHeadcount: current
+      });
     }
 
     return result;

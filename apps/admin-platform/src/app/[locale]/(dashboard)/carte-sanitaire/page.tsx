@@ -432,6 +432,15 @@ function ZoneCard({
             {t("farms", { count: zone.farmCount ?? 0 })} ·{" "}
             {t("periodCases", { count: zone.totalCasesInPeriod ?? 0 })}
           </p>
+          <p className="text-xs mt-1 opacity-80">
+            {t("confirmedCases", { count: zone.confirmedCases ?? 0 })}
+            {typeof zone.affectedFarmsPer100 === "number"
+              ? ` · ${t("affectedRate", {
+                  rate: zone.affectedFarmsPer100,
+                  monitored: zone.farmsMonitored ?? 0
+                })}`
+              : ""}
+          </p>
           {(zone.topDiseases ?? []).length > 0 ? (
             <ul className="mt-2 space-y-0.5 text-xs opacity-90">
               {zone.topDiseases!.map((d) => (

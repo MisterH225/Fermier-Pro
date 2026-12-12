@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import {
+  DiseaseConfirmationStatus,
   FarmDiseaseCaseStatus,
   FarmHealthRecordKind,
   ProfileType,
@@ -55,9 +56,12 @@ import {
   type PrivacyHealthMapZone
 } from "./institution-privacy.util";
 import { normalizeDiagnosis } from "./region-stats-p28.util";
+import { diseaseDisplayLabel } from "../farm-health/disease-catalogue";
 import {
+  affectedFarmsPer100,
   isCountedAsActive,
   isStaleActive,
+  matchesDiseaseFilter,
   selectAlertCandidates,
   staleActiveCutoff,
   type HealthMapAlertCandidate
@@ -74,7 +78,13 @@ export type HealthMapDetailedZone = {
   centerLng: number | null;
   activeCases: number;
   totalCasesInPeriod: number;
+  /** Cas confirmés par un vétérinaire sur la période. */
+  confirmedCasesInPeriod: number;
   farmCount: number;
+  /** Fermes localisées dans la zone (dénominateur). */
+  farmsMonitored: number;
+  /** Fermes touchées pour 100 fermes suivies (null sans dénominateur). */
+  affectedFarmsPer100: number | null;
   topDiseases: Array<{ name: string; count: number }>;
 };
 
@@ -86,6 +96,7 @@ export type HealthMapDetailedPoint = {
   lng: number;
   diagnosis: string;
   severity: string | null;
+  confirmationStatus: DiseaseConfirmationStatus;
   zoneId: string;
   city: string | null;
   sectorLabel: string | null;
@@ -708,7 +719,10 @@ export class AdminPlatformService {
           select: {
             diagnosis: true,
             caseStatus: true,
-            severity: true
+            severity: true,
+            suspectedDiseaseCode: true,
+            confirmationStatus: true,
+            confirmedDiseaseCode: true
           }
         },
         farm: {
@@ -730,11 +744,22 @@ export class AdminPlatformService {
     });
 
     const truncated = fetchedRows.length >= 10000;
-    const rows = diagnosisNorm
-      ? fetchedRows.filter(
-          (r) => normalizeDiagnosis(r.disease?.diagnosis) === diagnosisNorm
+    // Un cas infirmé par un vétérinaire n'est plus une suspicion : hors carte.
+    const notRuledOut = fetchedRows.filter(
+      (r) =>
+        r.disease?.confirmationStatus !== DiseaseConfirmationStatus.ruled_out
+    );
+    const rows = diagnosisFilter?.trim()
+      ? notRuledOut.filter((r) =>
+          matchesDiseaseFilter(r.disease, diagnosisFilter, diagnosisNorm)
         )
-      : fetchedRows;
+      : notRuledOut;
+    const diseaseLabel = (r: (typeof rows)[number]) =>
+      diseaseDisplayLabel(r.disease ?? {});
+    const farmsMonitoredByZone = await this.countFarmsMonitoredByZone(
+      granularity,
+      scope
+    );
 
     const departmentCodes = [
       ...new Set(
@@ -770,6 +795,7 @@ export class AdminPlatformService {
       centerLng: number | null;
       activeCases: number;
       totalCasesInPeriod: number;
+      confirmedCasesInPeriod: number;
       casesInAlertWindow: number;
       farmsInAlertWindow: Set<string>;
       diseases: Map<string, number>;
@@ -795,6 +821,7 @@ export class AdminPlatformService {
         centerLng: key.centerLng,
         activeCases: 0,
         totalCasesInPeriod: 0,
+        confirmedCasesInPeriod: 0,
         casesInAlertWindow: 0,
         farmsInAlertWindow: new Set<string>(),
         diseases: new Map<string, number>(),
@@ -815,6 +842,7 @@ export class AdminPlatformService {
       lng: number;
       diagnosis: string;
       severity: string | null;
+      confirmationStatus: DiseaseConfirmationStatus;
       zoneId: string;
       city: string | null;
       sectorLabel: string | null;
@@ -861,7 +889,12 @@ export class AdminPlatformService {
 
       if (inPeriod) {
         bucket.totalCasesInPeriod += 1;
-        const label = r.disease?.diagnosis?.trim() || "Autre";
+        if (
+          r.disease?.confirmationStatus === DiseaseConfirmationStatus.confirmed
+        ) {
+          bucket.confirmedCasesInPeriod += 1;
+        }
+        const label = diseaseLabel(r);
         bucket.diseases.set(label, (bucket.diseases.get(label) ?? 0) + 1);
       }
       if (inAlertWindow) {
@@ -894,8 +927,10 @@ export class AdminPlatformService {
           farmName: r.farm.name,
           lat: loc.lat,
           lng: loc.lng,
-          diagnosis: r.disease?.diagnosis ?? "Maladie",
+          diagnosis: diseaseLabel(r),
           severity: r.disease?.severity ?? null,
+          confirmationStatus:
+            r.disease?.confirmationStatus ?? DiseaseConfirmationStatus.suspected,
           zoneId: zoneKey.id,
           city: loc.geo.city,
           sectorLabel: loc.geo.sector
@@ -917,6 +952,7 @@ export class AdminPlatformService {
           b.coordCount > 0
             ? b.lngSum / b.coordCount
             : b.centerLng;
+        const farmsMonitored = farmsMonitoredByZone.get(b.id) ?? 0;
         return {
           id: b.id,
           label: b.label,
@@ -926,7 +962,10 @@ export class AdminPlatformService {
           centerLng,
           activeCases: b.activeCases,
           totalCasesInPeriod: b.totalCasesInPeriod,
+          confirmedCasesInPeriod: b.confirmedCasesInPeriod,
           farmCount: b.farms.size,
+          farmsMonitored,
+          affectedFarmsPer100: affectedFarmsPer100(b.farms.size, farmsMonitored),
           topDiseases
         };
       })
@@ -962,7 +1001,10 @@ export class AdminPlatformService {
             label: z.label,
             level: z.level,
             farmsAffectedCount: z.farmCount,
+            farmsMonitoredCount: z.farmsMonitored,
+            affectedFarmsPer100: z.affectedFarmsPer100,
             casesCount: z.totalCasesInPeriod,
+            confirmedCasesCount: z.confirmedCasesInPeriod,
             activeCasesCount: z.activeCases,
             dominantDiagnoses: z.topDiseases,
             centerLat: z.centerLat,
@@ -997,6 +1039,72 @@ export class AdminPlatformService {
     };
   }
 
+  /**
+   * Dénominateur de la carte : fermes localisées dans chaque zone (actives,
+   * non archivées), avec ou sans cas. Sans lui, une zone qui compte beaucoup
+   * de fermes paraît toujours plus touchée qu'une zone peu équipée.
+   */
+  private async countFarmsMonitoredByZone(
+    granularity: HealthMapGranularity,
+    scope: ReturnType<typeof scopeBoundsFor>
+  ): Promise<Map<string, number>> {
+    const farms = await this.prisma.farm.findMany({
+      where: {
+        archivedAt: null,
+        OR: [{ latitude: { not: null } }, { address: { not: null } }]
+      },
+      select: {
+        latitude: true,
+        longitude: true,
+        address: true,
+        locationSector: true,
+        locationCity: true,
+        locationCountry: true,
+        departmentCode: true
+      },
+      take: 50000
+    });
+    const codes = [
+      ...new Set(
+        farms
+          .map((f) => f.departmentCode)
+          .filter((code): code is string => Boolean(code?.trim()))
+      )
+    ];
+    const refs =
+      codes.length > 0
+        ? await this.prisma.adminRegionRef.findMany({
+            where: { code: { in: codes } },
+            include: { parent: { select: { name: true } } }
+          })
+        : [];
+    const refByCode = new Map<string, AdminDepartmentRef>(
+      refs.map((row) => [
+        row.code,
+        { code: row.code, name: row.name, regionName: row.parent?.name ?? null }
+      ])
+    );
+    const counts = new Map<string, number>();
+    for (const f of farms) {
+      const loc = resolveFarmLocation({
+        address: f.address,
+        latitude: f.latitude != null ? Number(f.latitude) : null,
+        longitude: f.longitude != null ? Number(f.longitude) : null,
+        locationSector: f.locationSector,
+        locationCity: f.locationCity,
+        locationCountry: f.locationCountry,
+        departmentCode: f.departmentCode
+      });
+      if (!farmMatchesScope(loc, scope)) {
+        continue;
+      }
+      const ref = f.departmentCode ? refByCode.get(f.departmentCode) ?? null : null;
+      const key = buildZoneKey(granularity, loc, ref);
+      counts.set(key.id, (counts.get(key.id) ?? 0) + 1);
+    }
+    return counts;
+  }
+
   private async buildCountryZonesFromRecords(
     rows: Array<{
       farmId: string;
@@ -1012,6 +1120,9 @@ export class AdminPlatformService {
       disease: {
         caseStatus: FarmDiseaseCaseStatus;
         diagnosis: string | null;
+        suspectedDiseaseCode?: string | null;
+        confirmationStatus?: DiseaseConfirmationStatus | null;
+        confirmedDiseaseCode?: string | null;
       } | null;
     }>,
     scope: ReturnType<typeof scopeBoundsFor>,
@@ -1060,7 +1171,7 @@ export class AdminPlatformService {
       };
       if (inPeriod) {
         bucket.totalCasesInPeriod += 1;
-        const label = r.disease?.diagnosis?.trim() || "Autre";
+        const label = diseaseDisplayLabel(r.disease ?? {});
         bucket.diseases.set(label, (bucket.diseases.get(label) ?? 0) + 1);
       }
       if (isActive) {

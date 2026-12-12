@@ -7,6 +7,7 @@ import {
   HealthSeverity,
   Prisma
 } from "@prisma/client";
+import { isKnownDiseaseCode } from "./disease-catalogue";
 
 export function parseDiseaseSeverity(raw: unknown): FarmDiseaseSeverity | null {
   const s = raw == null ? null : String(raw).trim().toLowerCase();
@@ -67,6 +68,7 @@ type DiseaseDetailInput = {
   treatmentOngoing?: boolean;
   resolvedAt?: Date | null;
   linkedTreatmentRecordId?: string | null;
+  suspectedDiseaseCode?: string | null;
 };
 
 export function buildDiseaseDetailData(
@@ -101,7 +103,11 @@ export function buildDiseaseDetailData(
     linkedTreatmentRecordId:
       d.linkedTreatmentRecordId != null
         ? String(d.linkedTreatmentRecordId).trim().slice(0, 64)
-        : undefined
+        : undefined,
+    // Code hors catalogue ignoré : la carte ne doit voir que des codes connus.
+    suspectedDiseaseCode: isKnownDiseaseCode(d.suspectedDiseaseCode)
+      ? d.suspectedDiseaseCode
+      : undefined
   };
 }
 

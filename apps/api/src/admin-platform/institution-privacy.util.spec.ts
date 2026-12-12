@@ -88,7 +88,10 @@ describe("institution-privacy.util", () => {
           label: "Zone faible",
           level: "department",
           farmsAffectedCount: 3,
+          farmsMonitoredCount: 20,
+          affectedFarmsPer100: 15,
           casesCount: 8,
+          confirmedCasesCount: 1,
           activeCasesCount: 2,
           dominantDiagnoses: [{ name: "PPC", count: 2 }],
           centerLat: 5.3,
@@ -99,7 +102,10 @@ describe("institution-privacy.util", () => {
           label: "Zone forte",
           level: "department",
           farmsAffectedCount: 6,
+          farmsMonitoredCount: 40,
+          affectedFarmsPer100: 15,
           casesCount: 12,
+          confirmedCasesCount: 3,
           activeCasesCount: 4,
           dominantDiagnoses: [{ name: "Rouget", count: 4 }],
           centerLat: 6.1,
@@ -113,6 +119,7 @@ describe("institution-privacy.util", () => {
         masked: true
       });
       expect(out[0]).not.toHaveProperty("casesCount");
+      expect(out[0]).not.toHaveProperty("affectedFarmsPer100");
       expect(out[1]).toMatchObject({
         zoneId: "department:CI-HIGH",
         farmsAffectedCount: 6,
