@@ -232,6 +232,7 @@
   "screens/FarmMembersScreen.tsx": 3,
   "screens/FarmVetConsultationsScreen.tsx": 4,
   "screens/feed-composition/FarmFeedHubScreen.tsx": 1,
+  "screens/feed-composition/FeedCompositionDetailScreen.tsx": 3,
   "screens/feed-composition/FeedCompositionsListScreen.tsx": 2,
   "screens/feed-composition/MillPricesCompareScreen.tsx": 1,
   "screens/feed/FeedScreen.tsx": 3,
