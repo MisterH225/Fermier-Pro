@@ -39,6 +39,12 @@ export type ProducerPendingMarketplaceItem =
       createdAt: string;
     };
 
+const CREDIT_BALANCE_OPEN_STATUSES = new Set([
+  "balance_pending",
+  "balance_declared",
+  "arbitration"
+]);
+
 export function isProducerActionableOffer(
   offer: MarketplaceOfferReceivedRow
 ): boolean {
@@ -51,6 +57,14 @@ export function isProducerActionableOffer(
     return true;
   }
   if (offer.status === "balance_declared") return true;
+  if (offer.status === "arbitration") return true;
+  if (
+    offer.status === "balance_pending" &&
+    offer.balanceDueAt != null &&
+    new Date(offer.balanceDueAt).getTime() < Date.now()
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -59,6 +73,9 @@ export function isProducerTrackedOffer(
   linkedTxStatus?: string | null
 ): boolean {
   if (INACTIVE_OFFER_STATUSES.has(offer.status)) return false;
+  // Crédit : la TX est clôturée au retrait (acompte versé) mais le solde se
+  // règle encore en direct — l'offre reste suivie jusqu'à confirmation/impayé.
+  if (CREDIT_BALANCE_OPEN_STATUSES.has(offer.status)) return true;
   // Masquer si la TX liée est terminale (clôturée OU annulée), y compris
   // quand l'offre est restée « accepted » faute de finalizeSettlementSideEffects.
   const txStatus = linkedTxStatus ?? offer.transaction?.status ?? null;
@@ -78,7 +95,9 @@ export function isProducerActionableTransaction(
 
 function offerPriority(offer: MarketplaceOfferReceivedRow): number {
   if (offer.status === "pending") return 0;
-  if (offer.status === "balance_declared") return 1;
+  if (offer.status === "balance_declared" || offer.status === "arbitration") {
+    return 1;
+  }
   if (offer.status === "credit_agreed") return 2;
   return 3;
 }

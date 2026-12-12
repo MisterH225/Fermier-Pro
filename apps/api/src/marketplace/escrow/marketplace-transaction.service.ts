@@ -57,6 +57,8 @@ import {
   calculateBlockedAmount,
   calculateFinalAmount,
   calculateFinalAmountAtEstimatedWeight,
+  creditBalanceHeldOnPlatform,
+  creditSettlementAmounts,
   estimatePlatformFee,
   isDefinitiveMobileMoneyFailure,
   isPendingMobileMoneyConfirm,
@@ -555,7 +557,8 @@ export class MarketplaceTransactionService {
           transactionId: tx.id,
           offerId: tx.offerId,
           sellerUserId: tx.sellerUserId,
-          buyerUserId: tx.buyerUserId
+          buyerUserId: tx.buyerUserId,
+          currency: tx.currency
         });
       }
       void this.push.sendToUser(
@@ -768,13 +771,14 @@ export class MarketplaceTransactionService {
     }
     const offer = await this.prisma.marketplaceOffer.findUnique({
       where: { id: tx.offerId },
-      select: { balancePaidAmount: true, balancePaidDeclaredAt: true }
+      select: {
+        balancePaidAmount: true,
+        balancePaidDeclaredAt: true,
+        balancePaymentMode: true
+      }
     });
-    const balanceHeld =
-      offer?.balancePaidDeclaredAt != null
-        ? Number(offer.balancePaidAmount ?? 0)
-        : 0;
-    return advance + (Number.isFinite(balanceHeld) ? balanceHeld : 0);
+    // Un solde réglé en direct au vendeur n'est pas détenu par la plateforme.
+    return advance + creditBalanceHeldOnPlatform(offer);
   }
 
   /**
@@ -1598,7 +1602,8 @@ export class MarketplaceTransactionService {
         transactionId: tx.id,
         offerId: tx.offerId,
         sellerUserId: tx.sellerUserId,
-        buyerUserId: tx.buyerUserId
+        buyerUserId: tx.buyerUserId,
+        currency: tx.currency
       });
     } else {
       await this.settleTransaction(tx.id);
@@ -1619,13 +1624,17 @@ export class MarketplaceTransactionService {
   }
 
   /**
-   * Après réception crédit : règle si solde déjà payé / nul, sinon notifie seulement.
+   * Après réception crédit (retrait des animaux) : l'acompte détenu est versé
+   * au vendeur, moins la commission. Le solde éventuel se règle ensuite en
+   * direct entre acheteur et vendeur ; le vendeur confirme sa réception ou
+   * signale un impayé après l'échéance (credit-offers.service).
    */
   private async trySettleCreditAfterReceipt(params: {
     transactionId: string;
     offerId: string;
     sellerUserId: string;
     buyerUserId: string;
+    currency: string;
   }): Promise<void> {
     const offer = await this.prisma.marketplaceOffer.findUnique({
       where: { id: params.offerId }
@@ -1634,7 +1643,7 @@ export class MarketplaceTransactionService {
       return;
     }
     const balanceDue = Number(offer.balanceAmount ?? 0);
-    const balanceAlreadyPaid = offer.balancePaidDeclaredAt != null;
+    const balanceSettled = balanceDue <= 0 || offer.balancePaidDeclaredAt != null;
 
     if (balanceDue <= 0) {
       await this.prisma.marketplaceOffer.update({
@@ -1646,11 +1655,15 @@ export class MarketplaceTransactionService {
           completedAt: offer.completedAt ?? new Date()
         }
       });
-      await this.settleCreditTransaction(params.transactionId);
+    }
+
+    await this.settleCreditTransaction(params.transactionId);
+
+    if (balanceSettled) {
       void this.push.sendToUser(
         params.sellerUserId,
         "Réception confirmée (crédit)",
-        "Aucun solde restant — transaction en cours de clôture.",
+        "L'acheteur a confirmé la récupération. Aucun solde restant — transaction en cours de clôture.",
         {
           type: "marketplace_credit_receipt_confirmed",
           transactionId: params.transactionId
@@ -1668,26 +1681,27 @@ export class MarketplaceTransactionService {
       return;
     }
 
-    if (balanceAlreadyPaid) {
-      await this.settleCreditTransaction(params.transactionId);
-      void this.push.sendToUser(
-        params.sellerUserId,
-        "Réception confirmée (crédit)",
-        "L'acheteur a confirmé la récupération. Solde déjà sécurisé — clôture en cours.",
-        {
-          type: "marketplace_credit_receipt_confirmed",
-          transactionId: params.transactionId
-        }
-      );
-      return;
-    }
-
+    const currency = params.currency;
+    const amountLabel = `${Math.round(balanceDue).toLocaleString("fr-FR")} ${currency}`;
+    const dueLabel = offer.balanceDueAt
+      ? ` avant le ${offer.balanceDueAt.toLocaleDateString("fr-FR")}`
+      : "";
     void this.push.sendToUser(
       params.sellerUserId,
-      "Réception confirmée (crédit)",
-      "L'acheteur a confirmé la récupération des animaux. En attente du solde.",
+      "Acompte versé (crédit)",
+      `L'acheteur a récupéré les animaux. L'acompte vous est versé, moins la commission. Solde de ${amountLabel} attendu de l'acheteur${dueLabel}.`,
       {
         type: "marketplace_credit_receipt_confirmed",
+        transactionId: params.transactionId
+      }
+    );
+    void this.push.sendToUser(
+      params.buyerUserId,
+      "Réception confirmée (crédit)",
+      `Solde de ${amountLabel} à régler directement au vendeur${dueLabel}.`,
+      {
+        type: "marketplace_credit_balance_due",
+        offerId: params.offerId,
         transactionId: params.transactionId
       }
     );
@@ -2397,42 +2411,45 @@ export class MarketplaceTransactionService {
       return;
     }
 
-    // Vente à crédit : jamais de versement au vendeur tant que le solde dû
-    // n'est pas bloqué sur la plateforme (seule l'avance est détenue). Garde
-    // centrale : couvre aussi le retry admin et le cron de reprise.
-    const balanceDue = Number(tx.offer.balanceAmount ?? 0);
-    if (balanceDue > 0 && tx.offer.balancePaidDeclaredAt == null) {
-      this.log.warn(
-        `settleCreditTransaction: solde ${balanceDue} non payé — règlement refusé (${transactionId})`
-      );
-      return;
-    }
-
     const SETTABLE_STATUSES: MarketplaceTransactionStatus[] = [
       MarketplaceTransactionStatus.WEIGHT_VALIDATED,
       MarketplaceTransactionStatus.BUYER_RECEIVED
     ];
 
+    // Schéma crédit : l'acompte payé sur la plateforme est versé au vendeur
+    // (moins la commission) dès le retrait ; le solde se règle en direct
+    // entre acheteur et vendeur. La plateforme ne verse jamais que ce
+    // qu'elle détient.
     const advanceHeld = Number(tx.blockedAmount);
-    const balancePaid = Number(tx.offer.balancePaidAmount ?? 0);
-    const totalHeld = advanceHeld + balancePaid;
+    const balanceHeldOnPlatform = creditBalanceHeldOnPlatform(tx.offer);
+    const totalHeld = advanceHeld + balanceHeldOnPlatform;
     const finalAmount =
       tx.finalAmount != null
         ? Number(tx.finalAmount)
         : calculateFinalAmount(tx);
-    const rate = Number(tx.commissionRate);
-    const amounts = settlementAmounts({
-      blockedAmount: totalHeld,
-      finalAmount,
-      commissionRate: rate,
-      buyerPaysCommission: tx.buyerPaysCommission,
+    const amounts = creditSettlementAmounts({
+      advanceHeld,
+      balanceHeldOnPlatform,
+      commissionRate: Number(tx.commissionRate),
       sellerCommissionRate: Number(tx.sellerCommissionRate ?? 0)
     });
+    if (
+      amounts.sellerReceivedAmount + amounts.totalCommissionAmount >
+      totalHeld + 0.5
+    ) {
+      this.log.error(
+        `settleCreditTransaction: versement ${amounts.sellerReceivedAmount} + commission ${amounts.totalCommissionAmount} > détenu ${totalHeld} — refusé (${transactionId})`
+      );
+      capturePaymentError("settleCreditTransaction: payout exceeds held funds", {
+        transactionId
+      });
+      return;
+    }
 
     if (tx.status === MarketplaceTransactionStatus.TRANSACTION_CLOSED) {
       await this.applySettlementFundMovements(tx, amounts);
       await this.finalizeSettlementSideEffects(tx, amounts, {
-        settlementFinalAmount: finalAmount,
+        settlementFinalAmount: totalHeld,
         skipNotifications: true
       });
       return;
@@ -2479,7 +2496,7 @@ export class MarketplaceTransactionService {
       status: MarketplaceTransactionStatus.TRANSACTION_CLOSED
     };
     await this.finalizeSettlementSideEffects(closedTx, amounts, {
-      settlementFinalAmount: finalAmount,
+      settlementFinalAmount: totalHeld,
       skipNotifications: false
     });
   }
@@ -3892,10 +3909,9 @@ export class MarketplaceTransactionService {
         (m) => m.kind === MarketplaceFundMovementKind.REFUND_BUYER
       );
       const buyerRefundAmount = Number(tx.buyerRefundAmount ?? 0);
-      const balanceDue = Number(tx.offer?.balanceAmount ?? 0);
-      const creditReadyToSettle =
-        tx.isCredit &&
-        (balanceDue <= 0 || tx.offer?.balancePaidDeclaredAt != null);
+      // Crédit : l'acompte se règle dès la réception, solde payé ou non
+      // (le solde se règle en direct entre acheteur et vendeur).
+      const creditReadyToSettle = tx.isCredit;
 
       const issues = classifyIncompleteSettlement({
         status: tx.status,
@@ -3957,7 +3973,10 @@ export class MarketplaceTransactionService {
     }
   }
 
-  /** Tx BUYER_RECEIVED dont le règlement est attendu (crédit : solde nul ou payé). */
+  /**
+   * Tx BUYER_RECEIVED dont le règlement est attendu. Crédit compris : l'acompte
+   * est versé au vendeur dès la réception, le solde se règle en direct.
+   */
   private isSettlementExpectedAtBuyerReceived(tx: {
     status: MarketplaceTransactionStatus;
     isCredit: boolean;
@@ -3966,14 +3985,7 @@ export class MarketplaceTransactionService {
       balancePaidDeclaredAt: Date | null;
     } | null;
   }): boolean {
-    if (tx.status !== MarketplaceTransactionStatus.BUYER_RECEIVED) {
-      return false;
-    }
-    if (!tx.isCredit) {
-      return true;
-    }
-    const balanceDue = Number(tx.offer?.balanceAmount ?? 0);
-    return balanceDue <= 0 || tx.offer?.balancePaidDeclaredAt != null;
+    return tx.status === MarketplaceTransactionStatus.BUYER_RECEIVED;
   }
 
   /**

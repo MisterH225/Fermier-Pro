@@ -98,7 +98,7 @@ describe("MarketplaceTransactionService.retryStuckSettlements (reprise auto)", (
     );
   });
 
-  it("crédit : rejoue settle-credit seulement si solde nul ou payé", async () => {
+  it("crédit : rejoue settle-credit à la réception, solde payé ou non (acompte versé)", async () => {
     rows = [
       row("tx-credit-wait", 30 * MIN, {
         isCredit: true,
@@ -116,9 +116,12 @@ describe("MarketplaceTransactionService.retryStuckSettlements (reprise auto)", (
       })
     ];
     const res = await buildService().retryStuckSettlements(now);
-    expect(withLockResult).toHaveBeenCalledTimes(1);
-    expect(withLockResult.mock.calls[0][0]).toBe("settle-credit:tx-credit-paid");
-    expect(res.attempted).toBe(1);
+    expect(withLockResult).toHaveBeenCalledTimes(2);
+    expect(withLockResult.mock.calls.map((c) => c[0])).toEqual([
+      "settle-credit:tx-credit-wait",
+      "settle-credit:tx-credit-paid"
+    ]);
+    expect(res.attempted).toBe(2);
   });
 
   it("plafond par passage", async () => {

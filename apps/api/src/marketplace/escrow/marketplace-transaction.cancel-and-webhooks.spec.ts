@@ -23,6 +23,7 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
   let offer: {
     balancePaidAmount: number | null;
     balancePaidDeclaredAt: Date | null;
+    balancePaymentMode?: string | null;
   } | null;
   let lockMode: "real" | "unavailable";
   const heldLocks = new Set<string>();
@@ -157,7 +158,11 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
 
     it("vente à crédit : rembourse avance + solde déjà bloqué", async () => {
       isCredit = true;
-      offer = { balancePaidAmount: 60_000, balancePaidDeclaredAt: new Date() };
+      offer = {
+        balancePaidAmount: 60_000,
+        balancePaidDeclaredAt: new Date(),
+        balancePaymentMode: "escrow"
+      };
       await buildService().cancelByBuyer(buyer, "tx-1");
       expect(withLockResult.mock.calls[0][0]).toBe("settle-credit:tx-1");
       expect(refundBuyer.mock.calls[0][2]).toBe(160_000);
@@ -205,7 +210,11 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
   describe("annulation vendeur", () => {
     it("vente à crédit : rembourse avance + solde, sous le verrou", async () => {
       isCredit = true;
-      offer = { balancePaidAmount: 40_000, balancePaidDeclaredAt: new Date() };
+      offer = {
+        balancePaidAmount: 40_000,
+        balancePaidDeclaredAt: new Date(),
+        balancePaymentMode: "escrow"
+      };
       const res = await buildService().cancelBySeller(seller, "listing-1");
       expect(res.cancelled).toBe(1);
       expect(withLockResult.mock.calls[0][0]).toBe("settle-credit:tx-1");
@@ -271,13 +280,15 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
     });
   });
 
-  describe("vente à crédit — pas de versement vendeur avant paiement du solde", () => {
+  describe("vente à crédit — schéma acompte versé au retrait, solde en direct", () => {
     function creditSettleService(offerRow: {
       balanceAmount: number;
       balancePaidAmount: number | null;
       balancePaidDeclaredAt: Date | null;
+      balancePaymentMode: string | null;
     }) {
       const releaseFundsToSeller = jest.fn().mockResolvedValue(undefined);
+      const collectCommission = jest.fn().mockResolvedValue(undefined);
       const closeUpdate = jest.fn().mockResolvedValue({ count: 1 });
       const prisma = {
         marketplaceTransaction: {
@@ -287,14 +298,14 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
             status: MarketplaceTransactionStatus.WEIGHT_VALIDATED,
             blockedAmount: 40_000,
             finalAmount: 100_000,
-            commissionRate: 0,
+            commissionRate: 0.05,
             sellerCommissionRate: 0,
             buyerPaysCommission: false,
             listing: {},
             offer: offerRow
           })),
           findUniqueOrThrow: jest.fn(async () => ({
-            status: MarketplaceTransactionStatus.WEIGHT_VALIDATED,
+            status: MarketplaceTransactionStatus.TRANSACTION_CLOSED,
             isCredit: true
           })),
           updateMany: closeUpdate
@@ -306,10 +317,10 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
       };
       const service = new MarketplaceTransactionService(
         prisma as never,
-        { releaseFundsToSeller, refundBuyer } as never,
+        { releaseFundsToSeller, refundBuyer, collectCommission } as never,
         { sendToUser } as never,
         {} as never,
-        {} as never,
+        { record: jest.fn().mockResolvedValue(undefined) } as never,
         {} as never,
         {} as never,
         {} as never,
@@ -317,32 +328,67 @@ describe("MarketplaceTransactionService — annulations et webhooks (sûreté fo
         {} as never,
         { withLockResult } as never
       );
-      return { service, releaseFundsToSeller, closeUpdate };
+      jest
+        .spyOn(
+          service as unknown as {
+            finalizeSettlementSideEffects: () => Promise<void>;
+          },
+          "finalizeSettlementSideEffects"
+        )
+        .mockResolvedValue(undefined);
+      return { service, releaseFundsToSeller, collectCommission, closeUpdate };
     }
 
-    it("solde dû non payé : aucun versement, transaction non clôturée", async () => {
-      const { service, releaseFundsToSeller, closeUpdate } = creditSettleService({
-        balanceAmount: 60_000,
-        balancePaidAmount: null,
-        balancePaidDeclaredAt: null
-      });
+    it("solde réglé en direct, pas encore payé : seul l'acompte est versé, moins la commission", async () => {
+      const { service, releaseFundsToSeller, collectCommission, closeUpdate } =
+        creditSettleService({
+          balanceAmount: 60_000,
+          balancePaidAmount: null,
+          balancePaidDeclaredAt: null,
+          balancePaymentMode: null
+        });
       await service.settleCreditTransaction("tx-1");
-      expect(releaseFundsToSeller).not.toHaveBeenCalled();
-      expect(closeUpdate).not.toHaveBeenCalled();
+      expect(releaseFundsToSeller).toHaveBeenCalledTimes(1);
+      expect(releaseFundsToSeller.mock.calls[0][2]).toBe(38_000);
+      expect(collectCommission.mock.calls[0][1]).toBe(2_000);
+      expect(refundBuyer).not.toHaveBeenCalled();
+      expect(closeUpdate).toHaveBeenCalledTimes(1);
     });
 
-    it("retry admin sur crédit impayé : même garde, rien n'est versé", async () => {
+    it("solde confirmé reçu en direct : non détenu, jamais versé par la plateforme", async () => {
+      const { service, releaseFundsToSeller } = creditSettleService({
+        balanceAmount: 60_000,
+        balancePaidAmount: 60_000,
+        balancePaidDeclaredAt: new Date(),
+        balancePaymentMode: "direct"
+      });
+      await service.settleCreditTransaction("tx-1");
+      expect(releaseFundsToSeller.mock.calls[0][2]).toBe(38_000);
+    });
+
+    it("ancien solde payé en escrow : acompte + solde versés, commission sur l'acompte seul", async () => {
+      const { service, releaseFundsToSeller, collectCommission } =
+        creditSettleService({
+          balanceAmount: 60_000,
+          balancePaidAmount: 60_000,
+          balancePaidDeclaredAt: new Date(),
+          balancePaymentMode: "escrow"
+        });
+      await service.settleCreditTransaction("tx-1");
+      expect(releaseFundsToSeller.mock.calls[0][2]).toBe(98_000);
+      expect(collectCommission.mock.calls[0][1]).toBe(2_000);
+    });
+
+    it("retry admin sur crédit impayé : jamais plus que l'acompte détenu", async () => {
       const { service, releaseFundsToSeller } = creditSettleService({
         balanceAmount: 60_000,
         balancePaidAmount: null,
-        balancePaidDeclaredAt: null
+        balancePaidDeclaredAt: null,
+        balancePaymentMode: null
       });
-      (service as unknown as { audit: unknown }).audit = {
-        record: jest.fn().mockResolvedValue(undefined)
-      };
-      const res = await service.retrySettlementForAdmin("admin-1", "tx-1");
-      expect(res.status).toBe(MarketplaceTransactionStatus.WEIGHT_VALIDATED);
-      expect(releaseFundsToSeller).not.toHaveBeenCalled();
+      await service.retrySettlementForAdmin("admin-1", "tx-1");
+      expect(releaseFundsToSeller).toHaveBeenCalledTimes(1);
+      expect(releaseFundsToSeller.mock.calls[0][2]).toBeLessThanOrEqual(40_000);
     });
   });
 });

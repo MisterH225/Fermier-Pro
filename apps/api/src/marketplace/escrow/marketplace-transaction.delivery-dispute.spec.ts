@@ -24,6 +24,7 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
   let offer: {
     balancePaidAmount: number | null;
     balancePaidDeclaredAt: Date | null;
+    balancePaymentMode?: string | null;
   } | null;
   let isCredit: boolean;
   let lockMode: "real" | "unavailable";
@@ -289,7 +290,8 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
     isCredit = true;
     offer = {
       balancePaidAmount: 60_000,
-      balancePaidDeclaredAt: new Date()
+      balancePaidDeclaredAt: new Date(),
+      balancePaymentMode: "escrow"
     };
     await buildService().resolveDeliveryDispute(
       "admin-1",
@@ -322,7 +324,8 @@ describe("MarketplaceTransactionService.resolveDeliveryDispute (sûreté fonds)"
     isCredit = true;
     offer = {
       balancePaidAmount: 100_000,
-      balancePaidDeclaredAt: new Date()
+      balancePaidDeclaredAt: new Date(),
+      balancePaymentMode: "escrow"
     };
     const service = buildService();
     const res = (await service.resolveDeliveryDispute("admin-1", "dispute-1", {

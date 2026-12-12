@@ -1,5 +1,4 @@
 import {
-  BadGatewayException,
   BadRequestException,
   ForbiddenException,
   forwardRef,
@@ -12,7 +11,6 @@ import type { User } from "@prisma/client";
 import {
   ListingMarketCategory,
   ListingStatus,
-  MarketplacePaymentMethod,
   MarketplaceTransactionStatus,
   OfferStatus,
   OfferType,
@@ -31,6 +29,16 @@ import {
 import { CreditScoreService } from "./credit-score.service";
 import { ProducerScoreService } from "../../producer-score/producer-score.service";
 import { MarketplaceTransactionService } from "../escrow/marketplace-transaction.service";
+
+const DIRECT_BALANCE_MSG =
+  "Le solde se règle directement avec le vendeur. Il confirmera sa réception dans l'application.";
+
+/** Offre crédit dont le solde reste à confirmer par le vendeur. */
+const CREDIT_BALANCE_OPEN_STATUSES: OfferStatus[] = [
+  OfferStatus.balance_pending,
+  OfferStatus.balance_declared,
+  OfferStatus.arbitration
+];
 
 const ESCROW_PAYMENT_MSG =
   "Utilisez le paiement sécurisé sur la plateforme via l'écran transaction marketplace.";
@@ -353,74 +361,23 @@ export class CreditOffersService {
     void this.push.sendToUser(
       tx.buyerUserId,
       "Solde recalculé au poids réel",
-      `Prix réel : ${Math.round(finalAmount).toLocaleString("fr-FR")} ${tx.currency}. Solde de ${amountLabel} à régler sur la plateforme avant le ${dueAt.toLocaleDateString("fr-FR")}.`,
+      `Prix réel : ${Math.round(finalAmount).toLocaleString("fr-FR")} ${tx.currency}. Solde de ${amountLabel} à régler directement au vendeur avant le ${dueAt.toLocaleDateString("fr-FR")}.`,
       { type: "marketplace_credit_balance_due", offerId: tx.offerId, transactionId }
     );
   }
 
+  /**
+   * Schéma crédit : le solde se règle en direct entre acheteur et vendeur,
+   * hors plateforme. Un paiement du solde en escrow déjà lancé reste
+   * confirmable (confirmBalancePayment, webhooks).
+   */
   async initiateBalancePayment(
     user: User,
     offerId: string,
-    dto: { paymentMethod: "mobile_money" | "wallet" }
-  ) {
-    const offer = await this.requireBuyerCreditOffer(offerId, user.id);
-    if (
-      offer.status !== OfferStatus.balance_pending &&
-      offer.status !== OfferStatus.arbitration
-    ) {
-      throw new BadRequestException("Paiement du solde impossible à ce stade");
-    }
-    if (offer.balancePaidDeclaredAt) {
-      // Solde déjà bloqué en escrow : un second checkout bloquerait deux fois.
-      throw new BadRequestException("Solde déjà réglé sur la plateforme");
-    }
-    const amount = Number(offer.balanceAmount ?? 0);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      throw new BadRequestException("Aucun solde à payer");
-    }
-    const tx = await this.prisma.marketplaceTransaction.findUnique({
-      where: { offerId }
-    });
-    if (!tx) {
-      throw new BadRequestException("Transaction introuvable");
-    }
-    const method =
-      dto.paymentMethod === "wallet"
-        ? MarketplacePaymentMethod.wallet
-        : MarketplacePaymentMethod.mobile_money;
-    const hold = await this.escrow.holdFunds(
-      tx.id,
-      user.id,
-      amount,
-      tx.currency,
-      `Solde crédit ${offerId}`,
-      { paymentMethod: method }
-    );
-    // Le gateway DEV ne renvoie pas d'URL de checkout (confirm HTTP ensuite).
-    if (
-      method === MarketplacePaymentMethod.mobile_money &&
-      !hold.paymentUrl?.trim() &&
-      (process.env.MOBILE_MONEY_PROVIDER ?? "dev").trim().toLowerCase() !== "dev"
-    ) {
-      throw new BadGatewayException(
-        "GeniusPay n'a pas renvoyé d'URL de checkout pour ce paiement"
-      );
-    }
-    await this.prisma.marketplaceOffer.update({
-      where: { id: offerId },
-      data: {
-        balancePaymentRef: hold.providerRef,
-        balancePaymentMode: method === MarketplacePaymentMethod.wallet ? "wallet" : "escrow"
-      }
-    });
-    return {
-      providerRef: hold.providerRef,
-      amount,
-      currency: tx.currency,
-      transactionId: tx.id,
-      paymentMethod: hold.paymentMethod,
-      paymentUrl: hold.paymentUrl ?? null
-    };
+    _dto: { paymentMethod: "mobile_money" | "wallet" }
+  ): Promise<never> {
+    await this.requireBuyerCreditOffer(offerId, user.id);
+    throw new BadRequestException(DIRECT_BALANCE_MSG);
   }
 
   async confirmBalancePayment(user: User, offerId: string, providerRef?: string) {
@@ -619,81 +576,87 @@ export class CreditOffersService {
     throw new BadRequestException(ESCROW_PAYMENT_MSG);
   }
 
-  async confirmBalanceReceived(user: User, offerId: string, received: boolean) {
+  /**
+   * Le vendeur confirme avoir reçu le solde en direct (received = true), ou
+   * signale un impayé après l'échéance (received = false). L'acompte détenu
+   * par la plateforme lui est versé dans les deux cas, s'il ne l'est pas déjà.
+   */
+  async confirmBalanceReceived(
+    user: User,
+    offerId: string,
+    received: boolean,
+    notes?: string
+  ) {
     const offer = await this.requireSellerCreditOffer(offerId, user.id);
-    if (!offer.balancePaidDeclaredAt) {
+    if (!CREDIT_BALANCE_OPEN_STATUSES.includes(offer.status)) {
       throw new BadRequestException(
-        "Le vendeur ne peut confirmer qu'après déclaration acheteur"
+        "Aucun solde en attente sur cette offre"
       );
     }
     if (!received) {
       if (
-        offer.balancePaymentMode === "escrow" ||
-        offer.balancePaymentMode === "wallet"
+        offer.balancePaidDeclaredAt &&
+        (offer.balancePaymentMode === "escrow" ||
+          offer.balancePaymentMode === "wallet")
       ) {
-        // Le solde est bloqué en escrow par la plateforme, pas versé au
-        // vendeur : « non reçu » n'a pas de sens et effacer le montant
-        // laisserait des fonds bloqués sans trace côté offre.
+        // Solde déjà bloqué en escrow par la plateforme : il sera versé.
         throw new BadRequestException(
           "Le solde est bloqué sur la plateforme et vous sera versé à la clôture. En cas de problème, ouvrez un litige."
         );
       }
-      await this.prisma.marketplaceOffer.update({
-        where: { id: offerId },
-        data: {
-          balancePaidDeclaredAt: null,
-          balancePaidAmount: null,
-          balancePaymentMode: null,
-          balancePaymentRef: null,
-          status: OfferStatus.balance_pending
-        }
-      });
-      // balancePaymentRef cleared — l'acheteur peut relancer un paiement escrow
-      void this.push.sendToUser(
-        offer.buyerUserId,
-        "Solde non confirmé",
-        "Le vendeur n'a pas confirmé la réception du solde",
-        { type: "marketplace_credit_balance_rejected", offerId }
-      );
+      const now = new Date();
+      if (offer.balanceDueAt && now <= offer.balanceDueAt) {
+        throw new BadRequestException(
+          `Le solde est dû le ${offer.balanceDueAt.toLocaleDateString("fr-FR")}. Vous pourrez signaler un impayé après cette date.`
+        );
+      }
+      await this.declareDefault(offer, notes);
       return this.serializeOffer(offerId, user.id);
     }
+
+    await this.releaseAdvanceToSeller(offerId);
+
     const now = new Date();
+    const wasInArbitration = offer.status === OfferStatus.arbitration;
     const onTime =
-      !offer.balanceDueAt || offer.balancePaidDeclaredAt! <= offer.balanceDueAt;
-    const tx = await this.prisma.marketplaceTransaction.findUnique({
-      where: { offerId }
-    });
-    if (!tx) {
-      throw new BadRequestException("Transaction introuvable");
-    }
-    await this.transactions.settleCreditTransaction(tx.id);
-    const after = await this.prisma.marketplaceTransaction.findUnique({
-      where: { id: tx.id },
-      select: { status: true }
-    });
-    if (after?.status !== MarketplaceTransactionStatus.TRANSACTION_CLOSED) {
-      throw new BadRequestException(
-        "Règlement crédit impossible à ce stade (réception ou état transaction invalide)"
-      );
-    }
-    await this.prisma.$transaction([
-      this.prisma.marketplaceOffer.update({
-        where: { id: offerId },
+      !wasInArbitration && (!offer.balanceDueAt || now <= offer.balanceDueAt);
+    const claimed = await this.prisma.$transaction(async (db) => {
+      const res = await db.marketplaceOffer.updateMany({
+        where: { id: offerId, status: { in: CREDIT_BALANCE_OPEN_STATUSES } },
         data: {
+          balancePaidDeclaredAt: offer.balancePaidDeclaredAt ?? now,
+          balancePaidAmount: offer.balancePaidAmount ?? offer.balanceAmount,
+          balancePaymentMode: offer.balancePaymentMode ?? "direct",
           balanceConfirmedAt: now,
           status: OfferStatus.completed,
           completedAt: now
         }
-      }),
-      this.prisma.marketplaceListing.update({
+      });
+      if (res.count === 0) {
+        return false;
+      }
+      await db.marketplaceCreditArbitration.updateMany({
+        where: { offerId, resolvedAt: null },
+        data: {
+          resolvedAt: now,
+          resolution: "paid_late",
+          notes: notes?.trim() || null
+        }
+      });
+      await db.marketplaceListing.update({
         where: { id: offer.listingId },
         data: {
           status: ListingStatus.sold,
           reservedForBuyerUserId: null,
+          disputedAt: null,
           activeOfferCount: 0
         }
-      })
-    ]);
+      });
+      return true;
+    });
+    if (!claimed) {
+      return this.serializeOffer(offerId, user.id);
+    }
     if (onTime) {
       await this.creditScore.recordOnTimePayment(offer.buyerUserId);
     } else {
@@ -702,10 +665,115 @@ export class CreditOffersService {
     void this.push.sendToUser(
       offer.buyerUserId,
       "Solde confirmé",
-      "Transaction crédit close",
+      "Le vendeur a confirmé la réception du solde. Transaction crédit close.",
       { type: "marketplace_credit_completed", offerId }
     );
     return this.serializeOffer(offerId, user.id);
+  }
+
+  /**
+   * Verse au vendeur l'acompte détenu (moins la commission), s'il ne l'est
+   * pas déjà. Idempotent : le règlement est rejoué sous verrou.
+   */
+  private async releaseAdvanceToSeller(offerId: string): Promise<void> {
+    const tx = await this.prisma.marketplaceTransaction.findUnique({
+      where: { offerId },
+      select: { id: true, status: true }
+    });
+    if (!tx) {
+      throw new BadRequestException("Transaction introuvable");
+    }
+    if (tx.status === MarketplaceTransactionStatus.TRANSACTION_CLOSED) {
+      return;
+    }
+    await this.transactions.settleCreditTransaction(tx.id);
+    const after = await this.prisma.marketplaceTransaction.findUnique({
+      where: { id: tx.id },
+      select: { status: true }
+    });
+    if (after?.status !== MarketplaceTransactionStatus.TRANSACTION_CLOSED) {
+      throw new BadRequestException(
+        "Versement de l'acompte impossible à ce stade (remise des animaux non validée)"
+      );
+    }
+  }
+
+  /**
+   * Impayé déclaré par le vendeur après l'échéance : l'acompte lui est versé,
+   * l'acheteur est bloqué pour le crédit, l'annonce reste vendue (les
+   * animaux sont partis).
+   */
+  private async declareDefault(
+    offer: {
+      id: string;
+      listingId: string;
+      buyerUserId: string;
+      balanceAmount: Prisma.Decimal | null;
+      listing: { sellerUserId: string; currency: string };
+    },
+    notes?: string
+  ): Promise<void> {
+    await this.releaseAdvanceToSeller(offer.id);
+    const now = new Date();
+    const claimed = await this.prisma.$transaction(async (db) => {
+      const res = await db.marketplaceOffer.updateMany({
+        where: { id: offer.id, status: { in: CREDIT_BALANCE_OPEN_STATUSES } },
+        data: { status: OfferStatus.cancelled }
+      });
+      if (res.count === 0) {
+        return false;
+      }
+      const resolved = await db.marketplaceCreditArbitration.updateMany({
+        where: { offerId: offer.id, resolvedAt: null },
+        data: {
+          resolvedAt: now,
+          resolution: "defaulted",
+          notes: notes?.trim() || null
+        }
+      });
+      if (resolved.count === 0) {
+        await db.marketplaceCreditArbitration.create({
+          data: {
+            offerId: offer.id,
+            listingId: offer.listingId,
+            buyerUserId: offer.buyerUserId,
+            sellerUserId: offer.listing.sellerUserId,
+            balanceAmount: offer.balanceAmount ?? new Prisma.Decimal(0),
+            resolvedAt: now,
+            resolution: "defaulted",
+            notes: notes?.trim() || null
+          }
+        });
+      }
+      await db.marketplaceListing.update({
+        where: { id: offer.listingId },
+        data: {
+          status: ListingStatus.sold,
+          reservedForBuyerUserId: null,
+          disputedAt: null,
+          activeOfferCount: 0
+        }
+      });
+      return true;
+    });
+    if (!claimed) {
+      return;
+    }
+    await this.creditScore.recordDefault(offer.buyerUserId);
+    const balance = Number(offer.balanceAmount ?? 0);
+    const amountLabel = `${Math.round(balance).toLocaleString("fr-FR")} ${offer.listing.currency}`;
+    void this.push.sendToUser(
+      offer.buyerUserId,
+      "🔴 Impayé signalé par le vendeur",
+      `Le vendeur signale ne pas avoir reçu le solde de ${amountLabel}. Votre accès au crédit est suspendu.`,
+      { type: "marketplace_credit_defaulted", offerId: offer.id }
+    );
+    void this.push.sendToUser(
+      offer.listing.sellerUserId,
+      "Impayé enregistré",
+      "L'acompte vous est versé. L'acheteur ne peut plus acheter à crédit.",
+      { type: "marketplace_credit_defaulted", offerId: offer.id }
+    );
   }
 
   async listCreditPending(user: User, farmId?: string) {
@@ -798,13 +866,13 @@ export class CreditOffersService {
         void this.push.sendToUser(
           offer.buyerUserId,
           "🔴 Retard de paiement — solde dépassé",
-          `Le solde de ${amountLabel} pour ${farmName} est en retard. Réglez sur la plateforme immédiatement.`,
+          `Le solde de ${amountLabel} pour ${farmName} est en retard. Réglez le vendeur au plus vite.`,
           { type: "marketplace_credit_reminder", offerId: offer.id }
         );
         void this.push.sendToUser(
           offer.listing.sellerUserId,
           "⚠️ Solde acheteur en retard",
-          `Le solde de ${amountLabel} est dépassé.`,
+          `Le solde de ${amountLabel} est dépassé. Confirmez-le dès réception, ou signalez l'impayé dans l'application.`,
           { type: "marketplace_credit_reminder_seller", offerId: offer.id }
         );
       } else if (daysLate >= 2) {
@@ -859,88 +927,36 @@ export class CreditOffersService {
     notes?: string
   ) {
     const row = await this.prisma.marketplaceCreditArbitration.findUnique({
-      where: { id: arbitrationId },
-      include: { offer: true, listing: true }
+      where: { id: arbitrationId }
     });
     if (!row || row.resolvedAt) {
       throw new BadRequestException("Arbitrage introuvable ou déjà résolu");
     }
-    if (
-      row.sellerUserId !== user.id &&
-      row.buyerUserId !== user.id
-    ) {
-      throw new ForbiddenException();
+    // Seul le vendeur clôt l'arbitrage : l'acheteur ne peut pas s'en
+    // libérer seul (aucun recours acheteur à ce stade).
+    if (row.sellerUserId !== user.id) {
+      throw new ForbiddenException("Seul le vendeur peut clore l'arbitrage");
     }
-    const now = new Date();
     if (resolution === "paid_late") {
-      if (row.sellerUserId !== user.id) {
-        throw new ForbiddenException("Seul le vendeur peut confirmer un paiement tardif");
-      }
-      await this.prisma.$transaction([
-        this.prisma.marketplaceCreditArbitration.update({
-          where: { id: arbitrationId },
-          data: {
-            resolvedAt: now,
-            resolution: "paid_late",
-            notes: notes?.trim() || null
-          }
-        }),
-        this.prisma.marketplaceOffer.update({
-          where: { id: row.offerId },
-          data: {
-            status: OfferStatus.completed,
-            balanceConfirmedAt: now,
-            completedAt: now
-          }
-        }),
-        this.prisma.marketplaceListing.update({
-          where: { id: row.listingId },
-          data: {
-            status: ListingStatus.sold,
-            disputedAt: null,
-            reservedForBuyerUserId: null,
-            activeOfferCount: 0
-          }
-        })
-      ]);
-      await this.creditScore.recordLatePayment(row.buyerUserId);
-    } else if (resolution === "defaulted") {
-      if (row.sellerUserId !== user.id) {
-        throw new ForbiddenException();
-      }
-      await this.prisma.$transaction([
-        this.prisma.marketplaceCreditArbitration.update({
-          where: { id: arbitrationId },
-          data: {
-            resolvedAt: now,
-            resolution: "defaulted",
-            notes: notes?.trim() || null
-          }
-        }),
-        this.prisma.marketplaceOffer.update({
-          where: { id: row.offerId },
-          data: { status: OfferStatus.cancelled }
-        }),
-        this.prisma.marketplaceListing.update({
-          where: { id: row.listingId },
-          data: {
-            status: ListingStatus.published,
-            reservedForBuyerUserId: null,
-            disputedAt: null
-          }
-        })
-      ]);
-      await this.creditScore.recordDefault(row.buyerUserId);
-    } else {
-      await this.prisma.marketplaceCreditArbitration.update({
-        where: { id: arbitrationId },
-        data: {
-          resolvedAt: now,
-          resolution: "cancelled",
-          notes: notes?.trim() || null
-        }
-      });
+      await this.confirmBalanceReceived(user, row.offerId, true, notes);
+      return { ok: true };
     }
+    if (resolution === "defaulted") {
+      const offer = await this.requireSellerCreditOffer(row.offerId, user.id);
+      if (!CREDIT_BALANCE_OPEN_STATUSES.includes(offer.status)) {
+        throw new BadRequestException("Aucun solde en attente sur cette offre");
+      }
+      await this.declareDefault(offer, notes);
+      return { ok: true };
+    }
+    await this.prisma.marketplaceCreditArbitration.update({
+      where: { id: arbitrationId },
+      data: {
+        resolvedAt: new Date(),
+        resolution: "cancelled",
+        notes: notes?.trim() || null
+      }
+    });
     return { ok: true };
   }
 
