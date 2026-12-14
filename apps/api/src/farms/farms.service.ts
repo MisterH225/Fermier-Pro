@@ -5,13 +5,14 @@ import {
   NotFoundException
 } from "@nestjs/common";
 import type { Farm, User } from "@prisma/client";
-import { FarmStatus, MembershipRole, Prisma } from "@prisma/client";
+import { FarmStatus, MembershipRole, Prisma, ProfileType } from "@prisma/client";
 import { AUDIT_ACTION } from "../common/audit.constants";
 import { AuditService } from "../common/audit.service";
 import { FarmAccessService } from "../common/farm-access.service";
 import { InvitationsService } from "../invitations/invitations.service";
 import { ensureFarmFinanceBootstrap } from "../finance/finance-bootstrap";
 import { PrismaService } from "../prisma/prisma.service";
+import { membershipRolesForProfile } from "../common/profile-scope";
 import { CreateFarmDto } from "./dto/create-farm.dto";
 import { composeFarmAddress } from "../admin-platform/health-map-geo.helper";
 import { UpdateFarmCheptelConfigDto } from "./dto/update-farm-cheptel-config.dto";
@@ -140,9 +141,47 @@ export class FarmsService {
     });
   }
 
+  /**
+   * Fermes du compte, cloisonnées par profil actif : un véto ne voit que les
+   * fermes où il est véto, un technicien celles où il est technicien, le
+   * producteur (et acheteur / commerçant) ses fermes et celles qu'il co-gère.
+   * Sans profil actif valide : toutes les fermes (anciens clients).
+   */
+  private async farmAccessWhere(
+    user: User,
+    profileId?: string | null
+  ): Promise<Prisma.FarmWhereInput> {
+    const id = profileId?.trim();
+    const profile = id
+      ? await this.prisma.profile.findFirst({
+          where: { id, userId: user.id },
+          select: { type: true }
+        })
+      : null;
+    if (!profile) {
+      return {
+        OR: [
+          { ownerId: user.id },
+          { memberships: { some: { userId: user.id } } }
+        ]
+      };
+    }
+    const roles = membershipRolesForProfile(profile.type);
+    const viaMembership: Prisma.FarmWhereInput = {
+      memberships: { some: { userId: user.id, role: { in: roles } } }
+    };
+    if (
+      profile.type === ProfileType.veterinarian ||
+      profile.type === ProfileType.technician
+    ) {
+      return viaMembership;
+    }
+    return { OR: [{ ownerId: user.id }, viaMembership] };
+  }
+
   async listForUser(
     user: User,
-    options?: { includeArchived?: boolean }
+    options?: { includeArchived?: boolean; profileId?: string | null }
   ): Promise<Farm[]> {
     const statusFilter = options?.includeArchived
       ? undefined
@@ -151,23 +190,15 @@ export class FarmsService {
     return this.prisma.farm.findMany({
       where: {
         ...statusFilter,
-        OR: [
-          { ownerId: user.id },
-          { memberships: { some: { userId: user.id } } }
-        ]
+        ...(await this.farmAccessWhere(user, options?.profileId))
       },
       orderBy: [{ displayOrder: "asc" }, { updatedAt: "desc" }]
     });
   }
 
-  async listAllForUser(user: User): Promise<Farm[]> {
+  async listAllForUser(user: User, profileId?: string | null): Promise<Farm[]> {
     return this.prisma.farm.findMany({
-      where: {
-        OR: [
-          { ownerId: user.id },
-          { memberships: { some: { userId: user.id } } }
-        ]
-      },
+      where: await this.farmAccessWhere(user, profileId),
       orderBy: [{ status: "asc" }, { displayOrder: "asc" }, { updatedAt: "desc" }]
     });
   }

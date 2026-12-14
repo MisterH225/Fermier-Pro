@@ -4,7 +4,11 @@ import {
   NotFoundException
 } from "@nestjs/common";
 import type { User } from "@prisma/client";
-import { ChatRoomKind, VetConsultationStatus } from "@prisma/client";
+import {
+  ChatRoomKind,
+  ProfileType,
+  VetConsultationStatus
+} from "@prisma/client";
 import { AUDIT_ACTION } from "../common/audit.constants";
 import { AuditService } from "../common/audit.service";
 import { FarmAccessService } from "../common/farm-access.service";
@@ -245,7 +249,8 @@ export class VetConsultationsService {
         compositionId: composition.id,
         roomId: room.id,
         consultationId
-      }
+      },
+      ProfileType.producer
     );
   }
 

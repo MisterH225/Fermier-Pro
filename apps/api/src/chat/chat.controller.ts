@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   Param,
   Post,
   Query,
@@ -35,9 +36,17 @@ export class ChatController {
     private readonly phoneSecurity: ChatPhoneSecurityService
   ) {}
 
+  /** Salons du profil actif (`X-Profile-Id`) ; tous sans en-tête. */
   @Get("rooms")
-  listRooms(@CurrentUser() user: User) {
-    return this.chat.listRooms(user);
+  async listRooms(
+    @CurrentUser() user: User,
+    @Headers("x-profile-id") profileId?: string
+  ) {
+    const id = profileId?.trim();
+    const profile = id
+      ? await this.chat.findOwnProfile(user.id, id)
+      : null;
+    return this.chat.listRooms(user, profile?.type ?? null);
   }
 
   /** Recherche d’utilisateurs pour conversation directe (nom ou e-mail). */

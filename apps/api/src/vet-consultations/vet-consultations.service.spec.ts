@@ -118,7 +118,8 @@ describe("VetConsultationsService.update — annulation composition", () => {
         farmId,
         roomId: "room-1",
         consultationId
-      })
+      }),
+      "producer"
     );
   });
 

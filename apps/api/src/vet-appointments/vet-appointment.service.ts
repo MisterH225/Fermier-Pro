@@ -16,6 +16,7 @@ import {
   MembershipRole,
   MarketplacePaymentMethod,
   Prisma,
+  ProfileType,
   VetAppointmentFundMovementKind,
   VetAppointmentStatus,
   VetVerificationStatus
@@ -93,9 +94,10 @@ export class VetAppointmentService {
     userId: string,
     title: string,
     body: string,
-    data: Record<string, string>
+    data: Record<string, string>,
+    profileType: ProfileType
   ): Promise<void> {
-    await this.userNotifications.notify(userId, title, body, data);
+    await this.userNotifications.notify(userId, title, body, data, profileType);
   }
 
   private async commissionRate(): Promise<number> {
@@ -467,7 +469,8 @@ export class VetAppointmentService {
         type: "vet_appointment_proposed",
         appointmentId: row.id,
         farmId
-      }
+      },
+      ProfileType.producer
     );
 
     await this.audit.record({
@@ -650,7 +653,8 @@ export class VetAppointmentService {
         type: "vet_appointment_refused_by_producer",
         appointmentId,
         farmId: updated.farmId
-      }
+      },
+      ProfileType.veterinarian
     );
 
     return this.mapRow(updated);
@@ -1109,7 +1113,8 @@ export class VetAppointmentService {
         notifyUserId,
         "Visite terminée",
         `Visite clôturée par ${actorLabel}. Aucun règlement.`,
-        { type: "vet_appointment_completed", appointmentId }
+        { type: "vet_appointment_completed", appointmentId },
+        isProducer ? ProfileType.veterinarian : ProfileType.producer
       );
 
       return {
@@ -1445,7 +1450,8 @@ export class VetAppointmentService {
         appointmentId,
         farmId: row.farmId,
         healthRecordId: updated.farmHealthRecordId ?? ""
-      }
+      },
+      ProfileType.producer
     );
 
     return this.mapRow(updated);
@@ -1531,7 +1537,8 @@ export class VetAppointmentService {
       row.vetUserId,
       "RDV annulé",
       `${producer.fullName?.trim() || "Le producteur"} a annulé.${refundMsg}${reasonMsg}`,
-      { type: "vet_appointment_cancelled_producer", appointmentId }
+      { type: "vet_appointment_cancelled_producer", appointmentId },
+      ProfileType.veterinarian
     );
 
     await this.audit.record({
@@ -1620,7 +1627,8 @@ export class VetAppointmentService {
       row.producerUserId,
       "RDV annulé",
       `Dr ${vetName} a annulé votre RDV.${refundMsg}${reasonMsg}`,
-      { type: "vet_appointment_cancelled_vet", appointmentId }
+      { type: "vet_appointment_cancelled_vet", appointmentId },
+      ProfileType.producer
     );
 
     await this.audit.record({

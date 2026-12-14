@@ -131,7 +131,8 @@ describe("VetAppointmentService.confirmServiceCompletion", () => {
       "vet-1",
       "Visite terminée",
       expect.stringContaining("Aucun règlement"),
-      expect.objectContaining({ type: "vet_appointment_completed" })
+      expect.objectContaining({ type: "vet_appointment_completed" }),
+      "veterinarian"
     );
   });
 
@@ -150,7 +151,8 @@ describe("VetAppointmentService.confirmServiceCompletion", () => {
       "producer-1",
       "Visite terminée",
       expect.any(String),
-      expect.objectContaining({ type: "vet_appointment_completed" })
+      expect.objectContaining({ type: "vet_appointment_completed" }),
+      "producer"
     );
   });
 
@@ -212,7 +214,8 @@ describe("VetAppointmentService.confirmServiceCompletion", () => {
       "vet-1",
       "Visite terminée",
       expect.stringContaining("Aucun règlement"),
-      expect.objectContaining({ type: "vet_appointment_completed" })
+      expect.objectContaining({ type: "vet_appointment_completed" }),
+      "veterinarian"
     );
   });
 

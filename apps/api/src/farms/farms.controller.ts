@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -47,18 +48,23 @@ export class FarmsController {
     return this.farms.create(user, dto);
   }
 
+  /** Fermes visibles depuis le profil actif (`X-Profile-Id`), toutes sans en-tête. */
   @Get()
   list(
     @CurrentUser() user: User,
-    @Query("includeArchived") includeArchivedRaw?: string
+    @Query("includeArchived") includeArchivedRaw?: string,
+    @Headers("x-profile-id") profileId?: string
   ) {
     const includeArchived = includeArchivedRaw === "true";
-    return this.farms.listForUser(user, { includeArchived });
+    return this.farms.listForUser(user, { includeArchived, profileId });
   }
 
   @Get("all")
-  listAll(@CurrentUser() user: User) {
-    return this.farms.listAllForUser(user);
+  listAll(
+    @CurrentUser() user: User,
+    @Headers("x-profile-id") profileId?: string
+  ) {
+    return this.farms.listAllForUser(user, profileId);
   }
 
   @Post(":farmId/transfer-ownership")

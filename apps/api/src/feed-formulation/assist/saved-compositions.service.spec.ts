@@ -360,7 +360,8 @@ describe("SavedCompositionsService", () => {
       "prod-1",
       expect.any(String),
       expect.any(String),
-      expect.objectContaining({ type: "feed_composition_adjustment" })
+      expect.objectContaining({ type: "feed_composition_adjustment" }),
+      "producer"
     );
   });
 
@@ -490,7 +491,8 @@ describe("SavedCompositionsService", () => {
       "vet-1",
       expect.any(String),
       expect.any(String),
-      expect.objectContaining({ type: "feed_composition_vet_review" })
+      expect.objectContaining({ type: "feed_composition_vet_review" }),
+      "veterinarian"
     );
   });
 
@@ -571,7 +573,8 @@ describe("SavedCompositionsService", () => {
       expect.any(String),
       expect.objectContaining({
         type: "feed_composition_adjustment_rejected"
-      })
+      }),
+      "veterinarian"
     );
   });
 

@@ -4,12 +4,12 @@ import { fetchMyUserNotifications } from "../lib/api";
 import { useSession } from "../context/SessionContext";
 
 export function useUserNotificationsInbox(enabled = true) {
-  const { accessToken } = useSession();
+  const { accessToken, activeProfileId } = useSession();
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey: ["auth.me.userNotifications"],
-    queryFn: () => fetchMyUserNotifications(accessToken!),
+    queryKey: ["auth.me.userNotifications", activeProfileId],
+    queryFn: () => fetchMyUserNotifications(accessToken!, activeProfileId),
     enabled: Boolean(enabled && accessToken),
     refetchOnWindowFocus: true
   });

@@ -4,9 +4,10 @@ import {
   Injectable,
   NotFoundException
 } from "@nestjs/common";
-import type { Prisma, User } from "@prisma/client";
+import type { MembershipRole, Prisma, ProfileType, User } from "@prisma/client";
 import { ChatRoomKind } from "@prisma/client";
 import { FarmAccessService } from "../common/farm-access.service";
+import { chatRoomProfileTypes } from "../common/profile-scope";
 import { PrismaService } from "../prisma/prisma.service";
 import { PushNotificationsService } from "../push-notifications/push-notifications.service";
 import {
@@ -397,14 +398,30 @@ export class ChatService {
     return this.loadRoomForUser(user.id, room.id);
   }
 
-  async listRooms(user: User) {
-    const memberships = await this.prisma.chatRoomMember.findMany({
+  /**
+   * Salons de l'utilisateur. Avec un profil actif, seuls les salons qui
+   * relèvent de ce profil sont renvoyés (les discussions directes sans
+   * contexte restent visibles partout).
+   */
+  async listRooms(user: User, profileType?: ProfileType | null) {
+    const allMemberships = await this.prisma.chatRoomMember.findMany({
       where: { userId: user.id },
       include: {
         room: { include: ROOM_LIST_INCLUDE }
       },
       orderBy: { joinedAt: "desc" }
     });
+
+    const visibleRoomIds = profileType
+      ? await this.roomIdsVisibleForProfile(
+          user.id,
+          allMemberships.map((m) => m.roomId),
+          profileType
+        )
+      : null;
+    const memberships = visibleRoomIds
+      ? allMemberships.filter((m) => visibleRoomIds.has(m.roomId))
+      : allMemberships;
 
     const mapped = await Promise.all(
       memberships.map(async (m) => {
@@ -426,6 +443,87 @@ export class ChatService {
         : 0;
       return tb - ta;
     });
+  }
+
+  /** Profil appartenant à l'utilisateur, ou null (en-tête absent ou étranger). */
+  findOwnProfile(userId: string, profileId: string) {
+    return this.prisma.profile.findFirst({
+      where: { id: profileId, userId },
+      select: { type: true }
+    });
+  }
+
+  private async roomIdsVisibleForProfile(
+    userId: string,
+    roomIds: string[],
+    profileType: ProfileType
+  ): Promise<Set<string>> {
+    if (roomIds.length === 0) {
+      return new Set();
+    }
+    const rooms = await this.prisma.chatRoom.findMany({
+      where: { id: { in: roomIds } },
+      select: {
+        id: true,
+        kind: true,
+        farmId: true,
+        marketplaceListing: { select: { sellerUserId: true, farmId: true } },
+        merchantProduct: {
+          select: {
+            shop: { select: { merchantProfile: { select: { userId: true } } } }
+          }
+        },
+        savedComposition: { select: { createdByUserId: true } },
+        vetConsultation: { select: { openedByUserId: true } }
+      }
+    });
+    const farmIds = [
+      ...new Set(rooms.map((r) => r.farmId).filter((id): id is string => !!id))
+    ];
+    const farms = farmIds.length
+      ? await this.prisma.farm.findMany({
+          where: { id: { in: farmIds } },
+          select: {
+            id: true,
+            ownerId: true,
+            memberships: { where: { userId }, select: { role: true } }
+          }
+        })
+      : [];
+    const farmRelation = new Map<
+      string,
+      { isOwner: boolean; roles: MembershipRole[] }
+    >(
+      farms.map((f) => [
+        f.id,
+        {
+          isOwner: f.ownerId === userId,
+          roles: f.memberships.map((m) => m.role)
+        }
+      ])
+    );
+
+    const visible = new Set<string>();
+    for (const r of rooms) {
+      const types = chatRoomProfileTypes(
+        {
+          kind: r.kind,
+          farm: r.farmId ? farmRelation.get(r.farmId) ?? null : null,
+          marketplaceListing: r.marketplaceListing,
+          merchantProductOwnerUserId:
+            r.merchantProduct?.shop.merchantProfile.userId ?? null,
+          savedCompositionCreatorUserId:
+            r.savedComposition?.createdByUserId ?? null,
+          vetConsultationOpenedByUserId:
+            r.vetConsultation?.openedByUserId ?? null
+        },
+        userId
+      );
+      if (types === null || types.includes(profileType)) {
+        visible.add(r.id);
+      }
+    }
+    return visible;
   }
 
   async getRoom(user: User, roomId: string) {

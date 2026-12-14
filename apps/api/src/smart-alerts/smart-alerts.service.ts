@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import type { User } from "@prisma/client";
-import { Prisma } from "@prisma/client";
+import { MembershipRole, Prisma, ProfileType } from "@prisma/client";
 import { FarmAccessService } from "../common/farm-access.service";
 import { PushNotificationsService } from "../push-notifications/push-notifications.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { profileTypeForFarmRelation } from "../common/profile-scope";
 import { UserNotificationsService } from "../user-notifications/user-notifications.service";
 import type {
   ComputedSmartAlert,
@@ -112,7 +113,7 @@ export class SmartAlertsService {
 
   private async resolveFarmNotifyUserIds(farm: {
     ownerId: string;
-    memberships: { userId: string }[];
+    memberships: { userId: string; role?: MembershipRole }[];
   }): Promise<string[]> {
     const ids = new Set<string>([farm.ownerId]);
     for (const m of farm.memberships) {
@@ -121,12 +122,35 @@ export class SmartAlertsService {
     return [...ids];
   }
 
+  /** Destinataires de la cloche avec le profil par lequel ils voient la ferme. */
+  private resolveFarmNotifyRecipients(farm: {
+    ownerId: string;
+    memberships: { userId: string; role?: MembershipRole }[];
+  }): { userId: string; profileType: ProfileType }[] {
+    const rolesByUser = new Map<string, MembershipRole[]>();
+    for (const m of farm.memberships) {
+      const roles = rolesByUser.get(m.userId) ?? [];
+      if (m.role) {
+        roles.push(m.role);
+      }
+      rolesByUser.set(m.userId, roles);
+    }
+    const ids = new Set<string>([farm.ownerId, ...rolesByUser.keys()]);
+    return [...ids].map((userId) => ({
+      userId,
+      profileType: profileTypeForFarmRelation(
+        userId === farm.ownerId,
+        rolesByUser.get(userId) ?? []
+      )
+    }));
+  }
+
   private async notifyMarketAlertPush(
     farm: {
       id: string;
       name: string;
       ownerId: string;
-      memberships: { userId: string }[];
+      memberships: { userId: string; role?: MembershipRole }[];
     },
     draft: ComputedSmartAlert
   ): Promise<void> {
@@ -159,7 +183,7 @@ export class SmartAlertsService {
       id: string;
       name: string;
       ownerId: string;
-      memberships: { userId: string }[];
+      memberships: { userId: string; role?: MembershipRole }[];
     },
     draft: ComputedSmartAlert
   ): Promise<void> {
@@ -169,7 +193,7 @@ export class SmartAlertsService {
     if (settings?.pushFinance === false) {
       return;
     }
-    const userIds = await this.resolveFarmNotifyUserIds(farm);
+    const recipients = this.resolveFarmNotifyRecipients(farm);
     const params = this.buildActionParams(draft, farm.id, farm.name);
     const sanitized = this.sanitizeActionParams(params) ?? {};
     const payload: Record<string, string> = {
@@ -180,9 +204,9 @@ export class SmartAlertsService {
       farmId: farm.id,
       params: JSON.stringify(sanitized)
     };
-    for (const userId of userIds) {
+    for (const { userId, profileType } of recipients) {
       void this.userNotifications
-        .notify(userId, draft.title, draft.message, payload)
+        .notify(userId, draft.title, draft.message, payload, profileType)
         .catch(() => undefined);
     }
   }
@@ -223,7 +247,7 @@ export class SmartAlertsService {
         id: true,
         name: true,
         ownerId: true,
-        memberships: { select: { userId: true } }
+        memberships: { select: { userId: true, role: true } }
       }
     });
     if (!farm) {
@@ -297,7 +321,7 @@ export class SmartAlertsService {
         id: true,
         name: true,
         ownerId: true,
-        memberships: { select: { userId: true } }
+        memberships: { select: { userId: true, role: true } }
       }
     });
 
