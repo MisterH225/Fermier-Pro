@@ -279,23 +279,27 @@ export type UserNotificationsListDto = {
   items: UserNotificationDto[];
 };
 
-/** GET /api/v1/auth/me/notifications — inbox in-app (tous profils). */
+/** GET /api/v1/auth/me/notifications — inbox in-app du profil actif. */
 export function fetchMyUserNotifications(
-  accessToken: string
+  accessToken: string,
+  activeProfileId?: string | null
 ): Promise<UserNotificationsListDto> {
   return apiGetJson<UserNotificationsListDto>(
     "/auth/me/notifications",
-    accessToken
+    accessToken,
+    activeProfileId
   );
 }
 
-/** GET /api/v1/auth/me/notifications/unread-count — badge cloche. */
+/** GET /api/v1/auth/me/notifications/unread-count — badge cloche du profil actif. */
 export function fetchMyUserNotificationsUnreadCount(
-  accessToken: string
+  accessToken: string,
+  activeProfileId?: string | null
 ): Promise<{ count: number }> {
   return apiGetJson<{ count: number }>(
     "/auth/me/notifications/unread-count",
-    accessToken
+    accessToken,
+    activeProfileId
   );
 }
 

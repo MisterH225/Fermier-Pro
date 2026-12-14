@@ -14,7 +14,8 @@ import {
   MerchantOrderDisputeStatus,
   MerchantOrderStatus,
   MerchantProductStatus,
-  Prisma
+  Prisma,
+  ProfileType
 } from "@prisma/client";
 import { ChatService } from "../chat/chat.service";
 import { FeatureFlagService } from "../config-client/feature-flags.service";
@@ -151,7 +152,8 @@ export class MerchantOrdersService {
       order.buyerUserId,
       "Commande confirmée",
       `Le commerçant a accepté ${productLabel}`,
-      { type: "merchant_order_confirmed", orderId: order.id }
+      { type: "merchant_order_confirmed", orderId: order.id },
+      ProfileType.buyer
     );
     try {
       const room = await this.chat.ensureDirectRoom(
@@ -206,7 +208,8 @@ export class MerchantOrdersService {
       order.buyerUserId,
       "Commande refusée",
       `Commande refusée — remboursement en cours`,
-      { type: "merchant_order_rejected", orderId: order.id }
+      { type: "merchant_order_rejected", orderId: order.id },
+      ProfileType.buyer
     );
     return updated;
   }
@@ -229,7 +232,8 @@ export class MerchantOrdersService {
       order.buyerUserId,
       "Livraison en cours",
       `Votre commande est en livraison`,
-      { type: "merchant_order_shipping", orderId: order.id }
+      { type: "merchant_order_shipping", orderId: order.id },
+      ProfileType.buyer
     );
     return updated;
   }
@@ -252,7 +256,8 @@ export class MerchantOrdersService {
       order.buyerUserId,
       "Commande livrée",
       `Confirmez la réception de votre commande`,
-      { type: "merchant_order_delivered", orderId: order.id }
+      { type: "merchant_order_delivered", orderId: order.id },
+      ProfileType.buyer
     );
     return updated;
   }
@@ -312,7 +317,8 @@ export class MerchantOrdersService {
       counterpartId,
       "Litige boutique",
       `Un litige a été ouvert pour la commande`,
-      { type: "merchant_order_dispute", orderId: order.id }
+      { type: "merchant_order_dispute", orderId: order.id },
+      counterpartId === order.buyerUserId ? ProfileType.buyer : ProfileType.merchant
     );
 
     return this.serializeOrder(updated);
@@ -378,13 +384,15 @@ export class MerchantOrdersService {
       order.buyerUserId,
       "Litige résolu",
       "Le commerçant a accepté la reprise — remboursement effectué",
-      { type: "merchant_order_dispute_resolved", orderId: order.id }
+      { type: "merchant_order_dispute_resolved", orderId: order.id },
+      ProfileType.buyer
     );
     void this.notifications.notify(
       order.sellerUserId,
       "Litige résolu",
       "Reprise acceptée — remboursement acheteur effectué",
-      { type: "merchant_order_dispute_resolved", orderId: order.id }
+      { type: "merchant_order_dispute_resolved", orderId: order.id },
+      ProfileType.merchant
     );
 
     return this.prisma.merchantOrder
@@ -450,7 +458,8 @@ export class MerchantOrdersService {
       decision === "buyer"
         ? "Litige résolu — remboursement acheteur"
         : "Litige résolu — paiement commerçant validé",
-      { type: "merchant_order_dispute_resolved", orderId: order.id }
+      { type: "merchant_order_dispute_resolved", orderId: order.id },
+      ProfileType.buyer
     );
     void this.notifications.notify(
       order.sellerUserId,
@@ -458,7 +467,8 @@ export class MerchantOrdersService {
       decision === "buyer"
         ? "Litige résolu — remboursement acheteur"
         : "Litige résolu — paiement commerçant validé",
-      { type: "merchant_order_dispute_resolved", orderId: order.id }
+      { type: "merchant_order_dispute_resolved", orderId: order.id },
+      ProfileType.merchant
     );
 
     return this.prisma.merchantOrder
@@ -633,13 +643,15 @@ export class MerchantOrdersService {
           order.buyerUserId,
           "Commande expirée",
           "Commande auto-annulée — délai commerçant dépassé",
-          { type: "merchant_order_auto_rejected", orderId: order.id }
+          { type: "merchant_order_auto_rejected", orderId: order.id },
+          ProfileType.buyer
         );
         void this.notifications.notify(
           order.sellerUserId,
           "Commande expirée",
           "Commande non confirmée à temps — annulée",
-          { type: "merchant_order_auto_rejected", orderId: order.id }
+          { type: "merchant_order_auto_rejected", orderId: order.id },
+          ProfileType.merchant
         );
       } catch (err) {
         // continue
@@ -674,13 +686,15 @@ export class MerchantOrdersService {
           order.buyerUserId,
           "Commande clôturée",
           "Réception confirmée automatiquement — commande terminée",
-          { type: "merchant_order_auto_completed", orderId: order.id }
+          { type: "merchant_order_auto_completed", orderId: order.id },
+          ProfileType.buyer
         );
         void this.notifications.notify(
           order.sellerUserId,
           "Paiement libéré",
           "Escrow libéré — commande terminée",
-          { type: "merchant_order_auto_completed", orderId: order.id }
+          { type: "merchant_order_auto_completed", orderId: order.id },
+          ProfileType.merchant
         );
       } catch {
         // continue
@@ -1344,13 +1358,15 @@ export class MerchantOrdersService {
       order.sellerUserId,
       "Nouvelle commande",
       `Nouvelle commande — confirmez sous 24h`,
-      { type: "merchant_order_paid", orderId: order.id }
+      { type: "merchant_order_paid", orderId: order.id },
+      ProfileType.merchant
     );
     void this.notifications.notify(
       order.buyerUserId,
       "Paiement confirmé",
       `Paiement reçu — en attente de confirmation du commerçant`,
-      { type: "merchant_order_paid", orderId: order.id }
+      { type: "merchant_order_paid", orderId: order.id },
+      ProfileType.buyer
     );
 
     try {

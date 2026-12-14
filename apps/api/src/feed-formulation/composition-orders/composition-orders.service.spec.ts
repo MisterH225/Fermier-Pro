@@ -391,7 +391,8 @@ describe("CompositionOrdersService", () => {
       "mill-user",
       expect.any(String),
       expect.stringMatching(/27000/),
-      expect.objectContaining({ type: "composition_order_sent" })
+      expect.objectContaining({ type: "composition_order_sent" }),
+      "merchant"
     );
   });
 
@@ -444,7 +445,8 @@ describe("CompositionOrdersService", () => {
       "prod-1",
       expect.any(String),
       expect.stringMatching(/Production possible/),
-      expect.objectContaining({ type: "composition_order_revised" })
+      expect.objectContaining({ type: "composition_order_revised" }),
+      "producer"
     );
   });
 
@@ -549,13 +551,15 @@ describe("CompositionOrdersService", () => {
       "prod-1",
       expect.stringMatching(/sécurisé/i),
       expect.any(String),
-      expect.objectContaining({ type: "composition_order_paid" })
+      expect.objectContaining({ type: "composition_order_paid" }),
+      "producer"
     );
     expect(notifications.notify).toHaveBeenCalledWith(
       "mill-user",
       expect.any(String),
       expect.any(String),
-      expect.objectContaining({ type: "composition_order_paid_mill" })
+      expect.objectContaining({ type: "composition_order_paid_mill" }),
+      "merchant"
     );
   });
 
@@ -627,7 +631,8 @@ describe("CompositionOrdersService", () => {
       "mill-user",
       expect.stringMatching(/versé/i),
       expect.any(String),
-      expect.objectContaining({ type: "composition_order_completed_mill" })
+      expect.objectContaining({ type: "composition_order_completed_mill" }),
+      "merchant"
     );
   });
 

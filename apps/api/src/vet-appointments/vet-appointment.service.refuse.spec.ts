@@ -122,7 +122,8 @@ describe("VetAppointmentService.producerRefuse", () => {
       expect.objectContaining({
         type: "vet_appointment_refused_by_producer",
         appointmentId: "appt-1"
-      })
+      }),
+      "veterinarian"
     );
   });
 });

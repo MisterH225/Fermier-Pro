@@ -2878,7 +2878,7 @@ model AdminMessage {
   @@index([recipientUserId, isRead])
 }
 
-/// Notifications in-app user-scoped (cloche, tous profils) — ex. commandes boutique.
+/// Notifications in-app (cloche), cloisonnées par profil via `profileType`.
 model UserNotification {
   id        String    @id @default(cuid())
   userId    String
@@ -2889,12 +2889,16 @@ model UserNotification {
   body      String
   /// Payload deep link (orderId, etc.).
   data      Json?
+  /// Profil destinataire (véto, acheteur…). Null = notification de niveau compte,
+  /// ou ligne antérieure au cloisonnement (classée alors par `type`).
+  profileType ProfileType?
   isRead    Boolean   @default(false)
   createdAt DateTime  @default(now())
   readAt    DateTime?
 
   @@index([userId, createdAt])
   @@index([userId, isRead])
+  @@index([userId, profileType, isRead])
 }
 
 /// Déduplication des relances J-5 badge « Santé vérifiée » (1 notif / ferme / certificat).

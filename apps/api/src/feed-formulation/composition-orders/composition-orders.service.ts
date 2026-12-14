@@ -17,6 +17,7 @@ import {
   DeliveryStatus,
   MarketplacePaymentMethod,
   MerchantKind,
+  ProfileType,
   type CompositionOrder,
   type Prisma,
   type User
@@ -184,7 +185,8 @@ export class CompositionOrdersService {
         type: "composition_order_sent",
         compositionOrderId: created.id,
         farmId: composition.farmId
-      }
+      },
+      ProfileType.merchant
     );
 
     return this.toDto(created, {
@@ -272,7 +274,8 @@ export class CompositionOrdersService {
         productionStartEstimate: dates.productionStartEstimate.toISOString(),
         readyEstimate: dates.readyEstimate.toISOString(),
         fatRiskAlert: fatRiskAlert ? "true" : "false"
-      }
+      },
+      ProfileType.producer
     );
 
     return {
@@ -332,7 +335,8 @@ export class CompositionOrdersService {
         type: "composition_order_ready_estimate_updated",
         compositionOrderId: order.id,
         readyEstimate: ready.toISOString()
-      }
+      },
+      ProfileType.producer
     );
     return this.toDto(updated);
   }
@@ -361,7 +365,8 @@ export class CompositionOrdersService {
       millUserId,
       "Commande composition acceptée",
       "Le producteur a accepté votre devis et vos dates. En attente de paiement.",
-      { type: "composition_order_accepted", compositionOrderId: order.id }
+      { type: "composition_order_accepted", compositionOrderId: order.id },
+      ProfileType.merchant
     );
     return this.toDto(updated);
   }
@@ -588,7 +593,8 @@ export class CompositionOrdersService {
       {
         type: "composition_order_paid",
         compositionOrderId: order.id
-      }
+      },
+      ProfileType.producer
     );
     await this.notifications.notify(
       millUserId,
@@ -597,7 +603,8 @@ export class CompositionOrdersService {
       {
         type: "composition_order_paid_mill",
         compositionOrderId: order.id
-      }
+      },
+      ProfileType.merchant
     );
     return this.toDto(updated);
   }
@@ -626,7 +633,8 @@ export class CompositionOrdersService {
       {
         type: "composition_order_in_production",
         compositionOrderId: order.id
-      }
+      },
+      ProfileType.producer
     );
     return this.toDto(updated);
   }
@@ -661,7 +669,8 @@ export class CompositionOrdersService {
         type: "composition_order_ready",
         compositionOrderId: order.id,
         readyActual: now.toISOString()
-      }
+      },
+      ProfileType.producer
     );
     return this.toDto(updated);
   }
@@ -735,7 +744,8 @@ export class CompositionOrdersService {
       {
         type: "composition_order_out_for_delivery",
         compositionOrderId: order.id
-      }
+      },
+      ProfileType.producer
     );
     return this.toDto(updated, {
       delivery: this.serializeDelivery(updated.delivery)
@@ -802,7 +812,8 @@ export class CompositionOrdersService {
         type: "composition_order_delivered",
         compositionOrderId: order.id,
         deliveredAt: now.toISOString()
-      }
+      },
+      ProfileType.producer
     );
     const fresh = await this.prisma.compositionOrder.findUniqueOrThrow({
       where: { id: order.id },
@@ -902,7 +913,8 @@ export class CompositionOrdersService {
       millUserId,
       "Litige composition",
       "Le producteur a signalé un problème sur la commande.",
-      { type: "composition_order_dispute", compositionOrderId: order.id }
+      { type: "composition_order_dispute", compositionOrderId: order.id },
+      ProfileType.merchant
     );
     return this.toDto(updated, {
       delivery: this.serializeDelivery(updated.delivery),
@@ -1011,13 +1023,15 @@ export class CompositionOrdersService {
       order.producerUserId,
       "Litige résolu",
       "Litige résolu — remboursement producteur.",
-      { type: "composition_order_dispute_resolved", compositionOrderId: order.id }
+      { type: "composition_order_dispute_resolved", compositionOrderId: order.id },
+      ProfileType.producer
     );
     await this.notifications.notify(
       millUserId,
       "Litige résolu",
       "Litige résolu — remboursement producteur.",
-      { type: "composition_order_dispute_resolved", compositionOrderId: order.id }
+      { type: "composition_order_dispute_resolved", compositionOrderId: order.id },
+      ProfileType.merchant
     );
     return this.toDto(refunded);
   }
@@ -1379,13 +1393,15 @@ export class CompositionOrdersService {
       producerUserId,
       "Commande terminée",
       "Votre commande composition est terminée.",
-      { type: "composition_order_completed", compositionOrderId: orderId }
+      { type: "composition_order_completed", compositionOrderId: orderId },
+      ProfileType.producer
     );
     await this.notifications.notify(
       millUserId,
       "Paiement versé",
       "Le paiement de la commande composition a été versé sur votre portefeuille.",
-      { type: "composition_order_completed_mill", compositionOrderId: orderId }
+      { type: "composition_order_completed_mill", compositionOrderId: orderId },
+      ProfileType.merchant
     );
   }
 

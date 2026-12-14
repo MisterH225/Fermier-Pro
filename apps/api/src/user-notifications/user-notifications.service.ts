@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import type { Prisma, User } from "@prisma/client";
+import type { Prisma, ProfileType, User } from "@prisma/client";
 import { PushNotificationsService } from "../push-notifications/push-notifications.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { userNotificationWhereForProfile } from "../common/profile-scope";
 
 @Injectable()
 export class UserNotificationsService {
@@ -13,12 +14,15 @@ export class UserNotificationsService {
   /**
    * Persiste une notification in-app (cloche) et envoie le push Expo associé.
    * `data.type` est requis pour le deep link mobile.
+   * `profileType` : profil destinataire (la cloche ne l'affiche que sur ce
+   * profil). `null` = notification de niveau compte, visible sur tous.
    */
   async notify(
     userId: string,
     title: string,
     body: string,
-    data: Record<string, string>
+    data: Record<string, string>,
+    profileType: ProfileType | null = null
   ): Promise<void> {
     const type = (data.type ?? "generic").trim() || "generic";
     await this.prisma.userNotification.create({
@@ -27,26 +31,39 @@ export class UserNotificationsService {
         type,
         title,
         body,
-        data: data as Prisma.InputJsonValue
+        data: data as Prisma.InputJsonValue,
+        profileType
       }
     });
     void this.push.sendToUser(userId, title, body, data);
   }
 
-  async countUnread(userId: string): Promise<{ count: number }> {
+  async countUnread(
+    userId: string,
+    profileType?: ProfileType | null
+  ): Promise<{ count: number }> {
     const count = await this.prisma.userNotification.count({
-      where: { userId, isRead: false }
+      where: {
+        ...userNotificationWhereForProfile(userId, profileType),
+        isRead: false
+      }
     });
     return { count };
   }
 
-  async listForUser(user: User, skip = 0, take = 50) {
+  async listForUser(
+    user: User,
+    skip = 0,
+    take = 50,
+    profileType?: ProfileType | null
+  ) {
     const safeTake = Math.min(100, Math.max(1, take));
     const safeSkip = Math.max(0, skip);
+    const where = userNotificationWhereForProfile(user.id, profileType);
     const [total, rows] = await Promise.all([
-      this.prisma.userNotification.count({ where: { userId: user.id } }),
+      this.prisma.userNotification.count({ where }),
       this.prisma.userNotification.findMany({
-        where: { userId: user.id },
+        where,
         orderBy: { createdAt: "desc" },
         skip: safeSkip,
         take: safeTake

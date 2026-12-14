@@ -6,13 +6,14 @@ import {
 } from "../lib/api";
 import { useSession } from "../context/SessionContext";
 
-/** Badge unifié : notifs user + messages admin + alertes critiques ferme. */
+/** Badge unifié : notifs du profil actif + messages admin + alertes critiques ferme. */
 export function useNotificationsBadgeCount(farmId?: string | null) {
   const { accessToken, activeProfileId } = useSession();
 
   const userQ = useQuery({
-    queryKey: ["auth.me.userNotifications.unreadCount"],
-    queryFn: () => fetchMyUserNotificationsUnreadCount(accessToken!),
+    queryKey: ["auth.me.userNotifications.unreadCount", activeProfileId],
+    queryFn: () =>
+      fetchMyUserNotificationsUnreadCount(accessToken!, activeProfileId),
     enabled: Boolean(accessToken),
     refetchInterval: 60_000,
     refetchOnWindowFocus: true

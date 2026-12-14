@@ -132,21 +132,29 @@ export class AuthController {
 
   @Get("me/notifications/unread-count")
   @UseGuards(SupabaseJwtGuard, OptionalActiveProfileGuard)
-  async myNotificationsUnreadCount(@CurrentUser() user: User) {
-    return this.userNotifications.countUnread(user.id);
+  async myNotificationsUnreadCount(
+    @CurrentUser() user: User,
+    @Req() req: Request
+  ) {
+    return this.userNotifications.countUnread(
+      user.id,
+      req.activeProfile?.type
+    );
   }
 
   @Get("me/notifications")
   @UseGuards(SupabaseJwtGuard, OptionalActiveProfileGuard)
   async myNotifications(
     @CurrentUser() user: User,
+    @Req() req: Request,
     @Query("skip") skip?: string,
     @Query("take") take?: string
   ) {
     return this.userNotifications.listForUser(
       user,
       skip ? Number.parseInt(skip, 10) : undefined,
-      take ? Number.parseInt(take, 10) : undefined
+      take ? Number.parseInt(take, 10) : undefined,
+      req.activeProfile?.type
     );
   }
 

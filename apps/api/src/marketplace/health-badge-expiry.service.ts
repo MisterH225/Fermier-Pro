@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import {
   ListingStatus,
   Prisma,
+  ProfileType,
   VetAppointmentStatus,
   VetVerificationStatus
 } from "@prisma/client";
@@ -164,7 +165,8 @@ export class HealthBadgeExpiryService {
           type: "health_badge_expiry_producer",
           farmId,
           farmName: meta.farmName
-        }
+        },
+        ProfileType.producer
       );
       result.producerNotifications += 1;
       result.farmsNotified += 1;
@@ -189,7 +191,8 @@ export class HealthBadgeExpiryService {
         {
           type: "health_badge_expiry_vet",
           count: String(count)
-        }
+        },
+        ProfileType.veterinarian
       );
       result.vetNotifications += 1;
     }

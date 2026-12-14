@@ -8,6 +8,7 @@ import {
   MembershipRole,
   Prisma,
   ProductionStage,
+  ProfileType,
   type SavedComposition,
   type User
 } from "@prisma/client";
@@ -265,7 +266,8 @@ export class SavedCompositionsService {
         roomId: room.id,
         consultationId: consultation.id,
         stage: row.stage
-      }
+      },
+      ProfileType.veterinarian
     );
 
     return {
@@ -350,7 +352,8 @@ export class SavedCompositionsService {
         compositionId: row.id,
         decision: dto.decision,
         ...(roomId ? { roomId } : {})
-      }
+      },
+      ProfileType.producer
     );
 
     return this.toDtoWithLinks(updated);
@@ -470,7 +473,8 @@ export class SavedCompositionsService {
         roomId,
         messageId: msg.id,
         proposalId: proposal.id
-      }
+      },
+      ProfileType.producer
     );
 
     return {
@@ -591,7 +595,8 @@ export class SavedCompositionsService {
             compositionId: row.id,
             roomId,
             proposalId: proposal.id
-          }
+          },
+          ProfileType.veterinarian
         );
       }
     }
@@ -644,7 +649,8 @@ export class SavedCompositionsService {
         compositionId: row.id,
         proposalId: proposal.id,
         ...(roomId ? { roomId } : {})
-      }
+      },
+      ProfileType.veterinarian
     );
 
     return { proposalId: proposal.id, status: "rejected" as const };
