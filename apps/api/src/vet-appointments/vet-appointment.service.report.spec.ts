@@ -146,7 +146,8 @@ describe("VetAppointmentService.submitVisitReport", () => {
       "producer-1",
       "Rapport de visite disponible",
       expect.stringContaining("Santé"),
-      expect.objectContaining({ type: "vet_appointment_report_submitted" })
+      expect.objectContaining({ type: "vet_appointment_report_submitted" }),
+      "producer"
     );
   });
 

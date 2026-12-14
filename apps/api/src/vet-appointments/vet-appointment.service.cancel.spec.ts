@@ -158,7 +158,8 @@ describe("VetAppointmentService.cancel", () => {
       "vet-1",
       "RDV annulé",
       expect.stringContaining("Motif : Empêchement familial"),
-      expect.objectContaining({ type: "vet_appointment_cancelled_producer" })
+      expect.objectContaining({ type: "vet_appointment_cancelled_producer" }),
+      "veterinarian"
     );
     expect(auditRecord).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -236,7 +237,8 @@ describe("VetAppointmentService.cancel", () => {
       "producer-1",
       "RDV annulé",
       expect.stringContaining("Motif : Urgence clinique"),
-      expect.objectContaining({ type: "vet_appointment_cancelled_vet" })
+      expect.objectContaining({ type: "vet_appointment_cancelled_vet" }),
+      "producer"
     );
   });
 
@@ -262,7 +264,8 @@ describe("VetAppointmentService.cancel", () => {
       "vet-1",
       "RDV annulé",
       expect.stringContaining("Motif : Changement de planning"),
-      expect.any(Object)
+      expect.any(Object),
+      "veterinarian"
     );
   });
 });
