@@ -3,7 +3,8 @@ import {
   Injectable,
   NotFoundException
 } from "@nestjs/common";
-import { Prisma, UserWalletEntryKind } from "@prisma/client";
+import { Prisma, ProfileType, UserWalletEntryKind } from "@prisma/client";
+import { walletEntryWhereForProfile } from "../common/profile-scope";
 import {
   maskFullName,
   maskPhone,
@@ -158,7 +159,29 @@ export class UserWalletService {
     });
   }
 
-  async getSummary(userId: string): Promise<WalletSummary> {
+  /**
+   * Type du profil actif (en-tête X-Profile-Id) s'il appartient bien à
+   * l'utilisateur ; sinon null (historique complet, comportement historique).
+   */
+  async resolveOwnProfileType(
+    userId: string,
+    profileId?: string | null
+  ): Promise<ProfileType | null> {
+    const id = profileId?.trim();
+    if (!id) {
+      return null;
+    }
+    const profile = await this.prisma.profile.findFirst({
+      where: { id, userId },
+      select: { type: true }
+    });
+    return profile?.type ?? null;
+  }
+
+  async getSummary(
+    userId: string,
+    profileType?: ProfileType | null
+  ): Promise<WalletSummary> {
     const wallet = await this.ensureWallet(userId);
     const monthStart = new Date();
     monthStart.setUTCDate(1);
@@ -166,8 +189,10 @@ export class UserWalletService {
 
     const monthEntries = await this.prisma.userWalletEntry.findMany({
       where: {
-        walletId: wallet.id,
-        createdAt: { gte: monthStart }
+        AND: [
+          walletEntryWhereForProfile(wallet.id, userId, profileType),
+          { createdAt: { gte: monthStart } }
+        ]
       },
       select: { kind: true, amount: true }
     });
@@ -195,12 +220,13 @@ export class UserWalletService {
 
   async listEntries(
     userId: string,
-    opts?: { limit?: number; cursor?: string }
+    opts?: { limit?: number; cursor?: string },
+    profileType?: ProfileType | null
   ): Promise<{ entries: WalletEntryDto[]; nextCursor: string | null }> {
     const wallet = await this.ensureWallet(userId);
     const limit = Math.min(opts?.limit ?? 50, 100);
     const rows = await this.prisma.userWalletEntry.findMany({
-      where: { walletId: wallet.id },
+      where: walletEntryWhereForProfile(wallet.id, userId, profileType),
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: limit + 1,
       ...(opts?.cursor

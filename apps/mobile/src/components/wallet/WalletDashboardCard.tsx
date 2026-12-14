@@ -54,15 +54,15 @@ export function WalletDashboardCard({
   const { t } = useTranslation();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { accessToken, clientFeatures } = useSession();
+  const { accessToken, activeProfileId, clientFeatures } = useSession();
   const palette = useRolePalette();
   const accent = palette.primary;
   const [balanceHidden, setBalanceHidden] = useState(false);
   const walletEnabled = clientFeatures.wallet;
 
   const walletQ = useQuery({
-    queryKey: ["userWallet"],
-    queryFn: () => fetchUserWallet(accessToken!),
+    queryKey: ["userWallet", activeProfileId],
+    queryFn: () => fetchUserWallet(accessToken!, activeProfileId),
     enabled: Boolean(accessToken) && walletEnabled
   });
 

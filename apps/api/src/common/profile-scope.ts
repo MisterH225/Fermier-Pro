@@ -182,3 +182,76 @@ export function chatRoomProfileTypes(
   }
   return null;
 }
+
+/**
+ * Cloisonnement de l'historique du portefeuille par profil.
+ *
+ * Le solde reste unique par compte ; seul l'historique est filtré. Chaque
+ * mouvement est classé à la lecture à partir de son contexte (aucune donnée
+ * écrite) :
+ * - abonnement Premium producteur → producteur ; commerçant → commerçant ;
+ * - RDV véto : côté vétérinaire → vétérinaire, côté éleveur → producteur ;
+ * - commande moulin : côté moulin → commerçant, côté éleveur → producteur ;
+ * - commande boutique : acheteur → acheteur, vendeur → commerçant ;
+ * - vente marketplace : vendeur → producteur, acheteur → acheteur ;
+ * - mouvement sans contexte (recharge, retrait, transfert, ajustement et
+ *   leurs frais) → niveau compte, visible sur tous les profils.
+ */
+const PRODUCER_SUBSCRIPTION_KEY_PREFIX = "producer-subscription:";
+const MERCHANT_SUBSCRIPTION_KEY_PREFIX = "merchant-subscription:";
+
+function accountLevelWalletEntryWhere(): Prisma.UserWalletEntryWhereInput {
+  return {
+    transactionId: null,
+    merchantOrderId: null,
+    vetAppointmentId: null,
+    compositionOrderId: null,
+    NOT: [
+      { idempotencyKey: { startsWith: PRODUCER_SUBSCRIPTION_KEY_PREFIX } },
+      { idempotencyKey: { startsWith: MERCHANT_SUBSCRIPTION_KEY_PREFIX } }
+    ]
+  };
+}
+
+export function walletEntryWhereForProfile(
+  walletId: string,
+  userId: string,
+  profileType?: ProfileType | null
+): Prisma.UserWalletEntryWhereInput {
+  if (!profileType) {
+    return { walletId };
+  }
+  const scoped: Prisma.UserWalletEntryWhereInput[] = [
+    accountLevelWalletEntryWhere()
+  ];
+  switch (profileType) {
+    case P.producer:
+      scoped.push(
+        { idempotencyKey: { startsWith: PRODUCER_SUBSCRIPTION_KEY_PREFIX } },
+        { vetAppointment: { is: { producerUserId: userId } } },
+        { compositionOrder: { is: { producerUserId: userId } } },
+        { transaction: { is: { sellerUserId: userId } } }
+      );
+      break;
+    case P.merchant:
+      scoped.push(
+        { idempotencyKey: { startsWith: MERCHANT_SUBSCRIPTION_KEY_PREFIX } },
+        { merchantOrder: { is: { sellerUserId: userId } } },
+        { compositionOrder: { is: { millProfile: { is: { userId } } } } }
+      );
+      break;
+    case P.buyer:
+      scoped.push(
+        { merchantOrder: { is: { buyerUserId: userId } } },
+        { transaction: { is: { buyerUserId: userId } } }
+      );
+      break;
+    case P.veterinarian:
+      scoped.push({ vetAppointment: { is: { vetUserId: userId } } });
+      break;
+    case P.technician:
+    default:
+      break;
+  }
+  return { walletId, OR: scoped };
+}

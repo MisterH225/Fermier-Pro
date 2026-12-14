@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Post,
+  Query,
+  UseGuards
+} from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import type { User } from "@prisma/client";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
@@ -27,21 +35,37 @@ export class WalletController {
   ) {}
 
   @Get()
-  summary(@CurrentUser() user: User) {
-    return this.wallet.getSummary(user.id);
+  async summary(
+    @CurrentUser() user: User,
+    @Headers("x-profile-id") profileId?: string
+  ) {
+    const profileType = await this.wallet.resolveOwnProfileType(
+      user.id,
+      profileId
+    );
+    return this.wallet.getSummary(user.id, profileType);
   }
 
   @Get("entries")
-  entries(
+  async entries(
     @CurrentUser() user: User,
     @Query("limit") limit?: string,
-    @Query("cursor") cursor?: string
+    @Query("cursor") cursor?: string,
+    @Headers("x-profile-id") profileId?: string
   ) {
     const parsed = limit ? Number.parseInt(limit, 10) : undefined;
-    return this.wallet.listEntries(user.id, {
-      limit: Number.isFinite(parsed) ? parsed : undefined,
-      cursor: cursor?.trim() || undefined
-    });
+    const profileType = await this.wallet.resolveOwnProfileType(
+      user.id,
+      profileId
+    );
+    return this.wallet.listEntries(
+      user.id,
+      {
+        limit: Number.isFinite(parsed) ? parsed : undefined,
+        cursor: cursor?.trim() || undefined
+      },
+      profileType
+    );
   }
 
   @Post("top-up/initiate")
@@ -113,20 +137,36 @@ export class LegacyBuyerWalletController {
   constructor(private readonly wallet: UserWalletService) {}
 
   @Get()
-  summary(@CurrentUser() user: User) {
-    return this.wallet.getSummary(user.id);
+  async summary(
+    @CurrentUser() user: User,
+    @Headers("x-profile-id") profileId?: string
+  ) {
+    const profileType = await this.wallet.resolveOwnProfileType(
+      user.id,
+      profileId
+    );
+    return this.wallet.getSummary(user.id, profileType);
   }
 
   @Get("entries")
-  entries(
+  async entries(
     @CurrentUser() user: User,
     @Query("limit") limit?: string,
-    @Query("cursor") cursor?: string
+    @Query("cursor") cursor?: string,
+    @Headers("x-profile-id") profileId?: string
   ) {
     const parsed = limit ? Number.parseInt(limit, 10) : undefined;
-    return this.wallet.listEntries(user.id, {
-      limit: Number.isFinite(parsed) ? parsed : undefined,
-      cursor: cursor?.trim() || undefined
-    });
+    const profileType = await this.wallet.resolveOwnProfileType(
+      user.id,
+      profileId
+    );
+    return this.wallet.listEntries(
+      user.id,
+      {
+        limit: Number.isFinite(parsed) ? parsed : undefined,
+        cursor: cursor?.trim() || undefined
+      },
+      profileType
+    );
   }
 }
