@@ -41,6 +41,7 @@ import {
   type MillIngredientOfferDto
 } from "../../lib/api";
 import { formatApiError } from "../../lib/apiErrors";
+import { formatMarketMoney } from "../../lib/formatMoney";
 import { canAccessMillFeatures } from "../../lib/merchantKind";
 import { hasMerchantShop } from "../../lib/merchantShop";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
@@ -316,7 +317,7 @@ export function MerchantProductsScreen() {
             {item.feedIngredientName ?? item.feedIngredientId}
           </Text>
           <Text style={styles.offerMeta}>
-            {Number(item.pricePerUnit).toLocaleString("fr-FR")} XOF ·{" "}
+            {formatMarketMoney(Number(item.pricePerUnit), "XOF")} ·{" "}
             {t("merchant.millIngredients.stockLabel", {
               qty: item.stockQuantity
             })}

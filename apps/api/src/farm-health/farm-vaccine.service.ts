@@ -353,8 +353,10 @@ export class FarmVaccineService {
       }
 
       const total = entities.length;
+      // 0 sujet concerné : pas de couverture à afficher (l'app affiche
+      // « Aucun sujet concerné »). Ne jamais renvoyer 100 % sans sujet.
       const coverageRate =
-        total > 0 ? Math.round((upToDate / total) * 100) : 100;
+        total > 0 ? Math.round((upToDate / total) * 100) : 0;
 
       items.push({
         vaccine: {

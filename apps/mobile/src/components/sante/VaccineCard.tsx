@@ -70,6 +70,7 @@ export function VaccineCard({
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const { vaccine, stats } = item;
+  const hasSubjects = stats.totalSubjects > 0;
   const barColor = coverageBarColor(stats.coverageRate);
   const badge = typeBadgeStyle(vaccine.vaccineType);
 
@@ -122,20 +123,28 @@ export function VaccineCard({
         {t("health.vaccines.statOverdue", { count: stats.overdue })} · ⏳{" "}
         {t("health.vaccines.statUpcoming", { count: stats.upcoming })}
       </Text>
-      <View style={styles.barTrack}>
-        <View
-          style={[
-            styles.barFill,
-            {
-              width: `${Math.min(100, Math.max(0, stats.coverageRate))}%`,
-              backgroundColor: barColor
-            }
-          ]}
-        />
-      </View>
-      <Text style={styles.coverageLabel}>
-        {t("health.vaccines.coverage", { rate: stats.coverageRate })}
-      </Text>
+      {hasSubjects ? (
+        <>
+          <View style={styles.barTrack}>
+            <View
+              style={[
+                styles.barFill,
+                {
+                  width: `${Math.min(100, Math.max(0, stats.coverageRate))}%`,
+                  backgroundColor: barColor
+                }
+              ]}
+            />
+          </View>
+          <Text style={styles.coverageLabel}>
+            {t("health.vaccines.coverage", { rate: stats.coverageRate })}
+          </Text>
+        </>
+      ) : (
+        <Text style={styles.coverageLabel}>
+          {t("health.vaccines.coverageNoSubjects")}
+        </Text>
+      )}
       {stats.overdue > 0 ? (
         <Pressable
           style={styles.bulkBtn}
