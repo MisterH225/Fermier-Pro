@@ -15,6 +15,7 @@ import {
 } from "../common/storage.util";
 import { ACTIVE_ESCROW_STATUSES } from "../marketplace/escrow/transaction.utils";
 import { FarmDataPurgeService } from "./farm-data-purge.service";
+import { userNotificationsForFarmWhere } from "../user-notifications/user-notifications.service";
 
 @Injectable()
 export class FarmDeletionService {
@@ -148,6 +149,11 @@ export class FarmDeletionService {
             tx,
             farmId
           );
+          // Cloche : une notification vers une ferme supprimée ouvrirait
+          // « Élément introuvable ».
+          await tx.userNotification.deleteMany({
+            where: userNotificationsForFarmWhere(farmId)
+          });
           await tx.farm.delete({ where: { id: farmId } });
         },
         { maxWait: 15_000, timeout: 120_000 }

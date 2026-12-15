@@ -121,6 +121,12 @@ export class FarmSmartAlertsController {
     return this.smartAlerts.refreshForFarm(user, farmId);
   }
 
+  @Patch("alerts/read-all")
+  @RequireFarmScopes(FARM_SCOPE.livestockRead)
+  markAllAlertsRead(@CurrentUser() user: User, @Param("farmId") farmId: string) {
+    return this.smartAlerts.markAllRead(user, farmId);
+  }
+
   @Patch("alerts/:alertId/read")
   @RequireFarmScopes(FARM_SCOPE.livestockRead)
   markAlertRead(

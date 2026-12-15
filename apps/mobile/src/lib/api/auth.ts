@@ -252,6 +252,17 @@ export function markMyAdminMessageRead(
   );
 }
 
+/** PATCH /api/v1/auth/me/admin-messages/read-all */
+export function markAllMyAdminMessagesRead(
+  accessToken: string
+): Promise<{ updated: number }> {
+  return apiPatchJson<{ updated: number }>(
+    "/auth/me/admin-messages/read-all",
+    {},
+    accessToken
+  );
+}
+
 /** DELETE /api/v1/auth/me/admin-messages/:id — supprime un message admin reçu. */
 export function deleteMyAdminMessage(
   accessToken: string,
@@ -312,6 +323,19 @@ export function markMyUserNotificationRead(
     `/auth/me/notifications/${notificationId}/read`,
     {},
     accessToken
+  );
+}
+
+/** PATCH /api/v1/auth/me/notifications/read-all — profil actif uniquement. */
+export function markAllMyUserNotificationsRead(
+  accessToken: string,
+  activeProfileId?: string | null
+): Promise<{ updated: number }> {
+  return apiPatchJson<{ updated: number }>(
+    "/auth/me/notifications/read-all",
+    {},
+    accessToken,
+    activeProfileId
   );
 }
 

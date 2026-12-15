@@ -501,6 +501,15 @@ export class SmartAlertsService {
     return { ok: true };
   }
 
+  async markAllRead(user: User, farmId: string): Promise<{ updated: number }> {
+    await this.farmAccess.requireFarmAccess(user.id, farmId);
+    const result = await this.prisma.smartAlert.updateMany({
+      where: { farmId, isRead: false },
+      data: { isRead: true, readAt: new Date() }
+    });
+    return { updated: result.count };
+  }
+
   async deleteAlert(user: User, farmId: string, alertId: string) {
     await this.farmAccess.requireFarmAccess(user.id, farmId);
     const row = await this.prisma.smartAlert.findFirst({

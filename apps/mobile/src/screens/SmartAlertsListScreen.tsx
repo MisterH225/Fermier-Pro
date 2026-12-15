@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text
@@ -20,14 +21,20 @@ import { useAdminMessagesInbox } from "../hooks/useAdminMessagesInbox";
 import { useUserNotificationsInbox } from "../hooks/useUserNotificationsInbox";
 import { useSession } from "../context/SessionContext";
 import {
+  ApiError,
   deleteFarmSmartAlert,
+  fetchFarm,
   fetchFarmSmartAlerts,
+  markAllMyAdminMessagesRead,
+  markAllMyUserNotificationsRead,
   patchFarmSmartAlertRead,
+  patchFarmSmartAlertsReadAll,
   postFarmSmartAlertsRefresh,
   type AdminMessageDto,
   type SmartAlertListItemDto,
   type UserNotificationDto
 } from "../lib/api";
+import { notificationFarmId } from "../lib/notificationFarmId";
 import { navigateFromGenericPushData } from "../services/navigation/DeepNavigationService";
 import { sortSmartAlerts } from "../services/smartAlerts/SmartAlertsEngine";
 import { rootNavigationRef } from "../lib/navigationRef";
@@ -149,9 +156,38 @@ export function SmartAlertsListScreen({ route, navigation }: Props) {
   );
 
   const onUserNotificationPress = useCallback(
-    (notification: UserNotificationDto) => {
+    async (notification: UserNotificationDto) => {
       if (!notification.isRead) {
         void markUserRead(notification.id);
+      }
+      // Ferme supprimée ou quittée : l'écran cible afficherait « Élément
+      // introuvable ». On le dit clairement et on propose d'effacer.
+      const targetFarmId = notificationFarmId(notification);
+      if (targetFarmId && accessToken) {
+        try {
+          await qc.fetchQuery({
+            queryKey: ["notificationTargetFarm", targetFarmId, activeProfileId],
+            queryFn: () => fetchFarm(accessToken, targetFarmId, activeProfileId),
+            staleTime: 60_000
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 404) {
+            Alert.alert(
+              t("smartAlerts.staleTitle"),
+              t("smartAlerts.staleFarmBody"),
+              [
+                { text: t("common.close"), style: "cancel" },
+                {
+                  text: t("smartAlerts.delete"),
+                  style: "destructive",
+                  onPress: () => void deleteUserNotification(notification.id)
+                }
+              ]
+            );
+            return;
+          }
+          // Réseau ou autre : l'écran cible gère son propre état.
+        }
       }
       const orderId =
         typeof notification.data?.orderId === "string"
@@ -178,11 +214,71 @@ export function SmartAlertsListScreen({ route, navigation }: Props) {
         : navigation;
       const navigated = navigateFromGenericPushData(navTarget, payload);
       if (!navigated) {
-        Alert.alert(t("common.error"), t("common.errors.notFound"));
+        Alert.alert(t("smartAlerts.noTargetTitle"), t("smartAlerts.noTargetBody"));
       }
     },
-    [markUserRead, navigation, t]
+    [
+      accessToken,
+      activeProfileId,
+      deleteUserNotification,
+      markUserRead,
+      navigation,
+      qc,
+      t
+    ]
   );
+
+  const unreadCounts = useMemo(
+    () => ({
+      user: userNotifications.filter((n) => !n.isRead).length,
+      admin: adminMessages.filter((m) => !m.isRead).length,
+      // Même filtre que la liste affichée (rappels dépenses = notifs user).
+      alert: (listQuery.data?.items ?? []).filter(
+        (a) =>
+          !a.isRead &&
+          !(a.ruleKey ?? "").startsWith("finance-expense-inactive:")
+      ).length
+    }),
+    [adminMessages, listQuery.data?.items, userNotifications]
+  );
+  const totalUnread =
+    unreadCounts.user + unreadCounts.admin + unreadCounts.alert;
+
+  const markAllMutation = useMutation({
+    mutationFn: async () => {
+      const calls: Promise<unknown>[] = [];
+      if (unreadCounts.user > 0) {
+        calls.push(markAllMyUserNotificationsRead(accessToken!, activeProfileId));
+      }
+      if (unreadCounts.admin > 0) {
+        calls.push(markAllMyAdminMessagesRead(accessToken!));
+      }
+      if (unreadCounts.alert > 0 && farmId) {
+        calls.push(patchFarmSmartAlertsReadAll(accessToken!, farmId, activeProfileId));
+      }
+      const results = await Promise.allSettled(calls);
+      const failed = results.find((r) => r.status === "rejected");
+      if (failed && failed.status === "rejected") {
+        throw failed.reason;
+      }
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ["auth.me.userNotifications"] });
+      void qc.invalidateQueries({
+        queryKey: ["auth.me.userNotifications.unreadCount"]
+      });
+      void qc.invalidateQueries({ queryKey: ["auth.me.adminMessages"] });
+      void qc.invalidateQueries({
+        queryKey: ["auth.me.adminMessages.unreadCount"]
+      });
+      if (farmId) {
+        void qc.invalidateQueries({ queryKey: ["smartAlerts", farmId] });
+      }
+    },
+    onError: () => {
+      Alert.alert(t("common.error"), t("smartAlerts.markAllReadFailed"));
+    }
+  });
 
   const rows = useMemo((): ListRow[] => {
     const userRows: ListRow[] = userNotifications.map((n) => ({
@@ -214,7 +310,7 @@ export function SmartAlertsListScreen({ route, navigation }: Props) {
         return (
           <UserNotificationCard
             notification={item.notification}
-            onPress={onUserNotificationPress}
+            onPress={(n) => void onUserNotificationPress(n)}
             onDelete={onDeleteUser}
           />
         );
@@ -268,6 +364,27 @@ export function SmartAlertsListScreen({ route, navigation }: Props) {
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={[styles.list, { paddingBottom: bottomInset }]}
+          ListHeaderComponent={
+            totalUnread > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => markAllMutation.mutate()}
+                disabled={markAllMutation.isPending}
+                style={({ pressed }) => [
+                  styles.markAllBtn,
+                  (pressed || markAllMutation.isPending) && styles.markAllBtnPressed
+                ]}
+              >
+                {markAllMutation.isPending ? (
+                  <ActivityIndicator size="small" color={mobileColors.accent} />
+                ) : (
+                  <Text style={styles.markAllTxt}>
+                    {t("smartAlerts.markAllRead", { count: totalUnread })}
+                  </Text>
+                )}
+              </Pressable>
+            ) : null
+          }
           refreshControl={
             <RefreshControl
               refreshing={
@@ -306,6 +423,18 @@ const styles = StyleSheet.create({
   list: {
     padding: mobileSpacing.lg,
     gap: mobileSpacing.sm
+  },
+  markAllBtn: {
+    alignSelf: "flex-end",
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: mobileSpacing.sm
+  },
+  markAllBtnPressed: { opacity: 0.6 },
+  markAllTxt: {
+    ...mobileTypography.body,
+    color: mobileColors.accent,
+    fontWeight: "600"
   },
   empty: {
     ...mobileTypography.body,
