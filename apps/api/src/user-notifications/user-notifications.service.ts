@@ -4,6 +4,21 @@ import { PushNotificationsService } from "../push-notifications/push-notificatio
 import { PrismaService } from "../prisma/prisma.service";
 import { userNotificationWhereForProfile } from "../common/profile-scope";
 
+/**
+ * Notifications rattachées à une ferme (`data.farmId`). Sert à les effacer
+ * quand la ferme disparaît ou qu'un membre la quitte : sinon la cloche ouvre
+ * un écran sur une ferme introuvable.
+ */
+export function userNotificationsForFarmWhere(
+  farmId: string,
+  userId?: string
+): Prisma.UserNotificationWhereInput {
+  return {
+    ...(userId ? { userId } : {}),
+    data: { path: ["farmId"], equals: farmId }
+  };
+}
+
 @Injectable()
 export class UserNotificationsService {
   constructor(
@@ -90,6 +105,24 @@ export class UserNotificationsService {
       data: { isRead: true, readAt: new Date() }
     });
     return this.serialize(updated);
+  }
+
+  /**
+   * « Tout marquer comme lu » : seulement les notifications visibles sur le
+   * profil actif (même cloisonnement que la liste et le badge).
+   */
+  async markAllRead(
+    userId: string,
+    profileType?: ProfileType | null
+  ): Promise<{ updated: number }> {
+    const result = await this.prisma.userNotification.updateMany({
+      where: {
+        ...userNotificationWhereForProfile(userId, profileType),
+        isRead: false
+      },
+      data: { isRead: true, readAt: new Date() }
+    });
+    return { updated: result.count };
   }
 
   async deleteForUser(userId: string, notificationId: string) {

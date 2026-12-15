@@ -12,6 +12,7 @@ import { FarmAccessService } from "../common/farm-access.service";
 import { FARM_SCOPE } from "../common/farm-scopes.constants";
 import { MemberActivityLogsService } from "../member-activity-logs/member-activity-logs.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { userNotificationsForFarmWhere } from "../user-notifications/user-notifications.service";
 import { UpdateFarmMemberDto } from "./dto/update-farm-member.dto";
 
 @Injectable()
@@ -142,6 +143,16 @@ export class FarmMembersService {
     }
 
     await this.prisma.farmMembership.delete({ where: { id: membershipId } });
+
+    // Plus d'accès à la ferme → ses notifications ouvriraient un écran vide.
+    const stillMember = await this.prisma.farmMembership.count({
+      where: { farmId, userId: row.userId }
+    });
+    if (stillMember === 0 && row.userId !== farm.ownerId) {
+      await this.prisma.userNotification.deleteMany({
+        where: userNotificationsForFarmWhere(farmId, row.userId)
+      });
+    }
 
     await this.audit.record({
       actorUserId: actor.id,

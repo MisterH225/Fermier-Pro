@@ -358,6 +358,20 @@ export function patchFarmSmartAlertRead(
   );
 }
 
+/** PATCH /farms/:farmId/alerts/read-all */
+export function patchFarmSmartAlertsReadAll(
+  accessToken: string,
+  farmId: string,
+  activeProfileId?: string | null
+): Promise<{ updated: number }> {
+  return apiPatchJson<{ updated: number }>(
+    `/farms/${farmId}/alerts/read-all`,
+    {},
+    accessToken,
+    activeProfileId
+  );
+}
+
 export function deleteFarmSmartAlert(
   accessToken: string,
   farmId: string,

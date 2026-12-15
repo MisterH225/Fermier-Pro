@@ -112,6 +112,12 @@ export class AuthController {
     );
   }
 
+  @Patch("me/admin-messages/read-all")
+  @UseGuards(SupabaseJwtGuard, OptionalActiveProfileGuard)
+  async markAllMyAdminMessagesRead(@CurrentUser() user: User) {
+    return this.adminModeration.markAllMessagesRead(user.id);
+  }
+
   @Patch("me/admin-messages/:id/read")
   @UseGuards(SupabaseJwtGuard, OptionalActiveProfileGuard)
   async markMyAdminMessageRead(
@@ -154,6 +160,18 @@ export class AuthController {
       user,
       skip ? Number.parseInt(skip, 10) : undefined,
       take ? Number.parseInt(take, 10) : undefined,
+      req.activeProfile?.type
+    );
+  }
+
+  @Patch("me/notifications/read-all")
+  @UseGuards(SupabaseJwtGuard, OptionalActiveProfileGuard)
+  async markAllMyNotificationsRead(
+    @CurrentUser() user: User,
+    @Req() req: Request
+  ) {
+    return this.userNotifications.markAllRead(
+      user.id,
       req.activeProfile?.type
     );
   }

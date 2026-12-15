@@ -748,6 +748,14 @@ export class AdminUserModerationService {
     return { ok: true };
   }
 
+  async markAllMessagesRead(recipientId: string): Promise<{ updated: number }> {
+    const result = await this.prisma.adminMessage.updateMany({
+      where: { recipientUserId: recipientId, isRead: false },
+      data: { isRead: true, readAt: new Date() }
+    });
+    return { updated: result.count };
+  }
+
   async deleteMessageForRecipient(recipientId: string, messageId: string) {
     const row = await this.prisma.adminMessage.findFirst({
       where: { id: messageId, recipientUserId: recipientId }
