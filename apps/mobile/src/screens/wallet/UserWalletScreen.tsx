@@ -64,14 +64,15 @@ export function UserWalletScreen() {
   );
 
   const walletQ = useQuery({
-    queryKey: ["userWallet"],
-    queryFn: () => fetchUserWallet(accessToken!),
+    queryKey: ["userWallet", activeProfileId],
+    queryFn: () => fetchUserWallet(accessToken!, activeProfileId),
     enabled: Boolean(accessToken)
   });
 
   const entriesQ = useQuery({
-    queryKey: ["userWalletEntries"],
-    queryFn: () => fetchUserWalletEntries(accessToken!),
+    queryKey: ["userWalletEntries", activeProfileId],
+    queryFn: () =>
+      fetchUserWalletEntries(accessToken!, undefined, activeProfileId),
     enabled: Boolean(accessToken)
   });
 

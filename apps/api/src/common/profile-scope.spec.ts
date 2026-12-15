@@ -4,7 +4,8 @@ import {
   legacyTypesForProfile,
   membershipRolesForProfile,
   profileTypeForFarmRelation,
-  userNotificationWhereForProfile
+  userNotificationWhereForProfile,
+  walletEntryWhereForProfile
 } from "./profile-scope";
 
 describe("profile-scope — cloisonnement par profil", () => {
@@ -134,5 +135,69 @@ describe("profile-scope — cloisonnement par profil", () => {
     it("discussion directe sans contexte : visible partout", () => {
       expect(chatRoomProfileTypes({ kind: "direct" }, "u1")).toBeNull();
     });
+  });
+});
+
+describe("walletEntryWhereForProfile", () => {
+  const accountLevel = {
+    transactionId: null,
+    merchantOrderId: null,
+    vetAppointmentId: null,
+    compositionOrderId: null,
+    NOT: [
+      { idempotencyKey: { startsWith: "producer-subscription:" } },
+      { idempotencyKey: { startsWith: "merchant-subscription:" } }
+    ]
+  };
+
+  it("sans profil : tout l'historique du portefeuille", () => {
+    expect(walletEntryWhereForProfile("w1", "u1", null)).toEqual({
+      walletId: "w1"
+    });
+  });
+
+  it("vétérinaire : RDV où il est véto + mouvements de niveau compte", () => {
+    expect(
+      walletEntryWhereForProfile("w1", "u1", ProfileType.veterinarian)
+    ).toEqual({
+      walletId: "w1",
+      OR: [accountLevel, { vetAppointment: { is: { vetUserId: "u1" } } }]
+    });
+  });
+
+  it("producteur : Premium producteur, RDV, moulin et ventes marketplace", () => {
+    const where = walletEntryWhereForProfile("w1", "u1", ProfileType.producer);
+    expect(where.OR).toEqual([
+      accountLevel,
+      { idempotencyKey: { startsWith: "producer-subscription:" } },
+      { vetAppointment: { is: { producerUserId: "u1" } } },
+      { compositionOrder: { is: { producerUserId: "u1" } } },
+      { transaction: { is: { sellerUserId: "u1" } } }
+    ]);
+  });
+
+  it("commerçant : Premium commerçant, ventes boutique et commandes moulin", () => {
+    const where = walletEntryWhereForProfile("w1", "u1", ProfileType.merchant);
+    expect(where.OR).toEqual([
+      accountLevel,
+      { idempotencyKey: { startsWith: "merchant-subscription:" } },
+      { merchantOrder: { is: { sellerUserId: "u1" } } },
+      { compositionOrder: { is: { millProfile: { is: { userId: "u1" } } } } }
+    ]);
+  });
+
+  it("acheteur : achats boutique et marketplace", () => {
+    const where = walletEntryWhereForProfile("w1", "u1", ProfileType.buyer);
+    expect(where.OR).toEqual([
+      accountLevel,
+      { merchantOrder: { is: { buyerUserId: "u1" } } },
+      { transaction: { is: { buyerUserId: "u1" } } }
+    ]);
+  });
+
+  it("technicien : seulement les mouvements de niveau compte", () => {
+    expect(
+      walletEntryWhereForProfile("w1", "u1", ProfileType.technician).OR
+    ).toEqual([accountLevel]);
   });
 });

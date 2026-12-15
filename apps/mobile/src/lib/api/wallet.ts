@@ -32,11 +32,13 @@ export type BuyerWalletEntriesDto = {
 
 /** GET /api/v1/users/me/wallet — route canonique portefeuille. */
 export function fetchUserWallet(
-  accessToken: string
+  accessToken: string,
+  activeProfileId?: string | null
 ): Promise<NonNullable<BuyerDashboardDto["wallet"]>> {
   return apiGetJson<NonNullable<BuyerDashboardDto["wallet"]>>(
     "/users/me/wallet",
-    accessToken
+    accessToken,
+    activeProfileId
   );
 }
 
@@ -189,7 +191,8 @@ export function transferWalletFunds(
 /** GET /api/v1/users/me/wallet/entries — route canonique. */
 export function fetchUserWalletEntries(
   accessToken: string,
-  opts?: { limit?: number; cursor?: string }
+  opts?: { limit?: number; cursor?: string },
+  activeProfileId?: string | null
 ): Promise<BuyerWalletEntriesDto> {
   const params = new URLSearchParams();
   if (opts?.limit) params.set("limit", String(opts.limit));
@@ -197,7 +200,8 @@ export function fetchUserWalletEntries(
   const qs = params.toString();
   return apiGetJson<BuyerWalletEntriesDto>(
     `/users/me/wallet/entries${qs ? `?${qs}` : ""}`,
-    accessToken
+    accessToken,
+    activeProfileId
   );
 }
 

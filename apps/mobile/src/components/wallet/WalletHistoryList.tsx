@@ -39,11 +39,12 @@ export function WalletHistoryList({ accentColor }: Props) {
   const accent = accentColor ?? palette.primary;
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { accessToken } = useSession();
+  const { accessToken, activeProfileId } = useSession();
 
   const entriesQ = useQuery({
-    queryKey: ["userWalletEntries"],
-    queryFn: () => fetchUserWalletEntries(accessToken!),
+    queryKey: ["userWalletEntries", activeProfileId],
+    queryFn: () =>
+      fetchUserWalletEntries(accessToken!, undefined, activeProfileId),
     enabled: Boolean(accessToken)
   });
 
