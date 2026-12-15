@@ -724,7 +724,7 @@ export function CompositionOrderDetailScreen({ route }: Props) {
                 value={deliveryFeeDraft}
                 onChangeText={setDeliveryFeeDraft}
                 keyboardType="numeric"
-                placeholder="Frais de livraison (XOF)"
+                placeholder="Frais de livraison (FCFA)"
                 placeholderTextColor={palette.textSecondary}
                 testID="delivery-fee-input"
               />

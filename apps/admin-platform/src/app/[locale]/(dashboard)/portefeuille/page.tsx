@@ -86,14 +86,14 @@ export default function PortefeuilleAdminPage() {
             {rows.map((row) => (
               <div key={row.id} className="rounded-xl border bg-card p-5 shadow-sm space-y-3 text-sm">
                 <p className="text-base font-semibold">
-                  {row.user.displayName} — {row.amountToReceive.toLocaleString()} XOF
+                  {row.user.displayName} — {row.amountToReceive.toLocaleString()} FCFA
                 </p>
                 <p>
                   {t("phone")}: {row.phoneNumber}
                 </p>
                 <p>
-                  {t("fee")}: {row.feeAmount.toLocaleString()} XOF — {t("totalDebit")}:{" "}
-                  {row.totalDebit.toLocaleString()} XOF
+                  {t("fee")}: {row.feeAmount.toLocaleString()} FCFA — {t("totalDebit")}:{" "}
+                  {row.totalDebit.toLocaleString()} FCFA
                 </p>
                 <p className="text-muted-foreground">
                   {new Date(row.createdAt).toLocaleString()}

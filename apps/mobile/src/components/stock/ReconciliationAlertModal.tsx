@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,7 +69,7 @@ export function ReconciliationAlertModal({
         title: t("feedStock.reconciliation.mergeTitle"),
         message: t("feedStock.reconciliation.mergeMessage", {
           price: res.unitPricePerKg.toFixed(2),
-          currency: res.currency
+          currency: currencyDisplayLabel(res.currency)
         })
       });
       onDone();
@@ -187,7 +188,7 @@ export function ReconciliationAlertModal({
               <Text style={styles.pricePillTx}>
                 {t("feedStock.reconciliation.pricePerKg", {
                   price: offer.calculatedUnitPricePerKg.toFixed(2),
-                  currency: offer.currency ?? "XOF"
+                  currency: currencyDisplayLabel(offer.currency)
                 })}
               </Text>
             </View>

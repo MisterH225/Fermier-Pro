@@ -1,5 +1,14 @@
 /** Formatage monétaire partagé (finance ferme + marketplace). */
 
+import { currencyDisplayLabel, formatAmountWithCurrency, isCfaCurrency } from "@fermier/types";
+
+export { currencyDisplayLabel };
+
+/**
+ * Montant formaté pour l'affichage.
+ * Franc CFA (XOF/XAF) ou code absent/invalide → toujours « 28 000 FCFA »,
+ * quel que soit le symbole saisi dans les réglages. Autres devises → format Intl fr-FR.
+ */
 export function formatFarmMoney(
   amount: string | number,
   currencyCode: string,
@@ -9,18 +18,18 @@ export function formatFarmMoney(
   if (!Number.isFinite(n)) {
     return String(amount);
   }
-  const iso = currencyCode?.length === 3 ? currencyCode : "XOF";
+  const code = currencyCode?.trim();
+  if (!code || code.length !== 3 || isCfaCurrency(code)) {
+    return formatAmountWithCurrency(n, "XOF");
+  }
   try {
-    const s = new Intl.NumberFormat("fr-FR", {
+    return new Intl.NumberFormat("fr-FR", {
       style: "currency",
-      currency: iso,
+      currency: code,
       maximumFractionDigits: 0
     }).format(n);
-    return currencySymbol && iso === "XOF" && currencySymbol !== "XOF"
-      ? s.replace("F CFA", currencySymbol).replace("FCFA", currencySymbol)
-      : s;
   } catch {
-    return `${Math.round(n).toLocaleString("fr-FR")} ${currencySymbol ?? iso}`;
+    return `${Math.round(n).toLocaleString("fr-FR")} ${currencySymbol ?? code}`;
   }
 }
 

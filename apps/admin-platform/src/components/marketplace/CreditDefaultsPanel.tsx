@@ -1,5 +1,7 @@
 "use client";
 
+import { currencyDisplayLabel } from "@/lib/currency";
+
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -28,7 +30,7 @@ type Props = {
 
 function money(v: number, currency: string): string {
   if (!Number.isFinite(v)) return "—";
-  return `${Math.round(v).toLocaleString("fr-FR")} ${currency}`;
+  return `${Math.round(v).toLocaleString("fr-FR")} ${currencyDisplayLabel(currency)}`;
 }
 
 /** Impayés crédit : revue des contestations acheteur (maintenir / annuler). */

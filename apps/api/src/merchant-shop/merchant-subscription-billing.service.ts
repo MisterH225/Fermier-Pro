@@ -308,7 +308,7 @@ export class MerchantSubscriptionBillingService {
     }
 
     const amountLabel = amount.toLocaleString("fr-FR");
-    const message = `Fermier Pro: activez votre Premium (${amountLabel} XOF): ${paymentUrl}`;
+    const message = `Fermier Pro: activez votre Premium (${amountLabel} FCFA): ${paymentUrl}`;
     const phone = user.phone?.trim();
 
     if (phone) {
@@ -321,7 +321,7 @@ export class MerchantSubscriptionBillingService {
       await this.sendCheckoutEmailSafe(
         email,
         "Lien de paiement Premium Fermier Pro",
-        `<p>Bonjour,</p><p>Voici votre lien pour activer l'abonnement Premium commerçant (${amountLabel} XOF/mois)&nbsp;:</p><p><a href="${paymentUrl}">Payer maintenant</a></p><p>Votre abonnement sera activé automatiquement après confirmation du paiement.</p>`
+        `<p>Bonjour,</p><p>Voici votre lien pour activer l'abonnement Premium commerçant (${amountLabel} FCFA/mois)&nbsp;:</p><p><a href="${paymentUrl}">Payer maintenant</a></p><p>Votre abonnement sera activé automatiquement après confirmation du paiement.</p>`
       );
     } else {
       this.log.warn(`Pas de téléphone ni email pour lien abo userId=${userId}`);
@@ -882,11 +882,11 @@ export class MerchantSubscriptionBillingService {
     const aheadLabel = billingUnit === "hour" ? "3 heures" : "3 jours";
     const message =
       stage === "j_minus_3"
-        ? `Fermier Pro: votre Premium commerçant renouvelle dans ${aheadLabel} (${amountLabel} XOF).`
+        ? `Fermier Pro: votre Premium commerçant renouvelle dans ${aheadLabel} (${amountLabel} FCFA).`
         : stage === "j0"
           ? paymentUrl
-            ? `Fermier Pro: renouvelez votre Premium (${amountLabel} XOF): ${paymentUrl}`
-            : `Fermier Pro: renouvelez votre Premium (${amountLabel} XOF) depuis l'application.`
+            ? `Fermier Pro: renouvelez votre Premium (${amountLabel} FCFA): ${paymentUrl}`
+            : `Fermier Pro: renouvelez votre Premium (${amountLabel} FCFA) depuis l'application.`
           : paymentUrl
             ? `Fermier Pro: rappel Premium impayé. Payez avant le ${graceEnd}: ${paymentUrl}`
             : `Fermier Pro: rappel Premium impayé. Payez avant le ${graceEnd} depuis l'application.`;

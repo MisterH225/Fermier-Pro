@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
@@ -185,7 +186,7 @@ export function ProducerSettingsSections({
             <DecimalInputRow
               label={t("settings.marketPrice")}
               value={numStr(s.profitability.marketPricePerKg)}
-              unit={`${s.finance.currencySymbol}/kg`}
+              unit={`${currencyDisplayLabel(s.finance.currencySymbol || s.finance.currencyCode)}/kg`}
               onSave={(v) => save({ profitability: { marketPricePerKg: v } })}
             />
             <DecimalInputRow
@@ -210,7 +211,7 @@ export function ProducerSettingsSections({
             <DecimalInputRow
               label={t("settings.lowBalance")}
               value={numStr(s.finance.lowBalanceThreshold)}
-              unit={s.finance.currencySymbol}
+              unit={currencyDisplayLabel(s.finance.currencySymbol || s.finance.currencyCode)}
               onSave={(v) => save({ finance: { lowBalanceThreshold: v } })}
             />
             <SettingsRow

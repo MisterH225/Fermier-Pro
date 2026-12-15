@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 export const MARKETPLACE_OFFER_MESSAGE_TYPE = "marketplace_offer" as const;
 
 export type MarketplaceOfferChatPayload = {
@@ -43,6 +44,6 @@ export function marketplaceOfferMessagePreview(
   const price =
     payload.proposedPricePerKg != null
       ? `${Math.round(payload.proposedPricePerKg).toLocaleString("fr-FR")} FCFA/kg`
-      : `${Math.round(payload.offeredPrice).toLocaleString("fr-FR")} ${payload.currency}`;
+      : `${Math.round(payload.offeredPrice).toLocaleString("fr-FR")} ${currencyDisplayLabel(payload.currency)}`;
   return `Proposition · ${price} · ${payload.listingTitle}`;
 }

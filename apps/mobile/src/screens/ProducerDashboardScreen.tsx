@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -369,10 +370,10 @@ export function ProducerDashboardScreen() {
                 <RentabilityHeroCard
                   data={profitabilityQuery.data}
                   isLoading={profitabilityQuery.isPending}
-                  currencySymbol={
+                  currencySymbol={currencyDisplayLabel(
                     (financeQuery.data as FinanceOverviewDto | undefined)
-                      ?.settings.currencySymbol ?? "FCFA"
-                  }
+                      ?.settings.currencySymbol
+                  )}
                   period={profitabilityPeriod}
                   onPeriodChange={setProfitabilityPeriod}
                   onPressDetail={() =>

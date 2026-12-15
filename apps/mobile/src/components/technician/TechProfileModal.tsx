@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -186,7 +187,7 @@ export function TechProfileModal({ visible, onClose }: TechProfileModalProps) {
             {techProfile?.pretensionSalarialeMensuelle != null ? (
               <InfoBlock
                 label={t("tech.profile.pretension")}
-                value={`${techProfile.pretensionSalarialeMensuelle} ${techProfile.pretensionCurrency ?? ""}/mois`.trim()}
+                value={`${techProfile.pretensionSalarialeMensuelle} ${currencyDisplayLabel(techProfile.pretensionCurrency)}/mois`}
               />
             ) : null}
             <View style={styles.statsRow}>

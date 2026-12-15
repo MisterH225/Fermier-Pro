@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadRequestException,
   ConflictException,
@@ -1466,7 +1467,7 @@ export class ListingsService {
             entityId: animalId,
             oldStatus: animal.status,
             newStatus: "sold",
-            note: [label, `${pricePerAnimal} ${currency}`, buyerName]
+            note: [label, `${pricePerAnimal} ${currencyDisplayLabel(currency)}`, buyerName]
               .filter(Boolean)
               .join(" · ")
           }
@@ -1557,7 +1558,7 @@ export class ListingsService {
       return { listing: updatedListing, revenueIds, buyerUserId: offer.buyerUserId };
     });
 
-    const amountLabel = `${dealTotalPrice.toLocaleString("fr-FR")} ${listing.currency}`;
+    const amountLabel = `${dealTotalPrice.toLocaleString("fr-FR")} ${currencyDisplayLabel(listing.currency)}`;
     void this.push.sendToUser(
       result.buyerUserId,
       "✅ Proposition acceptée",

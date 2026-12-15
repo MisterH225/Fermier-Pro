@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
@@ -90,7 +91,7 @@ function parseNum(v: string | number | null | undefined): number | null {
 }
 
 function formatMoney(n: number, currency: string): string {
-  return `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} ${currency}`;
+  return `${n.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} ${currencyDisplayLabel(currency)}`;
 }
 
 function formatPrice(
@@ -105,7 +106,7 @@ function formatPrice(
   if (!Number.isFinite(n)) {
     return String(unitPrice);
   }
-  return `${n.toLocaleString(undefined, { maximumFractionDigits: 0 })} ${currency}`;
+  return `${n.toLocaleString(undefined, { maximumFractionDigits: 0 })} ${currencyDisplayLabel(currency)}`;
 }
 
 function isNewListing(publishedAt: string | null): boolean {
@@ -500,7 +501,7 @@ export function MarketplaceListScreen({ navigation, route }: Props) {
             : null;
       const priceLine =
         item.totalPrice != null
-          ? `${typeof item.totalPrice === "string" ? item.totalPrice : String(item.totalPrice)} ${item.currency}`
+          ? `${typeof item.totalPrice === "string" ? item.totalPrice : String(item.totalPrice)} ${currencyDisplayLabel(item.currency)}`
           : formatPrice(item.unitPrice, item.currency);
       return {
         id: item.id,

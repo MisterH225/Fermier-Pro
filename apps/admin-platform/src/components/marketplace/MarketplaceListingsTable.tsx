@@ -1,5 +1,7 @@
 "use client";
 
+import { currencyDisplayLabel } from "@/lib/currency";
+
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { AdminMarketplaceListingRow } from "@/lib/api";
@@ -22,7 +24,7 @@ type Props = {
 
 function money(v: number | null, currency: string): string {
   if (v == null || !Number.isFinite(v)) return "—";
-  return `${Math.round(v).toLocaleString("fr-FR")} ${currency}`;
+  return `${Math.round(v).toLocaleString("fr-FR")} ${currencyDisplayLabel(currency)}`;
 }
 
 export function MarketplaceListingsTable({ rows, token, onRefresh }: Props) {

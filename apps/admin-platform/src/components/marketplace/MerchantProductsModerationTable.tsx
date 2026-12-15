@@ -206,7 +206,7 @@ export function MerchantProductsModerationTable({
                         ) : null}
                       </TableCell>
                       <TableCell className="text-right">
-                        {Math.round(row.price).toLocaleString("fr-FR")} XOF
+                        {Math.round(row.price).toLocaleString("fr-FR")} FCFA
                       </TableCell>
                       <TableCell className="text-right">{row.stock}</TableCell>
                       <TableCell>
