@@ -51,7 +51,7 @@ describe("MerchantSubscription — écran abonnement commerçant", () => {
     it("sélection Premium — CTA avec prix", async () => {
       await selectSubscriptionPlan("premium");
       await expectSubscriptionCtaLabelMatches(/Choisir Premium/);
-      await expectSubscriptionCtaLabelMatches(/XOF\/mois|XOF\/month/);
+      await expectSubscriptionCtaLabelMatches(/FCFA\/mois|FCFA\/month/);
     });
 
     it("sélection Premium — modes de paiement Wave et portefeuille", async () => {
