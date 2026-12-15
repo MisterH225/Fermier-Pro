@@ -1,5 +1,7 @@
 "use client";
 
+import { currencyDisplayLabel } from "@/lib/currency";
+
 import { useTranslations } from "next-intl";
 import type { AdminMarketplaceTransactionRow } from "@/lib/api";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,7 +22,7 @@ function money(v: string | number | null | undefined, currency: string): string 
   if (v == null) return "—";
   const n = typeof v === "string" ? Number.parseFloat(v) : Number(v);
   if (!Number.isFinite(n)) return "—";
-  return `${Math.round(n).toLocaleString("fr-FR")} ${currency}`;
+  return `${Math.round(n).toLocaleString("fr-FR")} ${currencyDisplayLabel(currency)}`;
 }
 
 function kg(v: string | number | null | undefined): string {

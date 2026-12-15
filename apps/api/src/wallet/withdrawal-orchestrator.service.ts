@@ -63,7 +63,7 @@ export class WithdrawalOrchestratorService {
       throw new BadRequestException("Montant invalide");
     }
     if (amount < 100) {
-      throw new BadRequestException("Montant minimum : 100 XOF");
+      throw new BadRequestException("Montant minimum : 100 FCFA");
     }
 
     const feeBreakdown = await this.fees.calculateFee(

@@ -50,7 +50,7 @@ const CATEGORIES = [
 const VOLUMES = ["1-5", "5-20", "20-50", "50+"] as const;
 const RADIUS_PRESETS = [10, 25, 50, 100] as const;
 
-/** Fourchette marché indicative (F CFA / kg). */
+/** Fourchette marché indicative (FCFA / kg). */
 const PRICE_MIN = 500;
 const PRICE_MAX = 5000;
 const PRICE_STEP = 50;

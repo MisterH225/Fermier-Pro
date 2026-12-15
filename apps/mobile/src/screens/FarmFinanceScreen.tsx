@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, useCallback, type ReactNode } from "react";
@@ -231,7 +232,9 @@ export function FarmFinanceScreen({ route, navigation }: Props) {
       categories: (catQ.data ?? []) as FinanceCategoryDto[],
       batches: (batchesQ.data ?? []) as import("../lib/api").BatchListItem[],
       currencyCode: ov?.settings.currencyCode ?? "XOF",
-      currencySymbol: ov?.settings.currencySymbol ?? "",
+      currencySymbol: currencyDisplayLabel(
+        ov?.settings.currencySymbol || ov?.settings.currencyCode
+      ),
       transactionRef: newFarmTransactionRef()
     });
     setPendingOpenTransaction(false);
@@ -372,7 +375,7 @@ export function FarmFinanceScreen({ route, navigation }: Props) {
 
   const overview = overviewQ.data as FinanceOverviewDto | undefined;
   const curCode = overview?.settings.currencyCode ?? "XOF";
-  const curSym = overview?.settings.currencySymbol ?? "";
+  const curSym = currencyDisplayLabel(overview?.settings.currencySymbol || curCode);
 
   const goEdit = useCallback(
     (txRow: FinanceMergedTransactionDto) => {
@@ -485,7 +488,9 @@ export function FarmFinanceScreen({ route, navigation }: Props) {
                 categories: (catQ.data ?? []) as FinanceCategoryDto[],
                 batches: (batchesQ.data ?? []) as import("../lib/api").BatchListItem[],
                 currencyCode: ov?.settings.currencyCode ?? "XOF",
-                currencySymbol: ov?.settings.currencySymbol ?? "",
+                currencySymbol: currencyDisplayLabel(
+                  ov?.settings.currencySymbol || ov?.settings.currencyCode
+                ),
                 transactionRef: newFarmTransactionRef()
               });
             }}

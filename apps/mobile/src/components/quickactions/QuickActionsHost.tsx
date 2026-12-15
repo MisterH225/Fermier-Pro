@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQueryClient } from "@tanstack/react-query";
@@ -166,7 +167,7 @@ export function QuickActionsHost({
     const baseMessage = t("cheptel.animals.sale.successMessage", {
       tag,
       amount: amount.toLocaleString("fr-FR"),
-      currency: sale.transaction.currency
+      currency: currencyDisplayLabel(sale.transaction.currency)
     });
     void (async () => {
       const detail =

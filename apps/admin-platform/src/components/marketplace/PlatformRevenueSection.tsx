@@ -62,13 +62,13 @@ export function PlatformRevenueSection({ token }: Props) {
           <div className="grid gap-4 sm:grid-cols-3">
             <KpiCard
               label={t("revenue.totalCommission")}
-              value={`${Math.round(data.totalCommission).toLocaleString("fr-FR")} XOF`}
+              value={`${Math.round(data.totalCommission).toLocaleString("fr-FR")} FCFA`}
               variant="blue"
               icon={<Coins className="size-4" />}
             />
             <KpiCard
               label={t("revenue.totalGross")}
-              value={`${Math.round(data.totalGross).toLocaleString("fr-FR")} XOF`}
+              value={`${Math.round(data.totalGross).toLocaleString("fr-FR")} FCFA`}
               variant="indigo"
               icon={<TrendingUp className="size-4" />}
             />
@@ -85,7 +85,7 @@ export function PlatformRevenueSection({ token }: Props) {
               <TrackBarChart
                 data={seriesChart}
                 height={240}
-                formatValue={(v) => `${v.toLocaleString("fr-FR")} XOF`}
+                formatValue={(v) => `${v.toLocaleString("fr-FR")} FCFA`}
               />
             </ChartCard>
           ) : null}
@@ -106,10 +106,10 @@ export function PlatformRevenueSection({ token }: Props) {
                     <TableRow key={r.id}>
                       <TableCell>{r.listingTitle}</TableCell>
                       <TableCell className="text-right">
-                        {Math.round(r.grossAmount).toLocaleString("fr-FR")} XOF
+                        {Math.round(r.grossAmount).toLocaleString("fr-FR")} FCFA
                       </TableCell>
                       <TableCell className="text-right font-medium text-primary">
-                        {Math.round(r.commissionAmount).toLocaleString("fr-FR")} XOF
+                        {Math.round(r.commissionAmount).toLocaleString("fr-FR")} FCFA
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(r.collectedAt).toLocaleString("fr-FR")}

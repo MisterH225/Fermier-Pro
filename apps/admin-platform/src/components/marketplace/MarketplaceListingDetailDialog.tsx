@@ -1,5 +1,7 @@
 "use client";
 
+import { currencyDisplayLabel } from "@/lib/currency";
+
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -59,7 +61,7 @@ function parseApiErrorMessage(err: unknown, fallback: string): string {
 
 function money(v: number | null | undefined, currency: string): string {
   if (v == null || !Number.isFinite(v)) return "—";
-  return `${Math.round(v).toLocaleString("fr-FR")} ${currency}`;
+  return `${Math.round(v).toLocaleString("fr-FR")} ${currencyDisplayLabel(currency)}`;
 }
 
 function formatDate(v: string | null | undefined): string {

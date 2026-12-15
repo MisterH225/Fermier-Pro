@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -58,7 +59,7 @@ const RATING_TAG_KEYS = [
 ] as const;
 
 function money(n: number, currency: string, locale: string): string {
-  return `${Math.round(n).toLocaleString(locale)} ${currency}`;
+  return `${Math.round(n).toLocaleString(locale)} ${currencyDisplayLabel(currency)}`;
 }
 
 function appointmentStatusLabel(

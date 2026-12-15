@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -78,7 +79,7 @@ export function EditTransactionModal({ visible, payload, onClose }: Props) {
 
   const headerAmountPreview =
     txAmount.trim() && Number.isFinite(Number(txAmount.replace(",", ".")))
-      ? `${payload.currencySymbol || payload.currencyCode} ${txAmount.trim()}`
+      ? `${currencyDisplayLabel(payload.currencySymbol || payload.currencyCode)} ${txAmount.trim()}`
       : undefined;
 
   const statusBadge = useMemo(
@@ -231,7 +232,7 @@ export function EditTransactionModal({ visible, payload, onClose }: Props) {
         value={txAmount}
         onChangeText={setTxAmount}
         keyboardType="decimal-pad"
-        placeholder={payload.currencySymbol}
+        placeholder={currencyDisplayLabel(payload.currencySymbol || payload.currencyCode)}
       />
 
       <Text style={styles.fieldLab}>{t("financeScreen.fieldDescription")}</Text>

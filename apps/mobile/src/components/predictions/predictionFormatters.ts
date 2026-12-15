@@ -1,3 +1,4 @@
+import { currencyDisplayLabel, formatAmountWithCurrency, isCfaCurrency } from "@fermier/types";
 import type { FarmPredictionsPayload } from "../../lib/api/predictions";
 
 export function formatPredictionDate(iso: string, locale: string): string {
@@ -34,6 +35,9 @@ export function formatCurrency(
   currency: string,
   locale: string
 ): string {
+  if (isCfaCurrency(currency)) {
+    return formatAmountWithCurrency(amount, currency);
+  }
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
@@ -41,7 +45,7 @@ export function formatCurrency(
       maximumFractionDigits: 0
     }).format(amount);
   } catch {
-    return `${Math.round(amount)} ${currency}`;
+    return `${Math.round(amount)} ${currencyDisplayLabel(currency)}`;
   }
 }
 

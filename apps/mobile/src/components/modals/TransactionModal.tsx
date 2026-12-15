@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -335,7 +336,7 @@ export function TransactionModal({ visible, payload, onClose }: Props) {
 
   const headerAmountPreview =
     txAmount.trim() && Number.isFinite(Number(txAmount.replace(",", ".")))
-      ? `${payload.currencySymbol || payload.currencyCode} ${txAmount.trim()}`
+      ? `${currencyDisplayLabel(payload.currencySymbol || payload.currencyCode)} ${txAmount.trim()}`
       : undefined;
 
   const animals = (animalsQuery.data ?? []) as AnimalListItem[];
@@ -422,7 +423,7 @@ export function TransactionModal({ visible, payload, onClose }: Props) {
         value={txAmount}
         onChangeText={setTxAmount}
         keyboardType="decimal-pad"
-        placeholder={payload.currencySymbol}
+        placeholder={currencyDisplayLabel(payload.currencySymbol || payload.currencyCode)}
       />
 
       <Text style={styles.fieldLab}>{t("financeScreen.fieldDescription")}</Text>

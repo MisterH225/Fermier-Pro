@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import type { User } from "@prisma/client";
 import {
@@ -507,7 +508,7 @@ export class ReportsService {
         farmId,
         range: { start: start.toISOString(), end: end.toISOString() },
         currency: settings?.currencyCode ?? "XOF",
-        currencySymbol: settings?.currencySymbol ?? "FCFA",
+        currencySymbol: currencyDisplayLabel(settings?.currencySymbol || settings?.currencyCode),
         totals: { revenues: "0", expenses: "0", net: "0" },
         byCategory: []
       };

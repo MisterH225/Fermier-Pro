@@ -1,5 +1,7 @@
 "use client";
 
+import { currencyDisplayLabel } from "@/lib/currency";
+
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -491,7 +493,7 @@ export default function MerchantSubscriptionsPage() {
                                 amount: inspection.providerAmount.toLocaleString(
                                   "fr-FR"
                                 ),
-                                currency: inspection.providerCurrency ?? "XOF"
+                                currency: currencyDisplayLabel(inspection.providerCurrency)
                               })}
                             </p>
                           ) : null}

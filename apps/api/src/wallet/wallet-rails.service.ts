@@ -95,7 +95,7 @@ export class WalletRailsService {
       summary.currency,
       ref,
       feeBreakdown.feeAmount > 0
-        ? `Recharge portefeuille (net après frais ${feeBreakdown.feeAmount} XOF)`
+        ? `Recharge portefeuille (net après frais ${feeBreakdown.feeAmount} FCFA)`
         : "Recharge portefeuille via mobile money",
       `topup:${ref}`
     );
@@ -142,7 +142,7 @@ export class WalletRailsService {
       summary.currency,
       providerRef,
       feeBreakdown.feeAmount > 0
-        ? `Recharge portefeuille (net après frais ${feeBreakdown.feeAmount} XOF)`
+        ? `Recharge portefeuille (net après frais ${feeBreakdown.feeAmount} FCFA)`
         : "Recharge portefeuille via mobile money",
       `topup:${providerRef}`
     );
@@ -194,7 +194,7 @@ export class WalletRailsService {
       dto.note?.trim() ||
       (feeBreakdown.isFree
         ? "Transfert portefeuille (gratuit)"
-        : `Transfert portefeuille (frais ${feeBreakdown.feeAmount} XOF)`);
+        : `Transfert portefeuille (frais ${feeBreakdown.feeAmount} FCFA)`);
 
     const result = await this.wallet.transfer(
       fromUser.id,

@@ -4,8 +4,8 @@ import { mobileColors, mobileSpacing, mobileTypography } from "../../theme/mobil
 import { BaseModal } from "../modals/BaseModal";
 
 export const CURRENCY_OPTIONS = [
-  { code: "XOF", label: "XOF — Franc CFA (UEMOA)", symbol: "FCFA" },
-  { code: "XAF", label: "XAF — Franc CFA (CEMAC)", symbol: "FCFA" },
+  { code: "XOF", label: "FCFA — Franc CFA (UEMOA)", symbol: "FCFA" },
+  { code: "XAF", label: "FCFA — Franc CFA (CEMAC)", symbol: "FCFA" },
   { code: "GHS", label: "GHS — Cedi ghanéen", symbol: "₵" },
   { code: "NGN", label: "NGN — Naira nigérian", symbol: "₦" },
   { code: "GNF", label: "GNF — Franc guinéen", symbol: "FG" },

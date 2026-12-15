@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadRequestException,
   ForbiddenException,
@@ -234,7 +235,7 @@ export class OffersService {
         ? offeredNumber / listing.totalWeightKg.toNumber()
         : offeredNumber);
     const offerSummary = flatAsk
-      ? `${Math.round(offeredNumber).toLocaleString("fr-FR")} ${listing.currency} (forfait)`
+      ? `${Math.round(offeredNumber).toLocaleString("fr-FR")} ${currencyDisplayLabel(listing.currency)} (forfait)`
       : `${Math.round(priceKg).toLocaleString("fr-FR")} FCFA/kg`;
     void this.push.sendToUser(
       listing.sellerUserId,
@@ -602,7 +603,7 @@ export class OffersService {
       }
     });
     const counterSummary = flatAsk
-      ? `${Math.round(total).toLocaleString("fr-FR")} ${listing.currency} (forfait)`
+      ? `${Math.round(total).toLocaleString("fr-FR")} ${currencyDisplayLabel(listing.currency)} (forfait)`
       : `${Math.round(dto.counterPricePerKg!).toLocaleString("fr-FR")} FCFA/kg`;
     void this.push.sendToUser(
       offer.buyerUserId,

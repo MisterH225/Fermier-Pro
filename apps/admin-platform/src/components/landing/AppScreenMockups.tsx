@@ -69,7 +69,7 @@ export function HomeScreenMockup() {
 
         <div className="rounded-2xl bg-[#1f2937] p-3 text-white shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[7px] font-bold">XOF</span>
+            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[7px] font-bold">FCFA</span>
             <span className="text-[8px]">👁</span>
           </div>
           <p className="mt-2 text-lg font-extrabold tracking-widest">••••••</p>

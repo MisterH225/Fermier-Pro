@@ -137,7 +137,7 @@ export default function VetAppointmentsAdminPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="text-2xl font-bold">
-                    {Math.round(revenue.totalCommission).toLocaleString("fr-FR")} XOF
+                    {Math.round(revenue.totalCommission).toLocaleString("fr-FR")} FCFA
                   </CardContent>
                 </Card>
                 <Card>
@@ -147,7 +147,7 @@ export default function VetAppointmentsAdminPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="text-2xl font-bold">
-                    {Math.round(revenue.totalGross).toLocaleString("fr-FR")} XOF
+                    {Math.round(revenue.totalGross).toLocaleString("fr-FR")} FCFA
                   </CardContent>
                 </Card>
                 <Card>

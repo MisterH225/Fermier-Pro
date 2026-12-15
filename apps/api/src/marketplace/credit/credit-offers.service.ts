@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadRequestException,
   ForbiddenException,
@@ -174,7 +175,7 @@ export class CreditOffersService {
     void this.push.sendToUser(
       listing.sellerUserId,
       "💳 Nouvelle offre à crédit",
-      `${buyerName} propose ${Math.round(dto.offeredPrice).toLocaleString("fr-FR")} ${listing.currency} avec ${terms.pct}% d'avance et solde à ${terms.days} jours`,
+      `${buyerName} propose ${Math.round(dto.offeredPrice).toLocaleString("fr-FR")} ${currencyDisplayLabel(listing.currency)} avec ${terms.pct}% d'avance et solde à ${terms.days} jours`,
       { type: "marketplace_credit_offer", listingId, offerId: created.id }
     );
     return this.serializeOffer(created.id, user.id);
@@ -284,7 +285,7 @@ export class CreditOffersService {
     void this.push.sendToUser(
       offer.buyerUserId,
       "✅ Accord crédit conclu",
-      `Sécurisez l'avance de ${Math.round(advance).toLocaleString("fr-FR")} ${listing.currency} sur la plateforme pour lancer la livraison.`,
+      `Sécurisez l'avance de ${Math.round(advance).toLocaleString("fr-FR")} ${currencyDisplayLabel(listing.currency)} sur la plateforme pour lancer la livraison.`,
       { type: "marketplace_credit_agreed", listingId, offerId, transactionId }
     );
     void this.push.sendToUser(
@@ -359,7 +360,7 @@ export class CreditOffersService {
       void this.push.sendToUser(
         tx.buyerUserId,
         "Solde recalculé au poids réel",
-        `Prix réel : ${Math.round(finalAmount).toLocaleString("fr-FR")} ${tx.currency}. Aucun solde restant — confirmez la réception pour clôturer.`,
+        `Prix réel : ${Math.round(finalAmount).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}. Aucun solde restant — confirmez la réception pour clôturer.`,
         {
           type: "marketplace_credit_balance_due",
           offerId: tx.offerId,
@@ -368,11 +369,11 @@ export class CreditOffersService {
       );
       return;
     }
-    const amountLabel = `${Math.round(balanceAmount).toLocaleString("fr-FR")} ${tx.currency}`;
+    const amountLabel = `${Math.round(balanceAmount).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
     void this.push.sendToUser(
       tx.buyerUserId,
       "Solde recalculé au poids réel",
-      `Prix réel : ${Math.round(finalAmount).toLocaleString("fr-FR")} ${tx.currency}. Solde de ${amountLabel} à régler directement au vendeur avant le ${dueAt.toLocaleDateString("fr-FR")}.`,
+      `Prix réel : ${Math.round(finalAmount).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}. Solde de ${amountLabel} à régler directement au vendeur avant le ${dueAt.toLocaleDateString("fr-FR")}.`,
       { type: "marketplace_credit_balance_due", offerId: tx.offerId, transactionId }
     );
   }
@@ -461,7 +462,7 @@ export class CreditOffersService {
     void this.push.sendToUser(
       tx.sellerUserId,
       "💰 Solde sécurisé sur la plateforme",
-      `L'acheteur a bloqué ${Math.round(balance).toLocaleString("fr-FR")} ${tx.currency} en escrow. Confirmez pour clôturer.`,
+      `L'acheteur a bloqué ${Math.round(balance).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)} en escrow. Confirmez pour clôturer.`,
       { type: "marketplace_credit_balance_declared", offerId }
     );
     return this.serializeOffer(offerId, user.id);
@@ -533,7 +534,7 @@ export class CreditOffersService {
       void this.push.sendToUser(
         tx.sellerUserId,
         "💰 Solde sécurisé sur la plateforme",
-        `L'acheteur a bloqué ${Math.round(expected).toLocaleString("fr-FR")} ${tx.currency} en escrow. Confirmez pour clôturer.`,
+        `L'acheteur a bloqué ${Math.round(expected).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)} en escrow. Confirmez pour clôturer.`,
         { type: "marketplace_credit_balance_declared", offerId: offer.id }
       );
     }
@@ -772,7 +773,7 @@ export class CreditOffersService {
     }
     await this.creditScore.recordDefault(offer.buyerUserId);
     const balance = Number(offer.balanceAmount ?? 0);
-    const amountLabel = `${Math.round(balance).toLocaleString("fr-FR")} ${offer.listing.currency}`;
+    const amountLabel = `${Math.round(balance).toLocaleString("fr-FR")} ${currencyDisplayLabel(offer.listing.currency)}`;
     void this.push.sendToUser(
       offer.buyerUserId,
       "🔴 Impayé signalé par le vendeur",
@@ -870,7 +871,7 @@ export class CreditOffersService {
       const daysLate = Math.floor((now.getTime() - due.getTime()) / msPerDay);
       const balance = Number(offer.balanceAmount ?? 0);
       const farmName = offer.listing.farm?.name ?? "la ferme";
-      const amountLabel = `${Math.round(balance).toLocaleString("fr-FR")} ${offer.listing.currency}`;
+      const amountLabel = `${Math.round(balance).toLocaleString("fr-FR")} ${currencyDisplayLabel(offer.listing.currency)}`;
 
       if (daysLate === 1) {
         reminders += 2;

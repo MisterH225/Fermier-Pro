@@ -119,7 +119,7 @@ export function MerchantProductsSalesSection({
           lines={lines}
           period={period}
           onPeriodChange={setPeriod}
-          unit="XOF"
+          unit="FCFA"
           monthLabel={monthLabel}
           formatValue={(v) => formatMarketMoney(v, "XOF")}
           emptyLabel={t("merchant.products.sales.empty")}

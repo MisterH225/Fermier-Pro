@@ -193,7 +193,7 @@ export function BuyerFinanceOverviewTab({
             period={chartPeriod}
             onPeriodChange={setChartPeriod}
             formatValue={(v) => formatMarketMoney(v, currency)}
-            unit="XOF"
+            unit="FCFA"
           />
         )}
       </SurfaceCard>

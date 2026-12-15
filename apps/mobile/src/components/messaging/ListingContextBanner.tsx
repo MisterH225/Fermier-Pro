@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -18,7 +19,7 @@ export function ListingContextBanner({ listing }: Props) {
 
   const priceLabel =
     listing.pricePerKg != null
-      ? `${Math.round(listing.pricePerKg).toLocaleString("fr-FR")} ${listing.currency}/kg`
+      ? `${Math.round(listing.pricePerKg).toLocaleString("fr-FR")} ${currencyDisplayLabel(listing.currency)}/kg`
       : null;
 
   return (
