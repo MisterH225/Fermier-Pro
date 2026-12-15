@@ -2085,6 +2085,18 @@ export const fr = {
     }
   },
   cheptel: {
+    sampleWeighing: {
+      action: "Pesée échantillon",
+      title: "Pesée échantillon",
+      hint: "Pesez 3 à 5 porcs de la bande. La moyenne sera appliquée aux {{headcount}} sujets.",
+      pigLabel: "Porc {{n}} (kg)",
+      addPig: "Ajouter un porc",
+      average: "Moyenne : {{weight}} kg sur {{count}} porc(s)",
+      noWeights: "Saisissez au moins un poids",
+      save: "Enregistrer la moyenne",
+      saved: "Moyenne {{weight}} kg ({{count}} porcs) appliquée à {{headcount}} sujets",
+      invalid: "Saisissez au moins un poids valide"
+    },
     navOverview: "Vue d'ensemble",
     navBatches: "Bandes",
     navCheptel: "Cheptel",
@@ -2120,6 +2132,10 @@ export const fr = {
     },
     batches: {
       detectedTitle: "Bandes détectées automatiquement",
+      weightEstimated: "≈ {{weight}} kg (estimé)",
+      lastWeighedAt: "Dernière pesée réelle : {{date}}",
+      noRealWeighing: "Aucune pesée réelle, poids estimé",
+      lastSampleWeighedAt: "Dernière pesée : échantillon de {{count}} porcs, le {{date}}",
       confirmName: "Nom de la bande",
       confirmAction: "Confirmer",
       editAction: "Modifier",
@@ -2536,6 +2552,7 @@ export const fr = {
     starterWeightKg: "Poids seuil (kg)",
     starterAgeWeeks: "Âge seuil (semaines)",
     weaningDays: "Durée de sevrage par défaut",
+    sampleWeighingReminderDays: "Rappel pesée échantillon (0 = arrêté)",
     gestationDuration: "Durée de gestation",
     gestationDurationValue: "114 jours (3 mois, 3 semaines, 3 jours)",
     days: "jours",

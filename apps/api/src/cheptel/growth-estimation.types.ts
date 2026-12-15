@@ -18,6 +18,10 @@ export type GrowthStandards = {
   ageWeeksGrowthMax: number;
   /** Poids seuil démarrage → engraissement (kg), depuis paramètres ferme. */
   weightKgStarterMax: number;
+  /** Poids seuil transition → démarrage (kg). */
+  weightKgTransitionMax: number;
+  /** Poids seuil croissance → engraissement (kg). */
+  weightKgGrowthMax: number;
   /** Poids à la naissance porcelet (kg). */
   birthWeightKg: number;
   /** Poids type au sevrage (~3 sem.). */
@@ -37,6 +41,8 @@ export const DEFAULT_GROWTH_STANDARDS: GrowthStandards = {
   ageWeeksStarterMax: 10,
   ageWeeksGrowthMax: 20,
   weightKgStarterMax: 30,
+  weightKgTransitionMax: 12,
+  weightKgGrowthMax: 60,
   birthWeightKg: 1.4,
   weaningWeightKg: 7
 };

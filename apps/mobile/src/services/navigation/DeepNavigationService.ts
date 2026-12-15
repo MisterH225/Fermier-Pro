@@ -111,6 +111,11 @@ export function resolveAlertNavigation(
         screen: "FarmLivestock",
         params: { ...base, initialTab: "cheptel" }
       };
+    case "cheptel-sample-weighing-due":
+      return {
+        screen: "FarmLivestock",
+        params: { ...base, initialTab: "weight" }
+      };
     case "health-vac-overdue":
     case "health-vac-soon":
       return {

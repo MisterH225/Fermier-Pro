@@ -28,6 +28,7 @@ import {
 } from "../livestock/dto/patch-animal-status.dto";
 import { LivestockService } from "../livestock/livestock.service";
 import { ConfirmDetectedBatchDto } from "./dto/confirm-detected-batch.dto";
+import { RecordSampleWeighingDto } from "./dto/record-sample-weighing.dto";
 import { UpsertGmqSettingsDto } from "./dto/upsert-gmq-settings.dto";
 import { SellAnimalDto } from "./dto/sell-animal.dto";
 import { ListingAnimalSyncService } from "../marketplace/listing-animal-sync.service";
@@ -56,6 +57,11 @@ import { PenAllocationService } from "../housing/pen-allocation.service";
 import { effectiveBatchHeadcount } from "../livestock/livestock-batch-membership.util";
 import { SmartAlertsService } from "../smart-alerts/smart-alerts.service";
 import { dedupeDetectedBatchNames } from "./detected-batch-names.util";
+import {
+  resolveDetectedAnimalWeight,
+  summarizeDetectedBatchWeight
+} from "./detected-batch-weight.util";
+import type { DetectedAnimalWeight } from "./detected-batch-weight.util";
 
 export type CheptelPenOverviewRow = {
   id: string;
@@ -259,19 +265,15 @@ export class CheptelService {
     return PenCategory.mixed;
   }
 
-  async listPens(user: User, farmId: string, barnId?: string) {
-    await this.farmAccess.requireFarmAccess(user.id, farmId);
-    const now = new Date();
-    const gestationSoon = new Date(now);
-    gestationSoon.setDate(gestationSoon.getDate() + 7);
-
+  /** Standards de croissance (GMQ par stade, seuils) propres à la ferme. */
+  private async loadGrowthStandards(farmId: string) {
     const [profitability, alertSettings, gmqRows] = await Promise.all([
       this.prisma.farmProfitabilitySettings.findUnique({ where: { farmId } }),
       this.prisma.farmAlertSettings.findUnique({ where: { farmId } }),
       this.prisma.farmGmqSettings.findMany({ where: { farmId } })
     ]);
     const gmqByKey = new Map(gmqRows.map((r) => [r.categoryKey, r]));
-    const growthStandards = buildGrowthStandardsFromFarm({
+    return buildGrowthStandardsFromFarm({
       gmqRefStarter: profitability?.gmqRefStarter,
       gmqRefGrowth: profitability?.gmqRefGrowth,
       gmqRefFattening: profitability?.gmqRefFattening,
@@ -283,6 +285,15 @@ export class CheptelService {
       starterMaxAvgWeightKg: alertSettings?.starterMaxAvgWeightKg?.toNumber(),
       starterMaxAvgAgeWeeks: alertSettings?.starterMaxAvgAgeWeeks
     });
+  }
+
+  async listPens(user: User, farmId: string, barnId?: string) {
+    await this.farmAccess.requireFarmAccess(user.id, farmId);
+    const now = new Date();
+    const gestationSoon = new Date(now);
+    gestationSoon.setDate(gestationSoon.getDate() + 7);
+
+    const growthStandards = await this.loadGrowthStandards(farmId);
 
     const pens = await this.prisma.pen.findMany({
       where: {
@@ -1637,6 +1648,7 @@ export class CheptelService {
   async detectPotentialBatches(user: User, farmId: string) {
     await this.farmAccess.requireFarmAccess(user.id, farmId);
     const now = new Date();
+    const growthStandards = await this.loadGrowthStandards(farmId);
     const animals = await this.prisma.animal.findMany({
       where: {
         farmId,
@@ -1670,6 +1682,7 @@ export class CheptelService {
       label: string;
       category: string;
       ageWeeks: number | null;
+      weight: DetectedAnimalWeight;
       weightKg: number | null;
       birthDate: string | null;
       generationKey: string;
@@ -1708,15 +1721,30 @@ export class CheptelService {
         },
         now
       );
-      let weightKg = a.weights[0]
-        ? decimalToNum(a.weights[0].weightKg)
-        : null;
-      if (!weightKg && a.penPlacements[0]?.pen?.averageWeightKg) {
-        weightKg = decimalToNum(a.penPlacements[0].pen.averageWeightKg);
-      }
-      if (!weightKg && a.entryWeightKg) {
-        weightKg = decimalToNum(a.entryWeightKg);
-      }
+      // Poids actuel estimé : dernière pesée réelle (sinon poids d'entrée)
+      // + GMQ de la ferme par stade × jours écoulés.
+      const lastWeight = a.weights[0];
+      const penAverage = a.penPlacements[0]?.pen?.averageWeightKg;
+      const weight = resolveDetectedAnimalWeight(
+        {
+          birthDate: a.birthDate,
+          ageWeeksAtEntry: a.ageWeeksAtEntry,
+          entryDate: a.entryDate,
+          entryWeightKg: a.entryWeightKg ? decimalToNum(a.entryWeightKg) : null,
+          productionCategory: a.productionCategory,
+          lastWeight: lastWeight
+            ? {
+                weightKg: decimalToNum(lastWeight.weightKg),
+                measuredAt: lastWeight.measuredAt,
+                sampleSize: lastWeight.sampleSize
+              }
+            : null,
+          penAverageWeightKg: penAverage ? decimalToNum(penAverage) : null
+        },
+        now,
+        growthStandards
+      );
+      const weightKg = weight.weightKg;
 
       let generationKey = "unknown";
       let generationLabel = "Sans date";
@@ -1741,6 +1769,7 @@ export class CheptelService {
         label: a.tagCode ?? a.publicId.slice(0, 8),
         category: a.productionCategory,
         ageWeeks,
+        weight,
         weightKg,
         birthDate: a.birthDate ? a.birthDate.toISOString() : null,
         generationKey,
@@ -1759,6 +1788,12 @@ export class CheptelService {
       headcount: number;
       avgAgeWeeks: number | null;
       avgWeightKg: number | null;
+      /** true : poids moyen estimé (GMQ), pas une pesée du jour. */
+      avgWeightEstimated: boolean;
+      /** Pesée réelle la plus récente de la bande (ISO), null si aucune. */
+      lastWeighedAt: string | null;
+      /** Nombre de porcs pesés si cette pesée est une moyenne d'échantillon. */
+      lastWeighingSampleSize: number | null;
       penNames: string[];
       animalIds: string[];
       animals: Array<{
@@ -1766,6 +1801,8 @@ export class CheptelService {
         label: string;
         ageWeeks: number | null;
         weightKg: number | null;
+        weightEstimated: boolean;
+        lastWeighedAt: string | null;
         birthDate: string | null;
         generationKey: string;
         generationLabel: string;
@@ -1810,9 +1847,9 @@ export class CheptelService {
         const ages = members
           .map((m) => m.ageWeeks)
           .filter((x): x is number => x != null);
-        const weights = members
-          .map((m) => m.weightKg)
-          .filter((x): x is number => x != null);
+        const weightSummary = summarizeDetectedBatchWeight(
+          members.map((m) => m.weight)
+        );
         const category = members[0].category;
         const catLabel = category === "fattening" ? "Eng" : "Dem";
         const generationLabel = members[0].generationLabel;
@@ -1830,11 +1867,12 @@ export class CheptelService {
           avgAgeWeeks: ages.length
             ? Math.round(ages.reduce((a, b) => a + b, 0) / ages.length)
             : null,
-          avgWeightKg: weights.length
-            ? Math.round(
-                (weights.reduce((a, b) => a + b, 0) / weights.length) * 10
-              ) / 10
+          avgWeightKg: weightSummary.avgWeightKg,
+          avgWeightEstimated: weightSummary.avgWeightEstimated,
+          lastWeighedAt: weightSummary.lastWeighedAt
+            ? weightSummary.lastWeighedAt.toISOString()
             : null,
+          lastWeighingSampleSize: weightSummary.lastWeighingSampleSize,
           penNames: [
             ...new Set(
               members.map((m) => m.penName).filter((n): n is string => Boolean(n))
@@ -1846,6 +1884,10 @@ export class CheptelService {
             label: m.label,
             ageWeeks: m.ageWeeks,
             weightKg: m.weightKg,
+            weightEstimated: m.weight.estimated,
+            lastWeighedAt: m.weight.lastWeighedAt
+              ? m.weight.lastWeighedAt.toISOString()
+              : null,
             birthDate: m.birthDate,
             generationKey: m.generationKey,
             generationLabel: m.generationLabel,
@@ -1856,6 +1898,59 @@ export class CheptelService {
     }
 
     return { farmId, batches: dedupeDetectedBatchNames(batches) };
+  }
+
+  /**
+   * Pesée échantillon : quelques porcs d'une bande sont pesés, la moyenne est
+   * enregistrée comme pesée de chaque sujet de la bande (avec la taille de
+   * l'échantillon), puis sert de point de départ au poids estimé.
+   */
+  async recordSampleWeighing(
+    user: User,
+    farmId: string,
+    dto: RecordSampleWeighingDto
+  ) {
+    await this.farmAccess.requireFarmAccess(user.id, farmId);
+    const animalIds = [...new Set(dto.animalIds)];
+    const animals = await this.prisma.animal.findMany({
+      where: { id: { in: animalIds }, farmId, status: "active" },
+      select: { id: true }
+    });
+    if (animals.length !== animalIds.length) {
+      throw new BadRequestException(
+        "Certains sujets sont introuvables ou inactifs sur cette ferme"
+      );
+    }
+    const weights = dto.sampleWeightsKg.filter((w) => Number.isFinite(w) && w > 0);
+    if (weights.length === 0) {
+      throw new BadRequestException("Au moins une pesée est requise");
+    }
+    const avg =
+      Math.round((weights.reduce((a, b) => a + b, 0) / weights.length) * 1000) /
+      1000;
+    const measuredAt = dto.measuredAt ? new Date(dto.measuredAt) : new Date();
+    if (measuredAt.getTime() > Date.now() + 86_400_000) {
+      throw new BadRequestException("La date de pesée ne peut pas être dans le futur");
+    }
+    const sampleSize = weights.length;
+    const note = `Moyenne d'un échantillon de ${sampleSize} porc${sampleSize > 1 ? "s" : ""}`;
+    await this.prisma.animalWeight.createMany({
+      data: animalIds.map((animalId) => ({
+        animalId,
+        weightKg: new Prisma.Decimal(avg),
+        measuredAt,
+        note,
+        sampleSize
+      }))
+    });
+    void this.smartAlerts.refreshInternal(farmId).catch(() => undefined);
+    return {
+      farmId,
+      avgWeightKg: avg,
+      sampleSize,
+      headcount: animalIds.length,
+      measuredAt: measuredAt.toISOString()
+    };
   }
 
   async confirmDetectedBatch(

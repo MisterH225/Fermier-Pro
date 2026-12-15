@@ -64,6 +64,13 @@ export class UpdateFarmAlertSettingsDto {
   starterMaxAvgAgeWeeks?: number | null;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(365)
+  sampleWeighingReminderDays?: number | null;
+
+  @IsOptional()
   @IsBoolean()
   pushStock?: boolean;
 

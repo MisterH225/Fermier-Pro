@@ -94,6 +94,14 @@ export class PatchFarmAlertSettingsDto {
   @Max(52)
   starterMaxAvgAgeWeeks?: number | null;
 
+  /** Jours sans pesée avant rappel de pesée échantillon (0 = désactivé). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(365)
+  sampleWeighingReminderDays?: number | null;
+
   @IsOptional()
   @IsBoolean()
   pushStock?: boolean;

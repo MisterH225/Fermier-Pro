@@ -123,6 +123,7 @@ export class FarmSettingsService {
         stockCriticalDays: alerts.stockCriticalDays,
         starterMaxAvgWeightKg: dec(alerts.starterMaxAvgWeightKg),
         starterMaxAvgAgeWeeks: alerts.starterMaxAvgAgeWeeks,
+        sampleWeighingReminderDays: alerts.sampleWeighingReminderDays ?? 30,
         pushStock: alerts.pushStock,
         pushHealth: alerts.pushHealth,
         pushFinance: alerts.pushFinance,

@@ -38,6 +38,7 @@ export type FarmSettingsDto = {
     stockCriticalDays: number;
     starterMaxAvgWeightKg: number | null;
     starterMaxAvgAgeWeeks: number | null;
+    sampleWeighingReminderDays?: number | null;
     pushStock: boolean;
     pushHealth: boolean;
     pushFinance: boolean;

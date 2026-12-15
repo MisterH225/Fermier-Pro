@@ -2410,6 +2410,9 @@ model AnimalWeight {
   weightKg   Decimal  @db.Decimal(10, 3)
   measuredAt DateTime @default(now())
   note       String?
+  /// Pesée échantillon : nombre de porcs pesés dont la moyenne a été appliquée
+  /// à ce sujet. Null pour une pesée individuelle.
+  sampleSize Int?
   createdAt  DateTime @default(now())
 
   @@index([animalId, measuredAt])
@@ -2654,6 +2657,9 @@ model FarmAlertSettings {
   /// Seuil âge moyen (semaines) au-delà duquel une loge « Démarrage »
   /// devrait être reclassée. Défaut : 10 semaines.
   starterMaxAvgAgeWeeks     Int?     @default(10)
+  /// Rappel de pesée échantillon : jours sans pesée avant rappel par bande.
+  /// 0 = rappel désactivé. Défaut : 30 jours.
+  sampleWeighingReminderDays Int?    @default(30)
   pushStock                 Boolean  @default(true)
   pushHealth                Boolean  @default(true)
   pushFinance               Boolean  @default(true)

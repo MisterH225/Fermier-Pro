@@ -260,7 +260,11 @@ export function ConfirmDetectedBatchModal({
                         {a.ageWeeks != null
                           ? ` · ${a.ageWeeks} ${t("cheptel.weight.weeksAbbr")}`
                           : ""}
-                        {a.weightKg != null ? ` · ${a.weightKg} kg` : ""}
+                        {a.weightKg != null
+                          ? a.weightEstimated
+                            ? ` · ${t("cheptel.batches.weightEstimated", { weight: a.weightKg })}`
+                            : ` · ${a.weightKg} kg`
+                          : ""}
                         {a.penName ? ` · ${a.penName}` : ""}
                       </Text>
                     </View>

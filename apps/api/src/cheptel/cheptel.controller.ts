@@ -21,6 +21,7 @@ import { PatchAnimalStatusExtendedDto } from "./dto/patch-animal-status-extended
 import { SellAnimalDto } from "./dto/sell-animal.dto";
 import { PatchPenAveragesDto } from "./dto/patch-pen-averages.dto";
 import { ConfirmDetectedBatchDto } from "./dto/confirm-detected-batch.dto";
+import { RecordSampleWeighingDto } from "./dto/record-sample-weighing.dto";
 import { UpsertGmqSettingsDto } from "./dto/upsert-gmq-settings.dto";
 import { CheptelService } from "./cheptel.service";
 import { HousingService } from "../housing/housing.service";
@@ -148,6 +149,16 @@ export class CheptelController {
     @Body() dto: ConfirmDetectedBatchDto
   ) {
     return this.cheptel.confirmDetectedBatch(user, farmId, dto);
+  }
+
+  @Post("sample-weighings")
+  @RequireFarmScopes(FARM_SCOPE.livestockWrite)
+  recordSampleWeighing(
+    @CurrentUser() user: User,
+    @Param("farmId") farmId: string,
+    @Body() dto: RecordSampleWeighingDto
+  ) {
+    return this.cheptel.recordSampleWeighing(user, farmId, dto);
   }
 
   @Post("migrate-legacy-batches")

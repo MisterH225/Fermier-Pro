@@ -20,6 +20,7 @@ import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFont
 import { AddWeightModal } from "./AddWeightModal";
 import { ConfirmDetectedBatchModal } from "./ConfirmDetectedBatchModal";
 import { GMQCard } from "./GMQCard";
+import { SampleWeighingModal } from "./SampleWeighingModal";
 import type { DetectedBatchDto } from "../../../lib/api";
 
 type Props = {
@@ -36,6 +37,7 @@ export function CheptelWeightTab({ farmId, accessToken, activeProfileId, readOnl
   const [animalId, setAnimalId] = useState<string | undefined>(undefined);
   const [addOpen, setAddOpen] = useState(false);
   const [confirmBatch, setConfirmBatch] = useState<DetectedBatchDto | null>(null);
+  const [sampleBatch, setSampleBatch] = useState<DetectedBatchDto | null>(null);
 
   const months = period === "3M" ? 3 : period === "6M" ? 6 : 12;
 
@@ -190,8 +192,34 @@ export function CheptelWeightTab({ farmId, accessToken, activeProfileId, readOnl
                   {b.avgAgeWeeks != null
                     ? ` · ${b.avgAgeWeeks} ${t("cheptel.weight.weeksAbbr")}`
                     : ""}
-                  {b.avgWeightKg != null ? ` · ${b.avgWeightKg} kg` : ""}
+                  {b.avgWeightKg != null
+                    ? b.avgWeightEstimated
+                      ? ` · ${t("cheptel.batches.weightEstimated", { weight: b.avgWeightKg })}`
+                      : ` · ${b.avgWeightKg} kg`
+                    : ""}
                 </Text>
+                {b.avgWeightEstimated || b.lastWeighedAt ? (
+                  <Text style={styles.batchMeta}>
+                    {b.lastWeighedAt
+                      ? b.lastWeighingSampleSize
+                        ? t("cheptel.batches.lastSampleWeighedAt", {
+                            date: new Date(b.lastWeighedAt).toLocaleDateString(locale, {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric"
+                            }),
+                            count: b.lastWeighingSampleSize
+                          })
+                        : t("cheptel.batches.lastWeighedAt", {
+                            date: new Date(b.lastWeighedAt).toLocaleDateString(locale, {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric"
+                            })
+                          })
+                      : t("cheptel.batches.noRealWeighing")}
+                  </Text>
+                ) : null}
                 {labels ? (
                   <Text style={styles.batchMeta} numberOfLines={2}>
                     {labels}
@@ -200,6 +228,17 @@ export function CheptelWeightTab({ farmId, accessToken, activeProfileId, readOnl
                 ) : null}
                 {b.penNames.length > 0 ? (
                   <Text style={styles.batchMeta}>{b.penNames.join(", ")}</Text>
+                ) : null}
+                {!readOnly ? (
+                  <Pressable
+                    style={styles.sampleBtn}
+                    testID={`sample-weighing-${b.id}`}
+                    onPress={() => setSampleBatch(b)}
+                  >
+                    <Text style={styles.sampleBtnTx}>
+                      {t("cheptel.sampleWeighing.action")}
+                    </Text>
+                  </Pressable>
                 ) : null}
               </View>
             );
@@ -228,6 +267,22 @@ export function CheptelWeightTab({ farmId, accessToken, activeProfileId, readOnl
           void batchesQ.refetch();
         }}
       />
+      ) : null}
+
+      {!readOnly ? (
+        <SampleWeighingModal
+          visible={sampleBatch != null}
+          batch={sampleBatch}
+          farmId={farmId}
+          accessToken={accessToken}
+          activeProfileId={activeProfileId}
+          onClose={() => setSampleBatch(null)}
+          onSaved={() => {
+            void batchesQ.refetch();
+            void seriesQuery.refetch();
+            void gmqQuery.refetch();
+          }}
+        />
       ) : null}
 
       {!readOnly ? (
@@ -312,5 +367,19 @@ const styles = StyleSheet.create({
     ...mobileTypography.meta,
     color: mobileColors.textSecondary,
     marginTop: 4
+  },
+  sampleBtn: {
+    marginTop: mobileSpacing.sm,
+    alignSelf: "flex-start",
+    borderRadius: mobileRadius.md,
+    borderWidth: 1,
+    borderColor: mobileColors.accent,
+    paddingHorizontal: 10,
+    paddingVertical: 6
+  },
+  sampleBtnTx: {
+    color: mobileColors.accent,
+    fontWeight: "700",
+    fontSize: mobileFontSize.sm
   }
 });

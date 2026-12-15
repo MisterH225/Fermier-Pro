@@ -17,6 +17,10 @@ import { evaluateFinanceRules } from "./rules/finance.rules";
 import { evaluateGestationRules } from "./rules/gestation.rules";
 import { evaluateHealthRules } from "./rules/health.rules";
 import { evaluateStockRules } from "./rules/stock.rules";
+import {
+  evaluateSampleWeighingRules,
+  SAMPLE_WEIGHING_RULE_KEY
+} from "./rules/sample-weighing.rules";
 
 const READ_VISIBLE_HOURS = 24;
 const EXPENSE_INACTIVE_RULE_PREFIX = "finance-expense-inactive:";
@@ -211,6 +215,45 @@ export class SmartAlertsService {
     }
   }
 
+  /**
+   * Rappel de pesée échantillon : une seule notification (cloche + push) à la
+   * création de l'alerte. Tant que l'alerte reste active, pas de nouveau rappel ;
+   * elle disparaît après une pesée et peut revenir au cycle suivant.
+   */
+  private async notifySampleWeighingDue(
+    farm: {
+      id: string;
+      name: string;
+      ownerId: string;
+      memberships: { userId: string; role?: MembershipRole }[];
+    },
+    draft: ComputedSmartAlert
+  ): Promise<void> {
+    const settings = await this.prisma.farmAlertSettings.findUnique({
+      where: { farmId: farm.id },
+      select: { pushCheptel: true }
+    });
+    if (settings?.pushCheptel === false) {
+      return;
+    }
+    const recipients = this.resolveFarmNotifyRecipients(farm);
+    const params = this.buildActionParams(draft, farm.id, farm.name);
+    const sanitized = this.sanitizeActionParams(params) ?? {};
+    const payload: Record<string, string> = {
+      type: "smart_alert",
+      ruleKey: draft.ruleKey,
+      module: String(draft.module),
+      route: draft.action?.route ?? "FarmLivestock",
+      farmId: farm.id,
+      params: JSON.stringify(sanitized)
+    };
+    for (const { userId, profileType } of recipients) {
+      void this.userNotifications
+        .notify(userId, draft.title, draft.message, payload, profileType)
+        .catch(() => undefined);
+    }
+  }
+
   async evaluateDrafts(farmId: string): Promise<ComputedSmartAlert[]> {
     const farm = await this.prisma.farm.findUnique({
       where: { id: farmId },
@@ -220,15 +263,25 @@ export class SmartAlertsService {
       return [];
     }
     const th = await this.resolveThresholds(farmId);
-    const [stock, health, finance, gestation, cheptel, market] = await Promise.all([
-      evaluateStockRules(this.prisma, farmId, th),
-      evaluateHealthRules(this.prisma, farmId, th),
-      evaluateFinanceRules(this.prisma, farmId, th),
-      evaluateGestationRules(this.prisma, farmId),
-      evaluateCheptelRules(this.prisma, farmId),
-      evaluateMarketRules(this.prisma)
-    ]);
-    const merged = [...stock, ...health, ...finance, ...gestation, ...cheptel, ...market];
+    const [stock, health, finance, gestation, cheptel, sampleWeighing, market] =
+      await Promise.all([
+        evaluateStockRules(this.prisma, farmId, th),
+        evaluateHealthRules(this.prisma, farmId, th),
+        evaluateFinanceRules(this.prisma, farmId, th),
+        evaluateGestationRules(this.prisma, farmId),
+        evaluateCheptelRules(this.prisma, farmId),
+        evaluateSampleWeighingRules(this.prisma, farmId),
+        evaluateMarketRules(this.prisma)
+      ]);
+    const merged = [
+      ...stock,
+      ...health,
+      ...finance,
+      ...gestation,
+      ...cheptel,
+      ...sampleWeighing,
+      ...market
+    ];
     return this.enrichActions(merged, farmId, farm.name);
   }
 
@@ -256,6 +309,7 @@ export class SmartAlertsService {
     const drafts = await this.evaluateDrafts(farmId);
     const keys = new Set(drafts.map((d) => d.ruleKey));
     const newlyCreatedInactive: ComputedSmartAlert[] = [];
+    const newSampleWeighingReminders: ComputedSmartAlert[] = [];
 
     await this.prisma.$transaction(async (tx) => {
       for (const d of drafts) {
@@ -291,6 +345,9 @@ export class SmartAlertsService {
         if (!existing && d.ruleKey.startsWith(EXPENSE_INACTIVE_RULE_PREFIX)) {
           newlyCreatedInactive.push(d);
         }
+        if (!existing && d.ruleKey === SAMPLE_WEIGHING_RULE_KEY) {
+          newSampleWeighingReminders.push(d);
+        }
       }
       if (keys.size === 0) {
         await tx.smartAlert.deleteMany({ where: { farmId } });
@@ -306,6 +363,9 @@ export class SmartAlertsService {
 
     for (const draft of newlyCreatedInactive) {
       await this.notifyFinanceExpenseInactive(farm, draft);
+    }
+    for (const draft of newSampleWeighingReminders) {
+      await this.notifySampleWeighingDue(farm, draft);
     }
 
     return drafts.length;
@@ -545,6 +605,7 @@ export class SmartAlertsService {
       stockCriticalDays?: number;
       starterMaxAvgWeightKg?: number | null;
       starterMaxAvgAgeWeeks?: number | null;
+      sampleWeighingReminderDays?: number | null;
       pushStock?: boolean;
       pushHealth?: boolean;
       pushFinance?: boolean;
@@ -582,6 +643,9 @@ export class SmartAlertsService {
     if (dto.starterMaxAvgAgeWeeks !== undefined) {
       data.starterMaxAvgAgeWeeks = dto.starterMaxAvgAgeWeeks;
     }
+    if (dto.sampleWeighingReminderDays !== undefined) {
+      data.sampleWeighingReminderDays = dto.sampleWeighingReminderDays;
+    }
     if (dto.pushStock != null) data.pushStock = dto.pushStock;
     if (dto.pushHealth != null) data.pushHealth = dto.pushHealth;
     if (dto.pushFinance != null) data.pushFinance = dto.pushFinance;
@@ -618,6 +682,9 @@ export class SmartAlertsService {
           : {}),
         ...(dto.starterMaxAvgAgeWeeks != null
           ? { starterMaxAvgAgeWeeks: dto.starterMaxAvgAgeWeeks }
+          : {}),
+        ...(dto.sampleWeighingReminderDays != null
+          ? { sampleWeighingReminderDays: dto.sampleWeighingReminderDays }
           : {}),
         ...(dto.pushStock != null ? { pushStock: dto.pushStock } : {}),
         ...(dto.pushHealth != null ? { pushHealth: dto.pushHealth } : {}),
