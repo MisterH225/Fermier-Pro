@@ -27,6 +27,7 @@ import {
 } from "../livestock/dto/patch-animal-status.dto";
 import { LivestockService } from "../livestock/livestock.service";
 import { ConfirmDetectedBatchDto } from "./dto/confirm-detected-batch.dto";
+import { RecordSampleWeighingDto } from "./dto/record-sample-weighing.dto";
 import { UpsertGmqSettingsDto } from "./dto/upsert-gmq-settings.dto";
 import { SellAnimalDto } from "./dto/sell-animal.dto";
 import { ListingAnimalSyncService } from "../marketplace/listing-animal-sync.service";
@@ -1733,7 +1734,8 @@ export class CheptelService {
           lastWeight: lastWeight
             ? {
                 weightKg: decimalToNum(lastWeight.weightKg),
-                measuredAt: lastWeight.measuredAt
+                measuredAt: lastWeight.measuredAt,
+                sampleSize: lastWeight.sampleSize
               }
             : null,
           penAverageWeightKg: penAverage ? decimalToNum(penAverage) : null
@@ -1789,6 +1791,8 @@ export class CheptelService {
       avgWeightEstimated: boolean;
       /** Pesée réelle la plus récente de la bande (ISO), null si aucune. */
       lastWeighedAt: string | null;
+      /** Nombre de porcs pesés si cette pesée est une moyenne d'échantillon. */
+      lastWeighingSampleSize: number | null;
       penNames: string[];
       animalIds: string[];
       animals: Array<{
@@ -1867,6 +1871,7 @@ export class CheptelService {
           lastWeighedAt: weightSummary.lastWeighedAt
             ? weightSummary.lastWeighedAt.toISOString()
             : null,
+          lastWeighingSampleSize: weightSummary.lastWeighingSampleSize,
           penNames: [
             ...new Set(
               members.map((m) => m.penName).filter((n): n is string => Boolean(n))
@@ -1892,6 +1897,59 @@ export class CheptelService {
     }
 
     return { farmId, batches: dedupeDetectedBatchNames(batches) };
+  }
+
+  /**
+   * Pesée échantillon : quelques porcs d'une bande sont pesés, la moyenne est
+   * enregistrée comme pesée de chaque sujet de la bande (avec la taille de
+   * l'échantillon), puis sert de point de départ au poids estimé.
+   */
+  async recordSampleWeighing(
+    user: User,
+    farmId: string,
+    dto: RecordSampleWeighingDto
+  ) {
+    await this.farmAccess.requireFarmAccess(user.id, farmId);
+    const animalIds = [...new Set(dto.animalIds)];
+    const animals = await this.prisma.animal.findMany({
+      where: { id: { in: animalIds }, farmId, status: "active" },
+      select: { id: true }
+    });
+    if (animals.length !== animalIds.length) {
+      throw new BadRequestException(
+        "Certains sujets sont introuvables ou inactifs sur cette ferme"
+      );
+    }
+    const weights = dto.sampleWeightsKg.filter((w) => Number.isFinite(w) && w > 0);
+    if (weights.length === 0) {
+      throw new BadRequestException("Au moins une pesée est requise");
+    }
+    const avg =
+      Math.round((weights.reduce((a, b) => a + b, 0) / weights.length) * 1000) /
+      1000;
+    const measuredAt = dto.measuredAt ? new Date(dto.measuredAt) : new Date();
+    if (measuredAt.getTime() > Date.now() + 86_400_000) {
+      throw new BadRequestException("La date de pesée ne peut pas être dans le futur");
+    }
+    const sampleSize = weights.length;
+    const note = `Moyenne d'un échantillon de ${sampleSize} porc${sampleSize > 1 ? "s" : ""}`;
+    await this.prisma.animalWeight.createMany({
+      data: animalIds.map((animalId) => ({
+        animalId,
+        weightKg: new Prisma.Decimal(avg),
+        measuredAt,
+        note,
+        sampleSize
+      }))
+    });
+    void this.smartAlerts.refreshInternal(farmId).catch(() => undefined);
+    return {
+      farmId,
+      avgWeightKg: avg,
+      sampleSize,
+      headcount: animalIds.length,
+      measuredAt: measuredAt.toISOString()
+    };
   }
 
   async confirmDetectedBatch(

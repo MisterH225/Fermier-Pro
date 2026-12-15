@@ -47,6 +47,30 @@ export function resolveProductionGrowthPhase(
   return "fattening";
 }
 
+/**
+ * Phase de croissance déduite du poids (kg). Sert au calcul du poids estimé :
+ * le GMQ suit le poids réel de l'animal, pas le libellé de sa bande
+ * (une bande « Engraissement » à 5 kg ne prend pas le GMQ engraissement).
+ */
+export function resolveGrowthPhaseByWeight(
+  weightKg: number,
+  standards: GrowthStandards = DEFAULT_GROWTH_STANDARDS
+): ProductionGrowthPhase {
+  if (weightKg < standards.weaningWeightKg) {
+    return "sous_mere";
+  }
+  if (weightKg < standards.weightKgTransitionMax) {
+    return "transition";
+  }
+  if (weightKg < standards.weightKgStarterMax) {
+    return "starter";
+  }
+  if (weightKg < standards.weightKgGrowthMax) {
+    return "growth";
+  }
+  return "fattening";
+}
+
 /** Point de départ poids + date pour la simulation. */
 function resolveWeightAnchor(
   animal: AnimalGrowthInput,
@@ -134,20 +158,8 @@ export function estimateAnimalWeightKg(
   let weightKg = anchor.weightKg;
 
   while (cursorDay < refDay) {
-    const cursorDate = new Date(cursorDay);
-    const ageWeeks = calculateAnimalAgeWeeks(
-      {
-        birthDate: animal.birthDate ?? null,
-        ageWeeksAtEntry: animal.ageWeeksAtEntry ?? null,
-        entryDate: animal.entryDate ?? null
-      },
-      cursorDate
-    );
-    const phase = resolveProductionGrowthPhase(
-      ageWeeks,
-      animal.productionCategory,
-      standards
-    );
+    // GMQ choisi selon le poids simulé du moment, pas selon la catégorie.
+    const phase = resolveGrowthPhaseByWeight(weightKg, standards);
     const gmq = standards.gmqGPerDay[phase];
     const nextWeekDay = Math.min(cursorDay + 7 * MS_DAY, refDay);
     const days = (nextWeekDay - cursorDay) / MS_DAY;

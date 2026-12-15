@@ -2084,6 +2084,18 @@ export const en = {
     }
   },
   cheptel: {
+    sampleWeighing: {
+      action: "Sample weighing",
+      title: "Sample weighing",
+      hint: "Weigh 3 to 5 pigs from the band. The average will be applied to all {{headcount}} animals.",
+      pigLabel: "Pig {{n}} (kg)",
+      addPig: "Add a pig",
+      average: "Average: {{weight}} kg over {{count}} pig(s)",
+      noWeights: "Enter at least one weight",
+      save: "Save the average",
+      saved: "Average {{weight}} kg ({{count}} pigs) applied to {{headcount}} animals",
+      invalid: "Enter at least one valid weight"
+    },
     navOverview: "Overview",
     navBatches: "Batches",
     navCheptel: "Herd",
@@ -2121,6 +2133,7 @@ export const en = {
       weightEstimated: "≈ {{weight}} kg (estimated)",
       lastWeighedAt: "Last real weighing: {{date}}",
       noRealWeighing: "No real weighing, estimated weight",
+      lastSampleWeighedAt: "Last weighing: sample of {{count}} pigs on {{date}}",
       confirmName: "Batch name",
       confirmAction: "Confirm",
       editAction: "Edit",
@@ -2537,6 +2550,7 @@ export const en = {
     starterWeightKg: "Weight threshold (kg)",
     starterAgeWeeks: "Age threshold (weeks)",
     weaningDays: "Default weaning duration",
+    sampleWeighingReminderDays: "Sample weighing reminder (0 = off)",
     gestationDuration: "Gestation length",
     gestationDurationValue: "114 days (3 months, 3 weeks, 3 days)",
     days: "days",

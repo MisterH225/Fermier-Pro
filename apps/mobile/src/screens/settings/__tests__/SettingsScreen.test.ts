@@ -55,6 +55,7 @@ const mockFarmSettings = {
     stockCriticalDays: 3,
     starterMaxAvgWeightKg: 30,
     starterMaxAvgAgeWeeks: 10,
+    sampleWeighingReminderDays: 30,
     pushStock: true,
     pushHealth: true,
     pushFinance: true,

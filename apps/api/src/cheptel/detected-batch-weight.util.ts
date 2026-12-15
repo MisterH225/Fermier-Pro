@@ -13,11 +13,21 @@ export type DetectedAnimalWeight = {
   estimated: boolean;
   /** Date de la dernière pesée réelle du sujet, s'il y en a une. */
   lastWeighedAt: Date | null;
+  /**
+   * Taille de l'échantillon si la dernière pesée est une moyenne
+   * d'échantillon appliquée au sujet (null : pesée individuelle ou aucune).
+   */
+  lastWeighingSampleSize: number | null;
 };
 
 export type DetectedAnimalWeightInput = AnimalGrowthInput & {
   /** Dernière pesée réelle enregistrée (null si jamais pesé). */
-  lastWeight: { weightKg: number; measuredAt: Date } | null;
+  lastWeight: {
+    weightKg: number;
+    measuredAt: Date;
+    /** Renseigné quand la pesée est une moyenne d'échantillon. */
+    sampleSize?: number | null;
+  } | null;
   /** Poids moyen de la loge (lui-même simulé chaque semaine), dernier recours. */
   penAverageWeightKg?: number | null;
 };
@@ -32,7 +42,8 @@ function sameUtcDay(a: Date, b: Date): boolean {
 
 /**
  * Poids actuel estimé : dernière pesée réelle (sinon poids d'entrée, sinon âge)
- * + GMQ de la ferme par stade × jours écoulés (voir estimateAnimalWeightKg).
+ * + GMQ de la ferme selon le poids du moment × jours écoulés (voir estimateAnimalWeightKg).
+ * Une moyenne d'échantillon compte comme une pesée réelle.
  */
 export function resolveDetectedAnimalWeight(
   input: DetectedAnimalWeightInput,
@@ -42,9 +53,24 @@ export function resolveDetectedAnimalWeight(
   const lastWeight =
     input.lastWeight && input.lastWeight.weightKg > 0 ? input.lastWeight : null;
   const lastWeighedAt = lastWeight?.measuredAt ?? null;
+  const lastWeighingSampleSize =
+    lastWeight?.sampleSize != null && lastWeight.sampleSize > 0
+      ? lastWeight.sampleSize
+      : null;
+  const none: DetectedAnimalWeight = {
+    weightKg: null,
+    estimated: false,
+    lastWeighedAt: null,
+    lastWeighingSampleSize: null
+  };
 
   if (lastWeight && sameUtcDay(lastWeight.measuredAt, now)) {
-    return { weightKg: lastWeight.weightKg, estimated: false, lastWeighedAt };
+    return {
+      weightKg: lastWeight.weightKg,
+      estimated: false,
+      lastWeighedAt,
+      lastWeighingSampleSize
+    };
   }
 
   const estimate = estimateAnimalWeightKg(
@@ -61,27 +87,33 @@ export function resolveDetectedAnimalWeight(
     standards
   );
   if (estimate != null) {
-    return { weightKg: estimate, estimated: true, lastWeighedAt };
+    return {
+      weightKg: estimate,
+      estimated: true,
+      lastWeighedAt,
+      lastWeighingSampleSize
+    };
   }
 
   // Pesée datée dans le futur : on garde la mesure telle quelle.
   if (lastWeight) {
-    return { weightKg: lastWeight.weightKg, estimated: false, lastWeighedAt };
-  }
-
-  if (input.penAverageWeightKg != null && input.penAverageWeightKg > 0) {
     return {
-      weightKg: input.penAverageWeightKg,
-      estimated: true,
-      lastWeighedAt: null
+      weightKg: lastWeight.weightKg,
+      estimated: false,
+      lastWeighedAt,
+      lastWeighingSampleSize
     };
   }
 
-  if (input.entryWeightKg != null && input.entryWeightKg > 0) {
-    return { weightKg: input.entryWeightKg, estimated: true, lastWeighedAt: null };
+  if (input.penAverageWeightKg != null && input.penAverageWeightKg > 0) {
+    return { ...none, weightKg: input.penAverageWeightKg, estimated: true };
   }
 
-  return { weightKg: null, estimated: false, lastWeighedAt: null };
+  if (input.entryWeightKg != null && input.entryWeightKg > 0) {
+    return { ...none, weightKg: input.entryWeightKg, estimated: true };
+  }
+
+  return none;
 }
 
 export type DetectedBatchWeightSummary = {
@@ -90,6 +122,8 @@ export type DetectedBatchWeightSummary = {
   avgWeightEstimated: boolean;
   /** Pesée réelle la plus récente parmi les sujets de la bande. */
   lastWeighedAt: Date | null;
+  /** Taille d'échantillon de cette pesée la plus récente (null : individuelle). */
+  lastWeighingSampleSize: number | null;
 };
 
 export function summarizeDetectedBatchWeight(
@@ -103,15 +137,16 @@ export function summarizeDetectedBatchWeight(
         (known.reduce((sum, m) => sum + m.weightKg, 0) / known.length) * 10
       ) / 10
     : null;
-  const lastWeighedAt = members.reduce<Date | null>((latest, m) => {
+  const latest = members.reduce<DetectedAnimalWeight | null>((best, m) => {
     if (!m.lastWeighedAt) {
-      return latest;
+      return best;
     }
-    return !latest || m.lastWeighedAt > latest ? m.lastWeighedAt : latest;
+    return !best?.lastWeighedAt || m.lastWeighedAt > best.lastWeighedAt ? m : best;
   }, null);
   return {
     avgWeightKg,
     avgWeightEstimated: known.some((m) => m.estimated),
-    lastWeighedAt
+    lastWeighedAt: latest?.lastWeighedAt ?? null,
+    lastWeighingSampleSize: latest?.lastWeighingSampleSize ?? null
   };
 }

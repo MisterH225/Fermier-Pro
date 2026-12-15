@@ -2,6 +2,7 @@ import {
   buildGrowthStandardsFromFarm,
   estimateAnimalWeightKg,
   resolveAutoProductionCategory,
+  resolveGrowthPhaseByWeight,
   resolveProductionGrowthPhase
 } from "./growth-estimation.util";
 
@@ -77,5 +78,26 @@ describe("growth-estimation.util", () => {
       standards
     );
     expect(w).toBeGreaterThan(80);
+  });
+
+  it("phase de croissance selon le poids", () => {
+    expect(resolveGrowthPhaseByWeight(5, standards)).toBe("sous_mere");
+    expect(resolveGrowthPhaseByWeight(9, standards)).toBe("transition");
+    expect(resolveGrowthPhaseByWeight(20, standards)).toBe("starter");
+    expect(resolveGrowthPhaseByWeight(45, standards)).toBe("growth");
+    expect(resolveGrowthPhaseByWeight(80, standards)).toBe("fattening");
+  });
+
+  it("un porcelet classé engraissement ne prend pas le GMQ engraissement", () => {
+    const entryDate = new Date("2026-01-01T00:00:00.000Z");
+    const ref = new Date("2026-01-15T00:00:00.000Z");
+    const w = estimateAnimalWeightKg(
+      { entryDate, entryWeightKg: 5, productionCategory: "fattening" },
+      ref,
+      standards
+    );
+    // 14 j à 650 g/j donneraient 14,1 kg.
+    expect(w!).toBeLessThan(14.1);
+    expect(w!).toBeGreaterThan(5);
   });
 });

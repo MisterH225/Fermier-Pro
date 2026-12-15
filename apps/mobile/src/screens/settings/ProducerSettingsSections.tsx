@@ -153,6 +153,15 @@ export function ProducerSettingsSections({
           onChange={(v) => save({ gestation: { weaningDurationDays: v } })}
         />
         <SettingsRow
+          kind="inline_stepper"
+          label={t("settings.sampleWeighingReminderDays")}
+          value={s.alerts.sampleWeighingReminderDays ?? 30}
+          unit={t("settings.days")}
+          min={0}
+          max={90}
+          onChange={(v) => save({ alerts: { sampleWeighingReminderDays: v } })}
+        />
+        <SettingsRow
           kind="value"
           label={t("settings.gestationDuration")}
           value={t("settings.gestationDurationValue")}

@@ -368,6 +368,8 @@ export type DetectedBatchDto = {
   avgWeightEstimated?: boolean;
   /** Pesée réelle la plus récente de la bande (ISO), null si aucune. */
   lastWeighedAt?: string | null;
+  /** Nombre de porcs pesés si cette pesée est une moyenne d'échantillon. */
+  lastWeighingSampleSize?: number | null;
   penNames: string[];
   animalIds: string[];
   animals?: DetectedBatchAnimalDto[];
@@ -399,6 +401,31 @@ export function confirmDetectedBatch(
 ): Promise<{ batch: { id: string; name: string }; animalIds: string[] }> {
   return apiPostJson(
     `/farms/${farmId}/cheptel/detected-batches/confirm`,
+    payload,
+    accessToken,
+    activeProfileId
+  );
+}
+
+/** Pesée échantillon : la moyenne des porcs pesés est appliquée à toute la bande. */
+export function recordSampleWeighing(
+  accessToken: string,
+  farmId: string,
+  payload: {
+    animalIds: string[];
+    sampleWeightsKg: number[];
+    measuredAt?: string;
+  },
+  activeProfileId?: string | null
+): Promise<{
+  farmId: string;
+  avgWeightKg: number;
+  sampleSize: number;
+  headcount: number;
+  measuredAt: string;
+}> {
+  return apiPostJson(
+    `/farms/${farmId}/cheptel/sample-weighings`,
     payload,
     accessToken,
     activeProfileId
