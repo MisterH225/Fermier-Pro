@@ -180,7 +180,7 @@ export class CompositionOrdersService {
     await this.notifications.notify(
       mill.userId,
       "Nouvelle demande de composition",
-      `« ${composition.farm.name} » vous envoie une ration à ${millQuote.totalPriceXof} XOF — répondez avant le ${deadlineAt.toLocaleDateString("fr-FR")}.`,
+      `« ${composition.farm.name} » vous envoie une ration à ${millQuote.totalPriceXof} FCFA — répondez avant le ${deadlineAt.toLocaleDateString("fr-FR")}.`,
       {
         type: "composition_order_sent",
         compositionOrderId: created.id,
@@ -267,7 +267,7 @@ export class CompositionOrdersService {
     await this.notifications.notify(
       order.producerUserId,
       "Le moulin a révisé votre commande",
-      `Nouveau prix ${finalPriceXof} XOF. Production possible le ${dates.productionStartEstimate.toLocaleDateString("fr-FR")} — aliment prêt le ${dates.readyEstimate.toLocaleDateString("fr-FR")}.`,
+      `Nouveau prix ${finalPriceXof} FCFA. Production possible le ${dates.productionStartEstimate.toLocaleDateString("fr-FR")} — aliment prêt le ${dates.readyEstimate.toLocaleDateString("fr-FR")}.`,
       {
         type: "composition_order_revised",
         compositionOrderId: order.id,
@@ -589,7 +589,7 @@ export class CompositionOrdersService {
     await this.notifications.notify(
       order.producerUserId,
       "Paiement sécurisé",
-      `Votre paiement de ${amount} XOF est séquestré. Le moulin peut démarrer la production.`,
+      `Votre paiement de ${amount} FCFA est séquestré. Le moulin peut démarrer la production.`,
       {
         type: "composition_order_paid",
         compositionOrderId: order.id
@@ -599,7 +599,7 @@ export class CompositionOrdersService {
     await this.notifications.notify(
       millUserId,
       "Paiement sécurisé reçu",
-      `Le producteur a payé ${amount} XOF (séquestre). Vous pouvez démarrer la production.`,
+      `Le producteur a payé ${amount} FCFA (séquestre). Vous pouvez démarrer la production.`,
       {
         type: "composition_order_paid_mill",
         compositionOrderId: order.id

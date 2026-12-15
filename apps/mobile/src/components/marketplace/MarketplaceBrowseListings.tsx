@@ -47,7 +47,7 @@ type Props = {
   initialSearch?: string;
   /** Catégorie pig pré-sélectionnée (onboarding). */
   initialCategory?: string;
-  /** Filtre client prix / kg (F CFA) — API listings sans query prix. */
+  /** Filtre client prix / kg (FCFA) — API listings sans query prix. */
   priceRangeMin?: number;
   priceRangeMax?: number;
   /** Thème violet acheteur vs accent producteur. */

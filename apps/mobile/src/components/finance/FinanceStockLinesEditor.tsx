@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -302,11 +303,11 @@ export function FinanceStockLinesEditor({
                 {line.quantityUnit === "sac"
                   ? t("financeStockLink.calculatedUnitPriceSac", {
                       price: unitPx.toFixed(2),
-                      currency: currencyCode
+                      currency: currencyDisplayLabel(currencyCode)
                     })
                   : t("financeStockLink.calculatedUnitPrice", {
                       price: unitPx.toFixed(2),
-                      currency: currencyCode
+                      currency: currencyDisplayLabel(currencyCode)
                     })}
               </Text>
             ) : null}
@@ -329,7 +330,7 @@ export function FinanceStockLinesEditor({
             <Text style={styles.sub}>
               {t("financeStockLink.lineSubtotal", {
                 amount: lineSubtotal(line).toFixed(2),
-                currency: currencyCode
+                currency: currencyDisplayLabel(currencyCode)
               })}
             </Text>
           </View>
@@ -342,7 +343,7 @@ export function FinanceStockLinesEditor({
         <Text style={styles.gapWarn}>
           {t("financeStockLink.totalGap", {
             gap: gap.toFixed(2),
-            currency: currencyCode
+            currency: currencyDisplayLabel(currencyCode)
           })}
         </Text>
       ) : null}

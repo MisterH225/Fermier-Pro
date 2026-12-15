@@ -1,5 +1,7 @@
 "use client";
 
+import { currencyDisplayLabel } from "@/lib/currency";
+
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -25,7 +27,7 @@ type Props = {
 
 function money(v: number | null | undefined, currency: string): string {
   if (v == null || !Number.isFinite(v)) return "—";
-  return `${Math.round(v).toLocaleString("fr-FR")} ${currency}`;
+  return `${Math.round(v).toLocaleString("fr-FR")} ${currencyDisplayLabel(currency)}`;
 }
 
 export function IncompleteSettlementsPanel({ rows, token, onRetried }: Props) {

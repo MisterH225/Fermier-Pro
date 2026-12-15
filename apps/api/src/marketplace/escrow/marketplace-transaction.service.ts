@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadGatewayException,
   BadRequestException,
@@ -585,7 +586,7 @@ export class MarketplaceTransactionService {
 
     if (done.kind === "refund") {
       await this.decrementActiveOfferCount(tx.listingId);
-      const amountLabel = `${Math.round(done.refundAmount).toLocaleString("fr-FR")} ${tx.currency}`;
+      const amountLabel = `${Math.round(done.refundAmount).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
       void this.push.sendToUser(
         tx.buyerUserId,
         "Litige résolu",
@@ -604,13 +605,13 @@ export class MarketplaceTransactionService {
     void this.push.sendToUser(
       tx.buyerUserId,
       "Litige résolu (partagé)",
-      `Remboursement de ${done.buyerRefund.toLocaleString("fr-FR")} ${tx.currency}.`,
+      `Remboursement de ${done.buyerRefund.toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}.`,
       { type: "marketplace_delivery_dispute_resolved", transactionId: tx.id }
     );
     void this.push.sendToUser(
       tx.sellerUserId,
       "Litige résolu (partagé)",
-      `Versement de ${done.sellerNet.toLocaleString("fr-FR")} ${tx.currency}.`,
+      `Versement de ${done.sellerNet.toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}.`,
       { type: "marketplace_delivery_dispute_resolved", transactionId: tx.id }
     );
     return {
@@ -1689,7 +1690,7 @@ export class MarketplaceTransactionService {
     }
 
     const currency = params.currency;
-    const amountLabel = `${Math.round(balanceDue).toLocaleString("fr-FR")} ${currency}`;
+    const amountLabel = `${Math.round(balanceDue).toLocaleString("fr-FR")} ${currencyDisplayLabel(currency)}`;
     const dueLabel = offer.balanceDueAt
       ? ` avant le ${offer.balanceDueAt.toLocaleDateString("fr-FR")}`
       : "";
@@ -2607,7 +2608,7 @@ export class MarketplaceTransactionService {
         where: { id: tx.offerId },
         data: { status: OfferStatus.cancelled }
       });
-      const amountLabel = `${Math.round(cancelled.refunded).toLocaleString("fr-FR")} ${tx.currency}`;
+      const amountLabel = `${Math.round(cancelled.refunded).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
       void this.push.sendToUser(
         tx.buyerUserId,
         "Vente annulée",
@@ -2870,7 +2871,7 @@ export class MarketplaceTransactionService {
         });
         const extraLabel = `${Math.round(
           calculateFinalAmount(tx) - settlementFinalAmount
-        ).toLocaleString("fr-FR")} ${tx.currency}`;
+        ).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
         void this.push.sendToUser(
           tx.buyerUserId,
           "Complément à régler au vendeur",
@@ -3124,7 +3125,7 @@ export class MarketplaceTransactionService {
     await this.refundOtherHeldTransactions(tx.listingId, tx.id);
 
     if (!options.skipNotifications) {
-      const sellerLabel = `${Math.round(amounts.sellerReceivedAmount).toLocaleString("fr-FR")} ${tx.currency}`;
+      const sellerLabel = `${Math.round(amounts.sellerReceivedAmount).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
       void this.push.sendToUser(
         tx.sellerUserId,
         "Transaction finalisée",
@@ -3133,7 +3134,7 @@ export class MarketplaceTransactionService {
       );
       const refundNote =
         amounts.buyerRefundAmount > 0
-          ? ` Remboursement de ${Math.round(amounts.buyerRefundAmount).toLocaleString("fr-FR")} ${tx.currency} en cours.`
+          ? ` Remboursement de ${Math.round(amounts.buyerRefundAmount).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)} en cours.`
           : "";
       void this.push.sendToUser(
         tx.buyerUserId,
@@ -3260,7 +3261,7 @@ export class MarketplaceTransactionService {
           buyerRefundAmount: tx.blockedAmount
         }
       });
-      const amountLabel = `${Math.round(Number(tx.blockedAmount)).toLocaleString("fr-FR")} ${tx.currency}`;
+      const amountLabel = `${Math.round(Number(tx.blockedAmount)).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
       void this.push.sendToUser(
         tx.buyerUserId,
         "Sujet vendu ailleurs",
@@ -3314,7 +3315,7 @@ export class MarketplaceTransactionService {
       data: { activeOfferCount: { increment: 1 } }
     });
 
-    const amountLabel = `${Math.round(Number(tx.blockedAmount)).toLocaleString("fr-FR")} ${tx.currency}`;
+    const amountLabel = `${Math.round(Number(tx.blockedAmount)).toLocaleString("fr-FR")} ${currencyDisplayLabel(tx.currency)}`;
     if (tx.isCredit) {
       await this.prisma.marketplaceOffer.update({
         where: { id: tx.offerId },

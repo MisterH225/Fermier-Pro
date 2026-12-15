@@ -19,3 +19,11 @@ export {
   type LitterPenCandidate,
   type LitterPenResolveResult
 } from "./litter-pen";
+
+export {
+  FCFA_LABEL,
+  currencyDisplayLabel,
+  formatAmountWithCurrency,
+  isCfaCurrency,
+  normalizeFcfaText
+} from "./currency";

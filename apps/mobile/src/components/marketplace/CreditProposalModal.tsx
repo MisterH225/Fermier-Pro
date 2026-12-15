@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -137,7 +138,7 @@ export function CreditProposalModal({
         value={total}
         onChangeText={setTotal}
         keyboardType="decimal-pad"
-        placeholder={currency}
+        placeholder={currencyDisplayLabel(currency)}
       />
       <Text style={styles.label}>{t("marketScreen.creditModal.advancePct")}</Text>
       <TextInput

@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -113,7 +114,7 @@ export function FinanceOverviewKpiGrid({
   }, [months6, t]);
 
   const curCode = overview?.settings.currencyCode ?? "XOF";
-  const curSym = overview?.settings.currencySymbol ?? "";
+  const curSym = currencyDisplayLabel(overview?.settings.currencySymbol || curCode);
   const showLoader = enabled && isPending && !overview;
 
   return (

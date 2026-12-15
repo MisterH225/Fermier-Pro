@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getUserFacingError } from "../../lib/userFacingError";
@@ -265,7 +266,7 @@ export function VetProfileModal({
                 max: Math.round(profile.servicePriceRange.max).toLocaleString(
                   "fr-FR"
                 ),
-                currency: profile.servicePriceRange.currency
+                currency: currencyDisplayLabel(profile.servicePriceRange.currency)
               })}
             </Text>
           ) : null}

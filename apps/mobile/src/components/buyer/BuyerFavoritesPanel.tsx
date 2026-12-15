@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -41,8 +42,7 @@ function isMerchantFavorite(item: BuyerFavoriteListingDto): boolean {
 function priceLabel(item: BuyerFavoriteListingDto): string | null {
   if (isMerchantFavorite(item)) {
     if (!item.totalPrice) return null;
-    const currency = item.currency?.trim() || "XOF";
-    return `${item.totalPrice} ${currency}`;
+    return `${item.totalPrice} ${currencyDisplayLabel(item.currency)}`;
   }
   return item.pricePerKg ? `${item.pricePerKg} / kg` : null;
 }

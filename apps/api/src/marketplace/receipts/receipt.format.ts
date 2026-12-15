@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { ListingMarketCategory, MarketplacePriceType } from "@prisma/client";
 
 export const RECEIPT_BUCKET = "receipts";
@@ -58,7 +59,7 @@ export type ReceiptPdfInput = {
 };
 
 export function formatReceiptMoney(amount: number, currency: string): string {
-  const label = currency === "XOF" ? "FCFA" : currency;
+  const label = currencyDisplayLabel(currency);
   return `${Math.round(amount).toLocaleString("fr-FR")} ${label}`;
 }
 

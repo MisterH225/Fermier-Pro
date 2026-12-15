@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
@@ -130,7 +131,7 @@ export function WalletDashboardCard({
 
         <View style={styles.currencyPill}>
           <Ionicons name="cash-outline" size={12} color={mobileColors.background} />
-          <Text style={styles.currencyPillText}>{currency}</Text>
+          <Text style={styles.currencyPillText}>{currencyDisplayLabel(currency)}</Text>
         </View>
 
         <View style={styles.balanceCenter}>

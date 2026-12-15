@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -96,8 +97,9 @@ export function SaleModal({
     enabled: visible && Boolean(accessToken)
   });
 
-  const currencySymbol =
-    settingsQ.data?.currencySymbol ?? settingsQ.data?.currencyCode ?? "FCFA";
+  const currencySymbol = currencyDisplayLabel(
+    settingsQ.data?.currencySymbol || settingsQ.data?.currencyCode
+  );
 
   useEffect(() => {
     if (!visible || !animal) {

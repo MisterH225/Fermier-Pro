@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadRequestException,
   ForbiddenException,
@@ -392,7 +393,7 @@ export class CreditDefaultsService {
       });
       if (res.count === 0) continue;
       sent += 1;
-      const amount = `${Math.round(Number(row.balanceAmount)).toLocaleString("fr-FR")} ${row.listing.currency}`;
+      const amount = `${Math.round(Number(row.balanceAmount)).toLocaleString("fr-FR")} ${currencyDisplayLabel(row.listing.currency)}`;
       const canContest =
         !row.contestedAt &&
         (contestDeadline(row.resolvedAt)?.getTime() ?? 0) > now.getTime();

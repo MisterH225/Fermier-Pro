@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import type { PrismaClient } from "@prisma/client";
 import { FeedMovementKind, Prisma, SmartAlertModule, SmartAlertPriority } from "@prisma/client";
 import { ensureFarmFinanceBootstrap } from "../../finance/finance-bootstrap";
@@ -128,7 +129,7 @@ export async function evaluateFinanceRules(
       module: SmartAlertModule.finance,
       priority: SmartAlertPriority.critical,
       title: "Solde bas",
-      message: `Solde courant ${balance.toDecimalPlaces(0).toString()} ${currency} — sous le seuil d’alerte (${lowBal}).`,
+      message: `Solde courant ${balance.toDecimalPlaces(0).toString()} ${currencyDisplayLabel(currency)} — sous le seuil d’alerte (${lowBal}).`,
       action: {
         label: "Finance",
         route: "FarmFinance",

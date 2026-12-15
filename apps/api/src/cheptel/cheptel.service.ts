@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadRequestException,
   forwardRef,
@@ -923,7 +924,7 @@ export class CheptelService {
           : null;
         const priceLabel =
           s.price != null
-            ? `${decimalToNum(s.price).toLocaleString("fr-FR")} ${s.currency ?? ""}`.trim()
+            ? `${decimalToNum(s.price).toLocaleString("fr-FR")} ${currencyDisplayLabel(s.currency)}`.trim()
             : null;
         items.push({
           id: `sold-${s.id}`,
@@ -1181,7 +1182,7 @@ export class CheptelService {
           newStatus: "sold",
           note: [
             label,
-            `${dto.totalPrice} ${currency}`,
+            `${dto.totalPrice} ${currencyDisplayLabel(currency)}`,
             dto.buyerName?.trim()
           ]
             .filter(Boolean)

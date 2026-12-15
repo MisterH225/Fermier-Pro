@@ -1,3 +1,4 @@
+import { currencyDisplayLabel } from "@fermier/types";
 import {
   BadRequestException,
   Injectable,
@@ -692,7 +693,7 @@ export class BudgetService {
     const settings = await this.prisma.farmFinanceSettings.findUniqueOrThrow({
       where: { farmId }
     });
-    const sym = settings.currencySymbol;
+    const sym = currencyDisplayLabel(settings.currencySymbol || settings.currencyCode);
 
     const toCreate: {
       type: string;
