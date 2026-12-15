@@ -2120,6 +2120,9 @@ export const fr = {
     },
     batches: {
       detectedTitle: "Bandes détectées automatiquement",
+      weightEstimated: "≈ {{weight}} kg (estimé)",
+      lastWeighedAt: "Dernière pesée réelle : {{date}}",
+      noRealWeighing: "Aucune pesée réelle, poids estimé",
       confirmName: "Nom de la bande",
       confirmAction: "Confirmer",
       editAction: "Modifier",

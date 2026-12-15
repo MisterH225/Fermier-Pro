@@ -345,6 +345,10 @@ export type DetectedBatchAnimalDto = {
   label: string;
   ageWeeks: number | null;
   weightKg: number | null;
+  /** true : poids estimé (GMQ), pas une pesée du jour. Absent sur les anciennes API. */
+  weightEstimated?: boolean;
+  /** Dernière pesée réelle (ISO), null si aucune. */
+  lastWeighedAt?: string | null;
   birthDate: string | null;
   generationKey: string;
   generationLabel: string;
@@ -360,6 +364,10 @@ export type DetectedBatchDto = {
   headcount: number;
   avgAgeWeeks: number | null;
   avgWeightKg: number | null;
+  /** true : poids moyen estimé (GMQ). Absent sur les anciennes API. */
+  avgWeightEstimated?: boolean;
+  /** Pesée réelle la plus récente de la bande (ISO), null si aucune. */
+  lastWeighedAt?: string | null;
   penNames: string[];
   animalIds: string[];
   animals?: DetectedBatchAnimalDto[];

@@ -2118,6 +2118,9 @@ export const en = {
     },
     batches: {
       detectedTitle: "Automatically detected batches",
+      weightEstimated: "≈ {{weight}} kg (estimated)",
+      lastWeighedAt: "Last real weighing: {{date}}",
+      noRealWeighing: "No real weighing, estimated weight",
       confirmName: "Batch name",
       confirmAction: "Confirm",
       editAction: "Edit",

@@ -190,8 +190,25 @@ export function CheptelWeightTab({ farmId, accessToken, activeProfileId, readOnl
                   {b.avgAgeWeeks != null
                     ? ` · ${b.avgAgeWeeks} ${t("cheptel.weight.weeksAbbr")}`
                     : ""}
-                  {b.avgWeightKg != null ? ` · ${b.avgWeightKg} kg` : ""}
+                  {b.avgWeightKg != null
+                    ? b.avgWeightEstimated
+                      ? ` · ${t("cheptel.batches.weightEstimated", { weight: b.avgWeightKg })}`
+                      : ` · ${b.avgWeightKg} kg`
+                    : ""}
                 </Text>
+                {b.avgWeightEstimated ? (
+                  <Text style={styles.batchMeta}>
+                    {b.lastWeighedAt
+                      ? t("cheptel.batches.lastWeighedAt", {
+                          date: new Date(b.lastWeighedAt).toLocaleDateString(locale, {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric"
+                          })
+                        })
+                      : t("cheptel.batches.noRealWeighing")}
+                  </Text>
+                ) : null}
                 {labels ? (
                   <Text style={styles.batchMeta} numberOfLines={2}>
                     {labels}
