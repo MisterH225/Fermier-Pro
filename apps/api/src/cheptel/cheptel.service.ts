@@ -54,6 +54,7 @@ import {
 import { PenAllocationService } from "../housing/pen-allocation.service";
 import { effectiveBatchHeadcount } from "../livestock/livestock-batch-membership.util";
 import { SmartAlertsService } from "../smart-alerts/smart-alerts.service";
+import { dedupeDetectedBatchNames } from "./detected-batch-names.util";
 
 export type CheptelPenOverviewRow = {
   id: string;
@@ -1853,7 +1854,7 @@ export class CheptelService {
       }
     }
 
-    return { farmId, batches };
+    return { farmId, batches: dedupeDetectedBatchNames(batches) };
   }
 
   async confirmDetectedBatch(

@@ -79,14 +79,15 @@ export function VetFarmHealthTab({
     enabled: Boolean(accessToken && declareOpen)
   });
 
+  const coveredItems = (coverageQ.data?.items ?? []).filter(
+    (i) => i.stats.totalSubjects > 0
+  );
   const coveragePct =
     summary?.vaccineCoveragePercent ??
-    (coverageQ.data?.items.length
+    (coveredItems.length
       ? Math.round(
-          coverageQ.data.items.reduce(
-            (a, i) => a + i.stats.coverageRate,
-            0
-          ) / coverageQ.data.items.length
+          coveredItems.reduce((a, i) => a + i.stats.coverageRate, 0) /
+            coveredItems.length
         )
       : null);
 

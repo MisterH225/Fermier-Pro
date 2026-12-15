@@ -41,6 +41,7 @@ import {
   purchaseMerchantProduct
 } from "../../lib/api";
 import { formatApiError } from "../../lib/apiErrors";
+import { formatMarketMoney } from "../../lib/formatMoney";
 import { openPaymentCheckout } from "../../lib/paymentCheckout";
 import type { RootStackParamList } from "../../types/navigation";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
@@ -365,7 +366,7 @@ export function MerchantProductDetailScreen({ route }: Props) {
         <DetailCard style={styles.firstCard}>
           <Text style={styles.title}>{product.name}</Text>
           <Text style={styles.price}>
-            {product.price.toLocaleString("fr-FR")} {product.currency}
+            {formatMarketMoney(product.price, product.currency || "XOF")}
             {product.unitLabel?.trim()
               ? ` / ${product.unitLabel.trim()}`
               : ""}

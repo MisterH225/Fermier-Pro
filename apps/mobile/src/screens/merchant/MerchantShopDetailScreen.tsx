@@ -23,6 +23,7 @@ import {
   fetchMerchantProducts
 } from "../../lib/api";
 import { formatApiError } from "../../lib/apiErrors";
+import { formatMarketMoney } from "../../lib/formatMoney";
 import { WriteLockedBanner } from "../../components/subscription/WriteLockedBanner";
 import { merchantColors, merchantRadius, merchantShadow } from "../../theme/merchantTheme";
 import { mobileSpacing, mobileColors, mobileFontSize } from "../../theme/mobileTheme";
@@ -196,7 +197,7 @@ export function MerchantShopDetailScreen() {
               </View>
             </View>
             <Text style={styles.cardMeta}>
-              {item.price.toLocaleString("fr-FR")} {item.currency} · {item.stock}{" "}
+              {formatMarketMoney(item.price, item.currency || "XOF")} · {item.stock}{" "}
               {t("merchant.dashboard.stock")}
             </Text>
           </Pressable>

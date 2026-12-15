@@ -42,6 +42,7 @@ import {
   sexIconName,
   shouldSuggestBreederReclass
 } from "./animalUtils";
+import { ageWeeksFromBirthIso, formatBirthIsoFr } from "../../../lib/animalAge";
 
 type Props = {
   visible: boolean;
@@ -110,6 +111,12 @@ export function AnimalDetailModal({
       fetchFarmAnimal(accessToken, farmId, animal!.id, activeProfileId),
     enabled: isOpen && Boolean(animal?.id)
   });
+
+  // Âge de la date de naissance affichée (même non enregistrée), sinon âge serveur.
+  const birthAgeWeeks = ageWeeksFromBirthIso(birthDate);
+  const displayedAgeWeeks = birthDate.trim()
+    ? birthAgeWeeks
+    : (detailQuery.data?.currentAgeWeeks ?? null);
 
   const taxonomyQuery = useQuery({
     queryKey: ["taxonomy", activeProfileId],
@@ -483,11 +490,11 @@ export function AnimalDetailModal({
             farmId={farmId}
             maxDate={new Date()}
           />
-          {birthDate.trim() && detailQuery.data?.currentAgeWeeks != null ? (
+          {birthDate.trim() && birthAgeWeeks != null ? (
             <Text style={styles.hint}>
               {t("cheptel.animals.detail.bornOn", {
-                date: birthDate.trim(),
-                weeks: detailQuery.data.currentAgeWeeks
+                date: formatBirthIsoFr(birthDate),
+                weeks: birthAgeWeeks
               })}
             </Text>
           ) : null}
@@ -518,14 +525,14 @@ export function AnimalDetailModal({
             </>
           ) : null}
 
-          {detailQuery.data?.currentAgeWeeks != null ? (
+          {displayedAgeWeeks != null ? (
             <View style={styles.ageReadonly}>
               <Text style={styles.subLabel}>
                 {t("cheptel.animals.detail.currentAgeEstimated")}
               </Text>
               <Text style={styles.ageReadonlyVal}>
                 {t("cheptel.animals.detail.currentAgeWeeks", {
-                  weeks: detailQuery.data.currentAgeWeeks
+                  weeks: displayedAgeWeeks
                 })}
               </Text>
               <Text style={styles.hint}>

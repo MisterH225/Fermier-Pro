@@ -95,6 +95,14 @@ export async function buildReportEnrichmentData(
       };
 
   const payload = predResult?.predictions ?? null;
+  const rawAlerts: unknown = payload?.alerts;
+  const alertsList = Array.isArray(rawAlerts)
+    ? (rawAlerts as NonNullable<typeof payload>["alerts"])
+    : [];
+  const rawBirths: unknown = payload?.gestation_predictions?.upcoming_births;
+  const birthsList = Array.isArray(rawBirths)
+    ? (rawBirths as NonNullable<typeof payload>["gestation_predictions"]["upcoming_births"])
+    : [];
   const predictionsSection: ReportPredictionsSection = {
     available: Boolean(payload && Object.keys(payload).length > 0),
     generatedAt: predResult?.generated_at ?? null,
@@ -106,8 +114,8 @@ export async function buildReportEnrichmentData(
           horizon60: mapHorizon(payload.finance_predictions, "60j"),
           horizon90: mapHorizon(payload.finance_predictions, "90j"),
           cashFlowAlert: {
-            hasAlert: payload.finance_predictions.cash_flow_alert.has_alert,
-            message: payload.finance_predictions.cash_flow_alert.message
+            hasAlert: Boolean(payload.finance_predictions?.cash_flow_alert?.has_alert),
+            message: payload.finance_predictions?.cash_flow_alert?.message ?? null
           }
         }
       : {
@@ -116,7 +124,7 @@ export async function buildReportEnrichmentData(
           horizon90: null,
           cashFlowAlert: { hasAlert: false, message: null }
         },
-    saleTiming: payload
+    saleTiming: payload?.sale_timing?.optimal_window
       ? {
           priceTrend: payload.sale_timing.price_trend,
           explanation: payload.sale_timing.price_trend_explanation,
@@ -124,12 +132,12 @@ export async function buildReportEnrichmentData(
           expectedPricePerKg: payload.sale_timing.optimal_window.expected_price_per_kg
         }
       : null,
-    alerts: (payload?.alerts ?? []).slice(0, 5).map((a) => ({
+    alerts: alertsList.slice(0, 5).map((a) => ({
       priority: a.priority,
       message: a.message,
       action: a.action_recommended
     })),
-    herdEvolution: payload
+    herdEvolution: payload?.cheptel_predictions?.herd_evolution
       ? {
           current: payload.cheptel_predictions.herd_evolution.current_count,
           projected30: payload.cheptel_predictions.herd_evolution.projected_30j,
@@ -138,8 +146,9 @@ export async function buildReportEnrichmentData(
           growthRate: payload.cheptel_predictions.herd_evolution.growth_rate
         }
       : null,
-    animalsReady30: payload?.cheptel_predictions.animals_ready_to_sell["30j"]?.count ?? null,
-    upcomingBirths: (payload?.gestation_predictions.upcoming_births ?? [])
+    animalsReady30:
+      payload?.cheptel_predictions?.animals_ready_to_sell?.["30j"]?.count ?? null,
+    upcomingBirths: birthsList
       .slice(0, 3)
       .map((b) => ({
         label: b.sow_number,
@@ -151,17 +160,28 @@ export async function buildReportEnrichmentData(
   return { profitability: profitabilitySection, predictions: predictionsSection };
 }
 
-function mapHorizon(
-  fin: {
-    revenue_estimates: Record<string, { amount: number }>;
-    expense_projections: Record<string, { total: number }>;
-    profitability_forecast: Record<string, { margin: number; margin_pct: number }>;
-  },
+/**
+ * Le payload vient de Gemini : seule la présence des blocs racine est validée,
+ * un sous-bloc (ex. revenue_estimates) peut manquer. Lecture défensive
+ * pour ne jamais faire échouer la génération du rapport (Sentry NODE-NESTJS-B).
+ */
+export function mapHorizon(
+  fin:
+    | {
+        revenue_estimates?: Record<string, { amount?: number } | undefined> | null;
+        expense_projections?: Record<string, { total?: number } | undefined> | null;
+        profitability_forecast?: Record<
+          string,
+          { margin?: number; margin_pct?: number } | undefined
+        > | null;
+      }
+    | null
+    | undefined,
   key: "30j" | "60j" | "90j"
 ) {
-  const rev = fin.revenue_estimates[key];
-  const exp = fin.expense_projections[key];
-  const margin = fin.profitability_forecast[key];
+  const rev = fin?.revenue_estimates?.[key];
+  const exp = fin?.expense_projections?.[key];
+  const margin = fin?.profitability_forecast?.[key];
   if (!rev && !exp && !margin) return null;
   return {
     revenue: rev?.amount ?? 0,

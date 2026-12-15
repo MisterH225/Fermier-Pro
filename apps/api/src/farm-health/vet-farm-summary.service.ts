@@ -369,9 +369,10 @@ export class VetFarmSummaryService {
       })
     ]);
 
-    const coverageRates = vaccineCoverage.items.map(
-      (i) => i.stats.coverageRate
-    );
+    // Les vaccins sans sujet concerné ne comptent pas dans la moyenne.
+    const coverageRates = vaccineCoverage.items
+      .filter((i) => i.stats.totalSubjects > 0)
+      .map((i) => i.stats.coverageRate);
     const vaccineCoveragePercent =
       coverageRates.length > 0
         ? Math.round(
