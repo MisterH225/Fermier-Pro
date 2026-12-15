@@ -15,6 +15,7 @@ import {
   ACTIVE_ORDER_TRACKING_STATUSES,
   buildDashboardTrackingSteps,
   formatTrackingStepWhen,
+  orderTrackingRoleForProfile,
   pickCurrentTrackingOrder,
   trackingBadgeLabelKey,
   trackingBadgeTone,
@@ -53,7 +54,9 @@ export function ShopOrdersTrackingCard(_props: Props) {
     authMe?.profiles?.find((p) => p.id === activeProfileId)?.type ??
     authMe?.activeProfile?.type ??
     null;
-  const isMerchant = activeType === "merchant";
+  // Cloisonnement : suivi boutique seulement sur les profils acheteur et commerçant.
+  const trackingRole = orderTrackingRoleForProfile(activeType);
+  const isMerchant = trackingRole === "seller";
   const role = isMerchant ? "seller" : "buyer";
   const dismissScope =
     activeProfileId ?? authMe?.user.id ?? "anonymous";
@@ -66,7 +69,9 @@ export function ShopOrdersTrackingCard(_props: Props) {
       isMerchant
         ? fetchMerchantSellerOrders(accessToken!, activeProfileId!)
         : fetchMerchantBuyerOrders(accessToken!),
-    enabled: Boolean(accessToken && (isMerchant ? activeProfileId : true)),
+    enabled: Boolean(
+      accessToken && trackingRole && (isMerchant ? activeProfileId : true)
+    ),
     refetchOnWindowFocus: true,
     staleTime: 30_000
   });
@@ -74,7 +79,7 @@ export function ShopOrdersTrackingCard(_props: Props) {
   const dismissedQ = useQuery({
     queryKey: ["orders-tracking-dismissed", dismissScope],
     queryFn: () => loadDismissedOrderIds(dismissScope),
-    enabled: Boolean(dismissScope),
+    enabled: Boolean(trackingRole && dismissScope),
     staleTime: 60_000
   });
 
@@ -101,7 +106,9 @@ export function ShopOrdersTrackingCard(_props: Props) {
     [dismissedQ.data]
   );
 
-  const order = pickCurrentTrackingOrder(ordersQ.data, dismissedIds);
+  const order = trackingRole
+    ? pickCurrentTrackingOrder(ordersQ.data, dismissedIds)
+    : null;
   if (!order) {
     return null;
   }

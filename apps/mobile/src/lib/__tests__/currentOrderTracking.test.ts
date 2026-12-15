@@ -1,5 +1,6 @@
 import {
   buildDashboardTrackingSteps,
+  orderTrackingRoleForProfile,
   pickCurrentTrackingOrder,
   trackingBadgeLabelKey,
   trackingBadgeTone,
@@ -103,5 +104,20 @@ describe("tracking UI helpers", () => {
     expect(steps[1]?.done).toBe(true);
     expect(steps[2]?.done).toBe(false);
     expect(steps[1]?.timestamp).toBe("2026-06-11T14:45:00.000Z");
+  });
+});
+
+describe("orderTrackingRoleForProfile", () => {
+  it("affiche le suivi côté acheteur et côté commerçant", () => {
+    expect(orderTrackingRoleForProfile("buyer")).toBe("buyer");
+    expect(orderTrackingRoleForProfile("merchant")).toBe("seller");
+  });
+
+  it("n'affiche aucun suivi boutique sur les autres profils", () => {
+    expect(orderTrackingRoleForProfile("producer")).toBeNull();
+    expect(orderTrackingRoleForProfile("veterinarian")).toBeNull();
+    expect(orderTrackingRoleForProfile("technician")).toBeNull();
+    expect(orderTrackingRoleForProfile(null)).toBeNull();
+    expect(orderTrackingRoleForProfile(undefined)).toBeNull();
   });
 });

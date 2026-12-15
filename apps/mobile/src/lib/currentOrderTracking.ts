@@ -27,6 +27,20 @@ const STATUS_PRIORITY: Record<string, number> = {
   payment_pending: 5
 };
 
+/**
+ * Côté du suivi boutique affiché sur le tableau de bord du profil actif.
+ * Une commande boutique relève du profil acheteur (achat) ou commerçant
+ * (vente), comme l'historique du portefeuille : les autres profils
+ * (producteur, vétérinaire, technicien) n'affichent aucun suivi.
+ */
+export function orderTrackingRoleForProfile(
+  profileType: string | null | undefined
+): "buyer" | "seller" | null {
+  if (profileType === "merchant") return "seller";
+  if (profileType === "buyer") return "buyer";
+  return null;
+}
+
 export function isActiveOrderForTracking(order: MerchantOrderDto): boolean {
   return ACTIVE_ORDER_TRACKING_STATUSES.has(order.status);
 }
