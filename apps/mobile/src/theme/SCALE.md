@@ -92,8 +92,39 @@ textes `inverse.*` sur `inverse.surface` ; accent de chaque rôle sur blanc,
 | `xl`  | 22     | 19–24                             |
 | `xxl` | 28     | ≥25                               |
 
-`typography` : `meta` → `sm` 13, `body` → `md` 15, `cardTitle` / `sectionTitle`
-→ `lg` 17, `title` → `xl` 22.
+### Styles de texte (`typography`)
+
+Nouveau code : un des 7 rôles, jamais un couple `fontSize` + `fontWeight` écrit à la main.
+
+| Rôle | Taille | Graisse | Usage |
+|------|--------|---------|-------|
+| `amount` | 28 | bold | Montant mis en avant (solde, total) |
+| `screenTitle` | 22 | bold | Titre d'écran racine |
+| `section` | 17 | bold | Titre de section, titre d'en-tête de détail |
+| `rowTitle` | 15 | semibold | Titre de ligne de liste ou de carte |
+| `body` | 15 | regular | Texte courant |
+| `label` | 13 | semibold | Libellé de champ, sous-titre de ligne |
+| `caption` | 11 | semibold | Badge, onglet |
+
+Trois graisses seulement : `regular` (400), `semibold` (600), `bold` (700)
+(`allowedFontWeights`). Les anciennes clés `title`, `cardTitle`, `sectionTitle`
+et `meta` restent pour les écrans existants et sont `@deprecated`.
+
+Montants : `formatFarmMoney` (montant complet, « 28 000 FCFA ») ou
+`formatMoneyCompact` (chiffres clés, « 1,25 M FCFA ») dans `lib/formatMoney.ts`.
+Pas de formateur local dans un écran.
+
+### Icônes (`iconSize`) et hauteurs (`controlHeight`)
+
+Ionicons, variante `-outline` uniquement ; pas d'emoji dans l'interface
+(un emoji saisi par l'utilisateur reste affiché tel quel).
+
+| Token | `sm` | `md` | `lg` | `xl` |
+|-------|------|------|------|------|
+| `iconSize` | 16 (dans le texte) | 20 (boutons, listes) | 24 (en-têtes, onglets) | 28 (états vides) |
+
+`controlHeight` : `sm` 44 (bouton texte, bouton icône), `md` 52 (bouton,
+champ, liste déroulante), `row` 64 (ligne de liste, hauteur minimale).
 
 ### `elevation`
 

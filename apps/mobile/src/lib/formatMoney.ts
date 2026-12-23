@@ -44,3 +44,29 @@ export function formatPricePerKg(
 ): string {
   return `${formatFarmMoney(amount, currencyCode, currencySymbol)}/kg`;
 }
+
+/**
+ * Montant court pour les chiffres clés (tuiles, graphiques) :
+ * à partir d'un million, « 1,25 M FCFA » ; à partir d'un milliard, « 2,4 Md FCFA ».
+ * En dessous, montant complet (« 850 000 FCFA »), comme `formatFarmMoney`.
+ * Autres devises que le franc CFA : montant complet, sans abréviation.
+ */
+export function formatMoneyCompact(
+  amount: string | number,
+  currencyCode = "XOF",
+  currencySymbol?: string
+): string {
+  const n = typeof amount === "string" ? Number.parseFloat(amount) : amount;
+  if (!Number.isFinite(n)) {
+    return String(amount);
+  }
+  const code = currencyCode?.trim();
+  const cfa = !code || code.length !== 3 || isCfaCurrency(code);
+  const abs = Math.abs(n);
+  if (!cfa || abs < 1_000_000) {
+    return formatFarmMoney(n, currencyCode, currencySymbol);
+  }
+  const [divisor, unit] = abs >= 1_000_000_000 ? [1_000_000_000, "Md"] : [1_000_000, "M"];
+  const short = (n / divisor).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  return `${short} ${unit} ${currencyDisplayLabel("XOF")}`;
+}
