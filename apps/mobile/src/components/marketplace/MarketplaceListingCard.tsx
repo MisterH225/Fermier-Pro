@@ -23,6 +23,7 @@ import { ListingShareButton } from "./ListingShareButton";
 import type { RootStackParamList } from "../../types/navigation";
 import { marketplaceColors } from "../../theme/marketplaceTheme";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
+import { iconSize, semantic, spacing } from "../../theme/tokens";
 
 const HEALTH_VERIFIED_MS = 30 * 24 * 60 * 60 * 1000;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -336,12 +337,20 @@ export function MarketplaceListingCard({
           {totalDisplay}
         </Text>
         <View style={styles.statsRow}>
-          <Text style={styles.statsTx}>👁 {views}</Text>
-          <Text style={styles.statsTx}>
-            {isMerchant
-              ? t("merchant.catalog.stockShort", { count: stock ?? 0 })
-              : `💬 ${consults}`}
-          </Text>
+          <View style={styles.statItem}>
+            <Ionicons name="eye-outline" size={iconSize.sm} color={semantic.textMuted} />
+            <Text style={styles.statsTx}>{views}</Text>
+          </View>
+          {isMerchant ? (
+            <Text style={styles.statsTx}>
+              {t("merchant.catalog.stockShort", { count: stock ?? 0 })}
+            </Text>
+          ) : (
+            <View style={styles.statItem}>
+              <Ionicons name="chatbubble-outline" size={iconSize.sm} color={semantic.textMuted} />
+              <Text style={styles.statsTx}>{consults}</Text>
+            </View>
+          )}
         </View>
       </View>
     </Pressable>
@@ -366,8 +375,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: mobileColors.background,
     borderRadius: mobileRadius.lg,
-    overflow: "hidden",
-    ...mobileShadows.card
+    overflow: "hidden"
   },
   photoWrap: { position: "relative" },
   badgeCat: {
@@ -515,6 +523,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: mobileSpacing.sm,
     marginTop: 4
+  },
+  statItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs
   },
   statsTx: {
     ...mobileTypography.meta,

@@ -23,6 +23,7 @@ import type { ListingShareInput } from "../../lib/shareMarketplaceListing";
 import type { RootStackParamList } from "../../types/navigation";
 import { producerColors } from "../../theme/producerTheme";
 import { marketplaceColors } from "../../theme/marketplaceTheme";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type ProposalCardBase = {
   id: string;
@@ -235,7 +236,7 @@ export function ProposalCard(props: ProposalCardProps) {
       </Pressable>
 
       {isCredit ? (
-        <Text style={styles.creditBadge}>💳 {t("marketScreen.creditModal.badge")}</Text>
+        <Text style={styles.creditBadge}>{t("marketScreen.creditModal.badge")}</Text>
       ) : null}
 
       {isCredit && advancePercentage != null ? (
@@ -678,35 +679,35 @@ const styles = StyleSheet.create({
     marginTop: mobileSpacing.xs
   },
   btn: {
-    paddingVertical: mobileSpacing.sm,
-    paddingHorizontal: mobileSpacing.md,
-    borderRadius: mobileRadius.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 44
+    minHeight: controlHeight.md
   },
   btnPrimary: { backgroundColor: mobileColors.accent },
   btnDisabled: { opacity: 0.45 },
-  btnPrimaryTx: { color: mobileColors.onAccent, fontWeight: "700" },
+  btnPrimaryTx: { ...typography.section, color: semantic.onAccent },
   suspendedExplain: {
     ...mobileTypography.meta,
     color: mobileColors.error,
     marginTop: -4
   },
   btnOutline: {
-    borderWidth: 1,
-    borderColor: mobileColors.accent,
-    backgroundColor: mobileColors.accentSoft
+    borderWidth: 1.5,
+    borderColor: semantic.accent,
+    backgroundColor: semantic.surface
   },
-  btnOutlineTx: { color: mobileColors.accent, fontWeight: "700" },
+  btnOutlineTx: { ...typography.section, color: semantic.accent },
   btnDangerOutline: {
-    borderWidth: 1,
-    borderColor: mobileColors.error
+    borderWidth: 1.5,
+    borderColor: semantic.status.danger.border,
+    backgroundColor: semantic.surface
   },
-  btnDangerTx: { color: mobileColors.error, fontWeight: "700" },
+  btnDangerTx: { ...typography.section, color: semantic.status.danger.solid },
   btnGhost: { backgroundColor: mobileColors.surfaceMuted },
   contactBtn: { marginTop: mobileSpacing.sm },
-  btnGhostTx: { color: mobileColors.textPrimary, fontWeight: "600" },
+  btnGhostTx: { ...typography.section, color: semantic.text },
   withdrawBtn: {
     alignSelf: "flex-start",
     paddingVertical: mobileSpacing.xs

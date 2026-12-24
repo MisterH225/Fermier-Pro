@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
+import { semantic, typography } from "../../theme/tokens";
 
 type Props = {
-  /** Titre de section (petites capitales, comme ScreenSection). */
+  /** Titre de section (17, gras, comme ScreenSection). */
   title?: string;
   /** Contenu sans carte (ex. grille de boutons déjà stylés). */
   plain?: boolean;
@@ -60,23 +61,17 @@ const styles = StyleSheet.create({
     gap: mobileSpacing.sm
   },
   title: {
-    ...mobileTypography.meta,
-    fontSize: mobileFontSize.sm,
-    fontWeight: "600",
-    color: mobileColors.textSecondary,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    flex: 1,
-    marginLeft: 4
+    ...typography.section,
+    color: semantic.text,
+    flex: 1
   },
   card: {
     backgroundColor: mobileColors.background,
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    gap: mobileSpacing.sm,
-    ...mobileShadows.card
+    borderWidth: 1,
+    borderColor: semantic.border,
+    gap: mobileSpacing.sm
   },
   cardFlush: {
     padding: 0,
