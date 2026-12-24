@@ -43,10 +43,10 @@ const AVATAR = 96;
 
 const FORMATION_OPTIONS: { value: TechnicianFormationType; label: string }[] =
   [
-    { value: "diplome", label: "🎓 Diplôme" },
-    { value: "formation_courte", label: "📚 Formation courte" },
-    { value: "sur_le_tas", label: "🔧 Sur le tas" },
-    { value: "autodidacte", label: "🌱 Autodidacte" }
+    { value: "diplome", label: "Diplôme" },
+    { value: "formation_courte", label: "Formation courte" },
+    { value: "sur_le_tas", label: "Sur le tas" },
+    { value: "autodidacte", label: "Autodidacte" }
   ];
 
 const SPEC_OPTIONS = [

@@ -125,9 +125,9 @@ export const vetType = {
 
 /** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const vetShadow = {
-  card: elevation.md,
+  card: elevation.none,
   floating: elevation.lg,
-  soft: elevation.sm
+  soft: elevation.none
 } as const;
 
 /** En-tête stack + fond des écrans véto (accent bleu). */

@@ -33,9 +33,9 @@ export function FarmCard({
   const { t } = useTranslation();
   const badgeTx =
     badge === "alert"
-      ? `🔴 ${t("vet.farms.badge.alert")}`
+      ? t("vet.farms.badge.alert")
       : badge === "visit"
-        ? `🗓️ ${t("vet.farms.badge.visit")}`
+        ? t("vet.farms.badge.visit")
         : badge === "ok"
           ? `✅ ${t("vet.farms.badge.ok")}`
           : null;

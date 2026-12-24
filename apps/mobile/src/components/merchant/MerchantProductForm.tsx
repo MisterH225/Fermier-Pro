@@ -47,6 +47,7 @@ import { merchantColors } from "../../theme/merchantTheme";
 import { mobileColors, mobileRadius, mobileSpacing, mobileFontSize } from "../../theme/mobileTheme";
 import { useBottomInset } from "../../hooks/useBottomInset";
 import { marketplaceColors } from "../../theme/marketplaceTheme";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 /** useFocusEffect exige un NavigationContainer — hors onboarding uniquement. */
 function RefetchOnNavigationFocus({ onFocus }: { onFocus: () => void }) {
@@ -694,20 +695,27 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 80, textAlignVertical: "top" },
   catRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: mobileRadius.xl,
-    borderWidth: 1,
-    borderColor: mobileColors.border
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
-  chipOn: { borderColor: merchantColors.primary, backgroundColor: merchantColors.primaryLight },
+  chipOn: {
+    backgroundColor: merchantColors.primaryLight,
+    borderColor: merchantColors.primary
+  },
   shopPicker: { gap: mobileSpacing.xs },
   shopPickerLabel: { fontWeight: "600", color: merchantColors.textSecondary, fontSize: mobileFontSize.sm },
   btn: {
-    backgroundColor: merchantColors.primary,
-    padding: mobileSpacing.md,
-    borderRadius: mobileRadius.md,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: merchantColors.primary
   },
   btnSecondary: {
     backgroundColor: merchantColors.success,
@@ -727,7 +735,10 @@ const styles = StyleSheet.create({
     borderRadius: mobileRadius.md,
     alignItems: "center"
   },
-  btnTx: { color: mobileColors.background, fontWeight: "700" },
+  btnTx: {
+    ...typography.section,
+    color: merchantColors.onPrimary
+  },
   skip: { padding: mobileSpacing.md, alignItems: "center" },
   skipTx: { color: merchantColors.primary, fontWeight: "600" },
   err: { color: mobileColors.error }

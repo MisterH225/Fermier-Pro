@@ -40,7 +40,7 @@ import {
   mobileTypography
 } from "../../theme/mobileTheme";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
-import { semantic } from "../../theme/tokens";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -430,28 +430,30 @@ const styles = StyleSheet.create({
     gap: 10
   },
   primaryBtn: {
-    backgroundColor: merchantColors.primary,
-    padding: 14,
-    borderRadius: merchantRadius.pill,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: merchantColors.primary
   },
   primaryBtnTx: {
-    color: mobileColors.background,
-    fontWeight: "700",
-    fontSize: mobileFontSize.lg
+    ...typography.section,
+    color: merchantColors.onPrimary
   },
   secondaryBtn: {
-    backgroundColor: merchantColors.cardBg,
-    borderWidth: 1,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
     borderColor: merchantColors.primary,
-    padding: 14,
-    borderRadius: merchantRadius.pill,
-    alignItems: "center"
+    backgroundColor: semantic.surface
   },
   secondaryBtnTx: {
-    color: merchantColors.primary,
-    fontWeight: "700",
-    fontSize: mobileFontSize.lg
+    ...typography.section,
+    color: merchantColors.primary
   },
   dangerBtn: {
     padding: 12,

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { MerchantKind } from "../../lib/api";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
 import { mobileFontSize, mobileSpacing } from "../../theme/mobileTheme";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 const MERCHANT_KINDS: MerchantKind[] = ["standard", "mill"];
 
@@ -59,23 +60,23 @@ const styles = StyleSheet.create({
     gap: mobileSpacing.sm
   },
   chip: {
-    borderWidth: 1,
-    borderColor: merchantColors.border,
-    borderRadius: merchantRadius.button,
-    paddingVertical: mobileSpacing.sm,
-    paddingHorizontal: mobileSpacing.md,
-    backgroundColor: merchantColors.cardBg
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   chipActive: {
-    borderColor: merchantColors.primary,
-    backgroundColor: merchantColors.primary
+    backgroundColor: merchantColors.primaryLight,
+    borderColor: merchantColors.primary
   },
   chipTx: {
-    color: merchantColors.textPrimary,
-    fontWeight: "600",
-    fontSize: mobileFontSize.sm
+    ...typography.label,
+    color: semantic.text
   },
   chipTxActive: {
-    color: merchantColors.onPrimary
+    color: merchantColors.primary
   }
 });

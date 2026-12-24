@@ -137,9 +137,9 @@ export const producerRadius = {
 
 /** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const producerShadow = {
-  card: elevation.md,
+  card: elevation.none,
   floating: elevation.lg,
-  soft: elevation.sm
+  soft: elevation.none
 } as const;
 
 /** En-tête stack + fond des écrans producteur. */

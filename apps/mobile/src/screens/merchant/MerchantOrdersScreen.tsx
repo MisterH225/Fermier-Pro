@@ -28,6 +28,7 @@ import {
 import { merchantColors, merchantRadius, merchantShadow } from "../../theme/merchantTheme";
 import { mobileSpacing, mobileStatusSurfaces, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type OrderFilter =
   | "all"
@@ -220,19 +221,25 @@ const styles = StyleSheet.create({
     backgroundColor: merchantColors.canvas
   },
   chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: merchantRadius.pill,
-    borderWidth: 1,
-    borderColor: merchantColors.border,
-    backgroundColor: merchantColors.cardBg
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   chipOn: {
     backgroundColor: merchantColors.primaryLight,
     borderColor: merchantColors.primary
   },
-  chipTx: { fontSize: mobileFontSize.sm, fontWeight: "600", color: merchantColors.textSecondary },
-  chipTxOn: { color: merchantColors.primary },
+  chipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
+  chipTxOn: {
+    color: merchantColors.primary
+  },
   card: {
     backgroundColor: merchantColors.cardBg,
     borderRadius: merchantRadius.card,

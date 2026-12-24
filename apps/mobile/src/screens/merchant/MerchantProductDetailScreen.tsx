@@ -47,6 +47,7 @@ import type { RootStackParamList } from "../../types/navigation";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
 import { TrustMeteoBadge } from "../../components/meteo/TrustMeteoBadge";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MerchantProductDetail">;
 
@@ -612,15 +613,18 @@ const styles = StyleSheet.create({
     fontSize: mobileFontSize.lg
   },
   btn: {
-    backgroundColor: merchantColors.primary,
-    padding: 14,
-    borderRadius: merchantRadius.pill,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
-    minHeight: 48,
-    justifyContent: "center"
+    justifyContent: "center",
+    backgroundColor: merchantColors.primary
   },
   btnDisabled: { opacity: 0.7 },
-  btnTx: { color: mobileColors.background, fontWeight: "700", fontSize: mobileFontSize.lg },
+  btnTx: {
+    ...typography.section,
+    color: merchantColors.onPrimary
+  },
   secondary: { alignItems: "center", paddingVertical: mobileSpacing.sm },
   secondaryTx: { color: merchantColors.primary, fontWeight: "600" }
 });

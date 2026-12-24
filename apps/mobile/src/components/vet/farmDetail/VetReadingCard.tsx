@@ -12,6 +12,7 @@ import {
   vetType
 } from "../../../theme/vetTheme";
 import { mobileSpacing, mobileFontSize } from "../../../theme/mobileTheme";
+import { controlHeight, radius, semantic, spacing, typography } from "../../../theme/tokens";
 
 type Props = {
   reading: VetReadingDto | null | undefined;
@@ -117,18 +118,18 @@ const styles = StyleSheet.create({
   title: { ...vetType.title, color: vetColors.primaryDark },
   body: { ...vetType.body, color: vetColors.textPrimary, lineHeight: 20 },
   btn: {
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: vetColors.primary,
     alignSelf: "flex-start",
     flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: vetColors.primary,
-    borderRadius: vetRadius.button,
-    paddingHorizontal: 14,
-    paddingVertical: 8
+    gap: spacing.sm
   },
   btnTx: {
-    color: vetColors.onPrimary,
-    fontWeight: "700",
-    fontSize: mobileFontSize.sm
+    ...typography.section,
+    color: vetColors.onPrimary
   }
 });

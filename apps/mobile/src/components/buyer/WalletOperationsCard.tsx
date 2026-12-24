@@ -25,6 +25,7 @@ import { openPaymentCheckout } from "../../lib/paymentCheckout";
 import { buyerColors, buyerRadius } from "../../theme/buyerTheme";
 import { mobileSpacing, mobileTypography, mobileColors, mobileFontSize } from "../../theme/mobileTheme";
 import { PhoneInput } from "../PhoneInput";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type WalletSection = "topup" | "withdraw" | "transfer" | "all";
 
@@ -403,14 +404,14 @@ const styles = StyleSheet.create({
     backgroundColor: buyerColors.background
   },
   btn: {
-    flexDirection: "row",
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    gap: mobileSpacing.sm,
     backgroundColor: buyerColors.primary,
-    borderRadius: buyerRadius.button,
-    paddingVertical: mobileSpacing.sm,
-    paddingHorizontal: mobileSpacing.md
+    flexDirection: "row",
+    gap: mobileSpacing.sm
   },
   btnDisabled: { opacity: 0.55 },
   btnLabel: {

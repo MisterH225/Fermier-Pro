@@ -24,6 +24,7 @@ import {
 } from "../../../lib/api";
 import { vetColors, vetRadius, vetShadow, vetType } from "../../../theme/vetTheme";
 import { mobileSpacing, mobileRadius, mobileFontSize } from "../../../theme/mobileTheme";
+import { controlHeight, radius, semantic, spacing, typography } from "../../../theme/tokens";
 
 type Props = {
   farmId: string;
@@ -331,11 +332,16 @@ const styles = StyleSheet.create({
   listTitle: { fontWeight: "600", color: vetColors.textPrimary },
   listMeta: { ...vetType.label },
   btn: {
-    backgroundColor: vetColors.primary,
-    borderRadius: mobileRadius.lg,
-    paddingVertical: 12,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: vetColors.primary,
     marginTop: mobileSpacing.sm
   },
-  btnTx: { color: vetColors.onPrimary, fontWeight: "700", fontSize: mobileFontSize.sm }
+  btnTx: {
+    ...typography.section,
+    color: vetColors.onPrimary
+  }
 });

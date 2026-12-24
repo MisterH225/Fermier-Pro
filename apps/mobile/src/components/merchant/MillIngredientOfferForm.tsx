@@ -26,7 +26,7 @@ import {
   mobileRadius,
   mobileSpacing
 } from "../../theme/mobileTheme";
-import { semantic } from "../../theme/tokens";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 import { FeedIngredientIcon } from "./FeedIngredientIcon";
 
 const PACKAGING: MillIngredientPackaging[] = [
@@ -273,18 +273,25 @@ const styles = StyleSheet.create({
   },
   chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    borderRadius: mobileRadius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 8
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   chipActive: {
-    borderColor: merchantColors.primary,
-    backgroundColor: merchantColors.primaryLight
+    backgroundColor: merchantColors.primaryLight,
+    borderColor: merchantColors.primary
   },
-  chipTx: { fontWeight: "600", color: mobileColors.textPrimary },
-  chipTxActive: { color: merchantColors.primary },
+  chipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
+  chipTxActive: {
+    color: merchantColors.primary
+  },
   switchRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -295,21 +302,32 @@ const styles = StyleSheet.create({
   hint: { fontSize: mobileFontSize.sm, color: mobileColors.textSecondary },
   err: { color: semantic.status.danger.text, fontWeight: "600" },
   primaryBtn: {
-    marginTop: 8,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: merchantColors.primary,
-    borderRadius: mobileRadius.md,
-    paddingVertical: 14,
-    alignItems: "center"
+    marginTop: spacing.sm
   },
-  primaryBtnTx: { color: mobileColors.background, fontWeight: "800" },
+  primaryBtnTx: {
+    ...typography.section,
+    color: merchantColors.onPrimary
+  },
   secondaryBtn: {
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    borderRadius: mobileRadius.md,
-    paddingVertical: 12,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: merchantColors.primary,
+    backgroundColor: semantic.surface,
+    marginTop: spacing.sm
   },
-  secondaryBtnTx: { fontWeight: "700", color: mobileColors.textPrimary },
+  secondaryBtnTx: {
+    ...typography.section,
+    color: merchantColors.primary
+  },
   btnDisabled: { opacity: 0.5 }
 });

@@ -24,6 +24,7 @@ import { formatApiError } from "../../lib/apiErrors";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
 import { mobileSpacing, mobileColors, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MerchantOrderDispute">;
 
@@ -163,12 +164,17 @@ const styles = StyleSheet.create({
     textAlignVertical: "top"
   },
   btn: {
-    backgroundColor: merchantColors.primary,
-    padding: mobileSpacing.md,
-    borderRadius: merchantRadius.button,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: merchantColors.primary
   },
-  btnTx: { color: mobileColors.background, fontWeight: "700" },
+  btnTx: {
+    ...typography.section,
+    color: merchantColors.onPrimary
+  },
   box: {
     backgroundColor: mobileColors.background,
     borderRadius: merchantRadius.card,

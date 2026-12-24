@@ -56,6 +56,7 @@ import { buyerColors, buyerRadius, buyerShadow } from "../../theme/buyerTheme";
 import { mobileSpacing, mobileTypography, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
 import { TrustMeteoBadge } from "../../components/meteo/TrustMeteoBadge";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 const AVATAR = 54;
 
@@ -997,14 +998,25 @@ const styles = StyleSheet.create({
   },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: buyerRadius.pill,
-    backgroundColor: buyerColors.primaryLight
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
-  chipOn: { backgroundColor: buyerColors.primary },
-  chipTx: { ...mobileTypography.meta, color: buyerColors.textSecondary },
-  chipTxOn: { color: buyerColors.onPrimary, fontWeight: "700" },
+  chipOn: {
+    backgroundColor: buyerColors.primaryLight,
+    borderColor: buyerColors.primary
+  },
+  chipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
+  chipTxOn: {
+    color: buyerColors.primary
+  },
   input: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: buyerColors.border,
