@@ -190,3 +190,12 @@ Les anciens `PrimaryButton`, `SecondaryButton`, `ui/Card`, `SurfaceCard`,
 | Confirmation courte | `ToastProvider` / `useToast` | 2,5 s ; pas pour les erreurs. |
 
 `Alert.alert` ne sert plus qu'à confirmer une action destructrice.
+
+### Barre d'onglets
+
+Une seule barre pour les cinq profils : `components/navigation/RoleTabBar`.
+Pilule blanche de 64 px, bordure fine, ombre `elevation.lg` ; icône 24 au-dessus
+du libellé ; onglet actif = icône pleine et libellé dans l'accent du profil ;
+bouton rond « Menu » plein dans l'accent. `MainTabBar`, `VetTabBar`,
+`BuyerTabBar`, `TechTabBar` et `MerchantTabBar` ne donnent plus que la liste
+des onglets et le profil.
