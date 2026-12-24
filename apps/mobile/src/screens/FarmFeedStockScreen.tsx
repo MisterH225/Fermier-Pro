@@ -500,7 +500,7 @@ export function FarmFeedStockScreen({ route, navigation }: Props) {
             style={styles.headerBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={styles.headerBtnText}>➕ {t("feedStock.add")}</Text>
+            <Text style={styles.headerBtnText}>+ {t("feedStock.add")}</Text>
           </TouchableOpacity>
         )
       : undefined
@@ -797,8 +797,7 @@ const styles = StyleSheet.create({
   chartCard: {
     backgroundColor: mobileColors.surface,
     borderRadius: mobileRadius.lg,
-    padding: mobileSpacing.md,
-    ...mobileShadows.card
+    padding: mobileSpacing.md
   },
   chartTitle: {
     ...mobileTypography.cardTitle,

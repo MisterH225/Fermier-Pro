@@ -146,8 +146,7 @@ const styles = StyleSheet.create({
     padding: mobileSpacing.md,
     marginBottom: mobileSpacing.sm,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
+    borderColor: mobileColors.border
   },
   cardEmbedded: {
     marginBottom: 0,

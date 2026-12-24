@@ -26,6 +26,7 @@ import {
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import { refreshFarmFeedQueries } from "../../lib/feedStockQuery";
 import { getUserFacingError } from "../../lib/userFacingError";
+import { controlHeight, radius, semantic, shapeRadius, spacing, typography } from "../../theme/tokens";
 
 export type StockModalProps = {
   visible: boolean;
@@ -535,44 +536,62 @@ const styles = StyleSheet.create({
     flexWrap: "wrap"
   },
   chip: {
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: mobileSpacing.sm,
-    borderRadius: mobileRadius.pill,
-    backgroundColor: mobileColors.surfaceMuted
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
-  chipOn: { backgroundColor: mobileColors.accent },
-  chipTx: { fontWeight: "700", color: mobileColors.textPrimary },
-  chipTxOn: { color: mobileColors.onAccent },
+  chipOn: {
+    backgroundColor: semantic.accent,
+    borderColor: semantic.accent
+  },
+  chipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
+  chipTxOn: {
+    color: semantic.onAccent
+  },
   fieldLabel: {
-    ...mobileTypography.meta,
-    fontSize: mobileFontSize.sm,
-    fontWeight: "600",
-    color: mobileColors.textSecondary
+    ...typography.label,
+    color: semantic.text
   },
   input: {
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    borderRadius: mobileRadius.sm,
-    padding: mobileSpacing.md,
-    color: mobileColors.textPrimary,
-    backgroundColor: mobileColors.background
+    minHeight: controlHeight.md,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    borderRadius: shapeRadius.input,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    ...typography.body,
+    color: semantic.text,
+    backgroundColor: semantic.surface
   },
   notesInput: { minHeight: 72, textAlignVertical: "top" },
   typeList: { flexDirection: "row", flexWrap: "wrap", gap: mobileSpacing.sm },
   typeChip: {
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: mobileSpacing.sm,
-    borderRadius: mobileRadius.pill,
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    backgroundColor: mobileColors.background
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   typeChipOn: {
-    borderColor: mobileColors.accent,
-    backgroundColor: mobileColors.accentSoft
+    backgroundColor: semantic.accentSoft,
+    borderColor: semantic.accent
   },
-  typeChipTx: { fontWeight: "600", color: mobileColors.textPrimary },
-  typeChipTxOn: { color: mobileColors.accent, fontWeight: "700" },
+  typeChipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
+  typeChipTxOn: {
+    color: semantic.accent
+  },
   previewBox: {
     padding: mobileSpacing.md,
     backgroundColor: mobileColors.surfaceMuted,
@@ -589,11 +608,16 @@ const styles = StyleSheet.create({
   },
   link: { color: mobileColors.accent, fontWeight: "700" },
   primaryBtn: {
-    backgroundColor: mobileColors.accent,
-    paddingHorizontal: mobileSpacing.lg,
-    paddingVertical: mobileSpacing.sm,
-    borderRadius: mobileRadius.md
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: semantic.accent
   },
-  primaryTx: { color: mobileColors.onAccent, fontWeight: "800" },
+  primaryTx: {
+    ...typography.section,
+    color: semantic.onAccent
+  },
   err: { color: mobileColors.error }
 });

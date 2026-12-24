@@ -10,6 +10,7 @@ import {
 import { fetchGestationAiMatingPlan } from "../../lib/api";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import type { GestationAiMatingRecommendation } from "../../lib/api";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = {
   farmId: string;
@@ -63,7 +64,7 @@ export function SailliePlanningAI({
         </View>
       ))}
       {planQ.data?.aiPowered ? (
-        <Text style={styles.badge}>✨ {t("gestationScreen.aiPowered")}</Text>
+        <Text style={styles.badge}>{t("gestationScreen.aiPowered")}</Text>
       ) : null}
     </View>
   );
@@ -83,13 +84,20 @@ const styles = StyleSheet.create({
   meta: { ...mobileTypography.meta, color: mobileColors.textSecondary, marginTop: 4 },
   reason: { ...mobileTypography.body, marginTop: 6 },
   btn: {
-    marginTop: 8,
-    alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: mobileRadius.pill,
-    backgroundColor: mobileColors.accentSoft
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: semantic.accent,
+    backgroundColor: semantic.surface,
+    marginTop: spacing.sm,
+    alignSelf: "flex-start"
   },
-  btnTx: { color: mobileColors.accent, fontWeight: "700" },
+  btnTx: {
+    ...typography.section,
+    color: semantic.accent
+  },
   badge: { fontSize: mobileFontSize.sm, color: mobileColors.accent, fontWeight: "600" }
 });

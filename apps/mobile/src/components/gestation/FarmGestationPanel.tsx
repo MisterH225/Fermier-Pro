@@ -491,10 +491,10 @@ export function FarmGestationPanel({
                 </Text>
               <Text style={styles.planStatus}>
                 {s.availability === "now"
-                  ? `✅ ${t("gestationScreen.availableNow")}`
-                  : `⏳ ${t("gestationScreen.availableIn", {
+                  ? t("gestationScreen.availableNow")
+                  : t("gestationScreen.availableIn", {
                       days: s.availableInDays
-                    })}`}
+                    })}
               </Text>
               </View>
             </HighlightWrapper>
@@ -729,8 +729,7 @@ const styles = StyleSheet.create({
   upcomingCard: {
     backgroundColor: mobileColors.background,
     padding: mobileSpacing.md,
-    borderRadius: mobileRadius.lg,
-    ...mobileShadows.card
+    borderRadius: mobileRadius.lg
   },
   upcomingTitle: { fontWeight: "600" },
   upcomingMeta: { fontSize: mobileFontSize.sm, color: mobileColors.textSecondary, marginTop: 4 },
@@ -746,8 +745,7 @@ const styles = StyleSheet.create({
     backgroundColor: mobileColors.background,
     padding: mobileSpacing.md,
     borderRadius: mobileRadius.lg,
-    marginBottom: mobileSpacing.sm,
-    ...mobileShadows.card
+    marginBottom: mobileSpacing.sm
   },
   planTitle: { fontWeight: "600" },
   planMeta: { fontSize: mobileFontSize.sm, color: mobileColors.textSecondary, marginTop: 4 },

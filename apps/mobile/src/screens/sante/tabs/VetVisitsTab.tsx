@@ -199,8 +199,7 @@ const styles = StyleSheet.create({
     padding: mobileSpacing.md,
     marginBottom: mobileSpacing.md,
     borderWidth: 1,
-    borderColor: producerColors.visitHighlightBorder,
-    ...mobileShadows.card
+    borderColor: producerColors.visitHighlightBorder
   },
   highlightLabel: {
     ...mobileTypography.meta,
