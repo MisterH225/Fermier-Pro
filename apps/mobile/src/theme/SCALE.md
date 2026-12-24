@@ -207,3 +207,10 @@ des onglets et le profil.
 Chaque bloc : titre de section (17) et lien « Ouvrir » au-dessus, contenu dans
 une `Card` du kit. Chargement en squelette, erreur en `Note` avec « Réessayer ».
 `FinanceOverviewKpiGrid` accepte `variant="bare"` (grille seule) pour ce cas.
+
+### Tuiles chiffre clé (`kpiTones`)
+
+Six tons harmonisés pour `CheptelStyleKpiCard` (cheptel, gestation, santé,
+finance, rentabilité) : `green`, `teal`, `sky`, `violet`, `rose`, `gold`.
+Fond 50, bordure 100, valeur 700 (ambre 800), repère et mini-graphe 500.
+Pas de bleu sombre ni d'orange clair.

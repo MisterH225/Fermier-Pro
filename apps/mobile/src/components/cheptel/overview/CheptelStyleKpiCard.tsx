@@ -1,13 +1,15 @@
 import { StyleSheet, Text, View } from "react-native";
-import { radius, semantic, spacing, typography } from "../../../theme/tokens";
+import { kpiTones, radius, semantic, spacing, typography, type KpiTone } from "../../../theme/tokens";
 
 export type CheptelStyleKpiCardProps = {
   /** @deprecated Plus affiché (émojis retirés) ; gardé pour les appels existants. */
   icon?: string;
   /** @deprecated Les tuiles sont blanches ; gardé pour les appels existants. */
   bg?: string;
-  /** Couleur du repère à côté du libellé (et du mini-graphe passé en `widget`). */
-  accent: string;
+  /** Ton harmonisé de la tuile (fond, valeur, repère). Vert par défaut. */
+  tone?: KpiTone;
+  /** @deprecated Remplacé par `tone` ; gardé pour les appels existants. */
+  accent?: string;
   label: string;
   value: string;
   unit?: string;
@@ -18,24 +20,30 @@ export type CheptelStyleKpiCardProps = {
 
 /**
  * Chiffre clé des modules (cheptel, gestation, santé, finance, rentabilité) :
- * même forme que `KpiTile` du kit — carte blanche, libellé, valeur, mini-graphe à droite.
+ * même forme partout — fond teinté d'un des six tons harmonisés (`kpiTones`),
+ * libellé, valeur dans le ton, mini-graphe à droite.
  */
 export function CheptelStyleKpiCard({
-  accent,
+  tone = "green",
   label,
   value,
   unit,
   widget,
   fullWidth
 }: CheptelStyleKpiCardProps) {
+  const c = kpiTones[tone];
   return (
     <View
-      style={[styles.card, fullWidth && styles.cardFullWidth]}
+      style={[
+        styles.card,
+        { backgroundColor: c.surface, borderColor: c.border },
+        fullWidth && styles.cardFullWidth
+      ]}
       accessible
       accessibilityLabel={`${label} : ${value}${unit ? ` ${unit}` : ""}`}
     >
       <View style={styles.topRow}>
-        <View style={[styles.dot, { backgroundColor: accent }]} />
+        <View style={[styles.dot, { backgroundColor: c.mark }]} />
         <Text style={styles.label} numberOfLines={2}>
           {label}
         </Text>
@@ -43,7 +51,7 @@ export function CheptelStyleKpiCard({
       <View style={styles.bottomRow}>
         <View style={styles.valueCol}>
           <Text
-            style={styles.value}
+            style={[styles.value, { color: c.value }]}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
@@ -74,10 +82,8 @@ export const cheptelKpiGridStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   card: {
     flexGrow: 1,
-    backgroundColor: semantic.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: semantic.border,
     padding: spacing.md,
     gap: spacing.sm
   },
@@ -100,7 +106,6 @@ const styles = StyleSheet.create({
   valueCol: { flex: 1, minWidth: 0 },
   value: {
     ...typography.screenTitle,
-    color: semantic.text,
     fontVariant: ["tabular-nums"]
   },
   unit: { ...typography.caption, color: semantic.textMuted },

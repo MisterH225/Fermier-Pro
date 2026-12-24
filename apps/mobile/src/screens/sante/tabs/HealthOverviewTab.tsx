@@ -106,7 +106,7 @@ export function HealthOverviewTab({
         <View style={cheptelKpiGridStyles.grid}>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              accent={mobileStatusSurfaces.warningText}
+              tone="gold"
               label={t("health.kpiMortality30")}
               value={
                 mortalityPct30 != null
@@ -119,35 +119,35 @@ export function HealthOverviewTab({
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              accent={producerColors.healthPink}
+              tone="rose"
               label={t("health.kpiActiveCases")}
               value={String(overview?.activeDiseaseCount ?? 0)}
             />
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              accent={mobileStatusSurfaces.positiveText}
+              tone="green"
               label={t("health.kpiOverdueVaccines")}
               value={String(overview?.overdueVaccineCount ?? 0)}
             />
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              accent={mobileStatusSurfaces.infoText}
+              tone="sky"
               label={t("health.kpiNextVet")}
               value={nextVetLabel}
             />
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              accent={producerColors.healthPurple}
+              tone="violet"
               label={t("health.kpiActiveTreatments")}
               value={String(overview?.activeTreatmentCount ?? 0)}
             />
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              accent={mobileKpiPalette.gestation.accent}
+              tone="teal"
               label={t("health.kpiGlobalStatus")}
               value={globalStatusLabel}
             />

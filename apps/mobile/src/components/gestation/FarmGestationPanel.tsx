@@ -352,28 +352,28 @@ export function FarmGestationPanel({
             <View style={cheptelKpiGridStyles.grid}>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  accent={mobileKpiPalette.gestation.accent}
+                  tone="rose"
                   label={t("gestationScreen.kpiActive")}
                   value={String(kpis?.activeGestations ?? 0)}
                 />
               </View>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  accent={mobileKpiPalette.dueSoon.accent}
+                  tone="sky"
                   label={t("gestationScreen.kpiDue7")}
                   value={String(kpis?.birthsDueIn7Days ?? 0)}
                 />
               </View>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  accent={mobileKpiPalette.dueMonth.accent}
+                  tone="gold"
                   label={t("gestationScreen.kpiDueMonth")}
                   value={String(kpis?.birthsDueThisMonth ?? 0)}
                 />
               </View>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  accent={mobileKpiPalette.available.accent}
+                  tone="green"
                   label={t("gestationScreen.kpiAvailable")}
                   value={String(kpis?.sowsAvailableForMating ?? 0)}
                 />

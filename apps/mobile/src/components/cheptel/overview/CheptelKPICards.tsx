@@ -3,8 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 import type { CheptelOverviewDto } from "../../../lib/api";
-import { mobileStatusSurfaces, mobileKpiPalette } from "../../../theme/mobileTheme";
-import { iconSize, semantic } from "../../../theme/tokens";
+import { iconSize, kpiTones, type KpiTone } from "../../../theme/tokens";
 import { CheptelStyleKpiCard, cheptelKpiGridStyles } from "./CheptelStyleKpiCard";
 
 type Props = {
@@ -13,7 +12,7 @@ type Props = {
 
 type CardDef = {
   key: string;
-  accent: string;
+  tone: KpiTone;
   labelKey: string;
   unitKey?: string;
   fullWidth?: boolean;
@@ -98,23 +97,21 @@ export function CheptelKPICards({ overview }: Props) {
     return null;
   }
 
+  const k = kpiTones;
   const cards: CardDef[] = [
     {
       key: "nursing",
-      accent: semantic.dataviz.pink.solid,
+      tone: "rose",
       labelKey: "cheptel.kpiNursing",
       unitKey: "health.diseases.unitSubjects",
       fullWidth: true,
       value: (o) => String(o.kpis.nursingCount ?? 0),
       widget: (o) =>
-        miniDonut(
-          [{ value: o.kpis.nursingCount ?? 0, color: semantic.dataviz.pink.solid }],
-          semantic.dataviz.pink.solid
-        )
+        miniDonut([{ value: o.kpis.nursingCount ?? 0, color: k.rose.mark }], k.rose.mark)
     },
     {
       key: "total",
-      accent: mobileKpiPalette.gestation.accent,
+      tone: "green",
       labelKey: "cheptel.totalHeadcount",
       unitKey: "health.diseases.unitSubjects",
       value: (o) => String(o.kpis.totalHeadcount ?? "—"),
@@ -122,14 +119,14 @@ export function CheptelKPICards({ overview }: Props) {
         miniDonut(
           (o.miniWidgets?.categoryDonut ?? []).map((s, i) => ({
             value: s.count,
-            color: [mobileKpiPalette.gestation.accent, semantic.dataviz.teal.muted, semantic.dataviz.cyan.solid, semantic.dataviz.green.muted][i % 4]!
+            color: [k.green.mark, k.teal.mark, k.sky.mark, k.green.markSoft][i % 4]!
           })),
-          mobileKpiPalette.gestation.accent
+          k.green.mark
         )
     },
     {
       key: "breeding",
-      accent: semantic.dataviz.pink.solid,
+      tone: "rose",
       labelKey: "cheptel.kpiBreedingFemales",
       unitKey: "cheptel.kpiUnitSows",
       value: (o) => String(o.kpis.breedingFemalesCount ?? "—"),
@@ -137,30 +134,30 @@ export function CheptelKPICards({ overview }: Props) {
         miniDonut(
           (o.miniWidgets?.breedingDonut ?? []).map((s) => ({
             value: s.count,
-            color: s.label === "gestating" ? semantic.dataviz.pink.solid : semantic.dataviz.pink.muted
+            color: s.label === "gestating" ? k.rose.mark : k.rose.markSoft
           })),
-          semantic.dataviz.pink.solid
+          k.rose.mark
         )
     },
     {
       key: "fattening",
-      accent: mobileStatusSurfaces.positiveText,
+      tone: "teal",
       labelKey: "cheptel.kpiFattening",
       unitKey: "health.diseases.unitSubjects",
       value: (o) => String(o.kpis.fatteningCount ?? "—"),
-      widget: (o) => miniBars(o.miniWidgets?.fatteningTrend ?? [], mobileStatusSurfaces.positiveText)
+      widget: (o) => miniBars(o.miniWidgets?.fatteningTrend ?? [], k.teal.mark)
     },
     {
       key: "starter",
-      accent: mobileStatusSurfaces.infoText,
+      tone: "sky",
       labelKey: "cheptel.kpiStarter",
       unitKey: "health.diseases.unitSubjects",
       value: (o) => String(o.kpis.starterCount ?? "—"),
-      widget: (o) => miniBars(o.miniWidgets?.starterTrend ?? [], mobileStatusSurfaces.infoText)
+      widget: (o) => miniBars(o.miniWidgets?.starterTrend ?? [], k.sky.mark)
     },
     {
       key: "occupancy",
-      accent: semantic.dataviz.violet.solid,
+      tone: "violet",
       labelKey: "cheptel.occupancy",
       value: (o) =>
         o.kpis.occupancyRate != null ? `${o.kpis.occupancyRate}%` : "—",
@@ -168,14 +165,14 @@ export function CheptelKPICards({ overview }: Props) {
         miniDonut(
           (o.miniWidgets?.occupancyDonut ?? []).map((s) => ({
             value: s.count,
-            color: s.label === "occupied" ? semantic.dataviz.violet.solid : semantic.dataviz.violet.muted
+            color: s.label === "occupied" ? k.violet.mark : k.violet.markSoft
           })),
-          semantic.dataviz.violet.solid
+          k.violet.mark
         )
     },
     {
       key: "sick",
-      accent: mobileStatusSurfaces.warningText,
+      tone: "gold",
       labelKey: "cheptel.kpiSick",
       unitKey: "health.diseases.unitSubjects",
       value: (o) => String(o.kpis.sickAnimalsCount ?? 0),
@@ -188,7 +185,7 @@ export function CheptelKPICards({ overview }: Props) {
           <Ionicons
             name="alert-circle"
             size={iconSize.lg}
-            color={mobileStatusSurfaces.warningText}
+            color={k.gold.value}
             accessibilityLabel="!"
           />
         );
@@ -204,7 +201,7 @@ export function CheptelKPICards({ overview }: Props) {
           style={card.fullWidth ? styles.full : cheptelKpiGridStyles.half}
         >
           <CheptelStyleKpiCard
-            accent={card.accent}
+            tone={card.tone}
             label={t(card.labelKey)}
             value={card.value(overview)}
             unit={card.unitKey ? t(card.unitKey) : undefined}

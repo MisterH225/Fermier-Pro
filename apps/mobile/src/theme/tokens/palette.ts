@@ -118,6 +118,34 @@ export const orange = {
   900: "#742B12"
 } as const satisfies Ramp;
 
+/** Sarcelle — tuiles chiffre clé et graphiques (ton frais à côté du vert de marque). */
+export const teal = {
+  50: "#F0FDFA",
+  100: "#CCFBF1",
+  200: "#99F6E4",
+  300: "#5EEAD4",
+  400: "#2DD4BF",
+  500: "#14B8A6",
+  600: "#0D9488",
+  700: "#0F766E",
+  800: "#115E59",
+  900: "#134E4A"
+} as const satisfies Ramp;
+
+/** Rose — tuiles chiffre clé (truies, maternité, maladies). */
+export const rose = {
+  50: "#FFF1F2",
+  100: "#FFE4E6",
+  200: "#FECDD3",
+  300: "#FDA4AF",
+  400: "#FB7185",
+  500: "#F43F5E",
+  600: "#E11D48",
+  700: "#BE123C",
+  800: "#9F1239",
+  900: "#881337"
+} as const satisfies Ramp;
+
 /** Rouge — statut danger. */
 export const red = {
   50: "#FEF2F2",
@@ -208,6 +236,8 @@ export const palette = {
   orange,
   red,
   amber,
+  teal,
+  rose,
   categorical,
   categoricalSeries,
   brand,
