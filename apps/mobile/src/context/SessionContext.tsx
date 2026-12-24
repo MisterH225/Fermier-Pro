@@ -367,6 +367,11 @@ export function SessionProvider({
   );
 }
 
+/** Session si un `SessionProvider` est monté, sinon `null` (composants du kit). */
+export function useOptionalSession() {
+  return useContext(SessionContext);
+}
+
 export function useSession() {
   const ctx = useContext(SessionContext);
   if (!ctx) {
