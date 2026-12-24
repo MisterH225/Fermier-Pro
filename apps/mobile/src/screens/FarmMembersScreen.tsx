@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useScreenTitle } from "../hooks/useScreenTitle";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   StyleSheet,
@@ -24,6 +23,7 @@ import { hasFarmScope } from "../lib/menuVisibility";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { producerColors } from "../theme/producerTheme";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmMembers">;
 
@@ -87,9 +87,7 @@ export function FarmMembersScreen({ route, navigation }: Props) {
 
   if (membersQ.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={producerColors.olive} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -102,9 +100,7 @@ export function FarmMembersScreen({ route, navigation }: Props) {
 
   if (err) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err}</Text>
-      </View>
+      <ScreenError message={err} onRetry={() => void membersQ.refetch()} />
     );
   }
 

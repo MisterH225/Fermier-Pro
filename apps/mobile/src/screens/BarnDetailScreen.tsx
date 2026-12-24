@@ -2,7 +2,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useQuery } from "@tanstack/react-query";
 import { useLayoutEffect, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -22,6 +21,7 @@ import { getQueryErrorMessage } from "../lib/userFacingError";
 import type { RootStackParamList } from "../types/navigation";
 import { mobileColors, mobileRadius, mobileFontSize } from "../theme/mobileTheme";
 import { producerColors } from "../theme/producerTheme";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BarnDetail">;
 
@@ -103,9 +103,7 @@ function BarnDetailContent({
 
   if (q.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -114,9 +112,7 @@ function BarnDetailContent({
 
   if (err || !barn) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err ?? "Bâtiment introuvable."}</Text>
-      </View>
+      <ScreenError message={err ?? "Bâtiment introuvable."} onRetry={() => void q.refetch()} />
     );
   }
 

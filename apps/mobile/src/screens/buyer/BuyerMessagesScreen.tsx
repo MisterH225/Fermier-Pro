@@ -3,7 +3,6 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -25,6 +24,7 @@ import { mobileSpacing, mobileFontSize } from "../../theme/mobileTheme";
 import { buyerColors } from "../../theme/buyerTheme";
 import type { RootStackParamList } from "../../types/navigation";
 import { getUserFacingError } from "../../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../../components/kit";
 
 export function BuyerMessagesScreen() {
   const { t } = useTranslation();
@@ -69,15 +69,12 @@ export function BuyerMessagesScreen() {
     <ChatModuleGate>
       <View style={[styles.wrap, { paddingBottom: bottomChromePad }]}>
         {roomsQ.isPending ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={buyerColors.primary} />
-          </View>
+          <ScreenLoading />
         ) : roomsQ.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {getUserFacingError(roomsQ.error, t)}
-            </Text>
-          </View>
+          <ScreenError
+            message={getUserFacingError(roomsQ.error, t)}
+            onRetry={() => void roomsQ.refetch()}
+          />
         ) : (
           <FlatList
             ListHeaderComponent={

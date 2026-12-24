@@ -3,7 +3,6 @@ import { mobileRadius, mobileFontSize } from "../theme/mobileTheme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Linking,
@@ -24,6 +23,7 @@ import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { useScrollBottomPad } from "../hooks/useScrollBottomPad";
 import { vetColors, vetStackScreenOptions } from "../theme/vetTheme";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -132,9 +132,7 @@ export function VetConsultationDetailScreen({ route, navigation }: Props) {
 
   if (q.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={vetColors.primary} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -142,9 +140,7 @@ export function VetConsultationDetailScreen({ route, navigation }: Props) {
 
   if (err || !row) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err ?? "Consultation introuvable."}</Text>
-      </View>
+      <ScreenError message={err ?? "Consultation introuvable."} onRetry={() => void q.refetch()} />
     );
   }
 

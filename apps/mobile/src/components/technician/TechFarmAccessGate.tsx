@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTechFarmPermissions } from "../../hooks/useTechFarmPermissions";
 import type { TechFarmModuleKey } from "../../lib/technicianPermissions";
 import { mobileColors, mobileSpacing, mobileTypography } from "../../theme/mobileTheme";
 import { techColors } from "../../theme/technicianTheme";
 import { TechReadOnlyBanner } from "./TechReadOnlyBanner";
+import { ScreenError, ScreenLoading } from "../kit";
 
 type Props = {
   farmId: string;
@@ -19,17 +20,13 @@ export function TechFarmAccessGate({ farmId, module, children }: Props) {
 
   if (perms.isTech && perms.loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={techColors.primary} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (perms.isTech && !perms.canView) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{t("tech.permissionDenied")}</Text>
-      </View>
+      <ScreenError message={t("tech.permissionDenied")} />
     );
   }
 

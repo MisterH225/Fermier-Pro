@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { useScreenTitle } from "../hooks/useScreenTitle";
 import { useScrollBottomPad } from "../hooks/useScrollBottomPad";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -21,6 +20,7 @@ import { useSession } from "../context/SessionContext";
 import { fetchFarmBarns } from "../lib/api";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../theme/mobileTheme";
 import type { RootStackParamList } from "../types/navigation";
+import { ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmBarns">;
 
@@ -107,9 +107,7 @@ function FarmBarnsContent({
 
   if (q.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 

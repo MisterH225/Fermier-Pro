@@ -3,7 +3,6 @@ import { mobileColors, mobileRadius, mobileFontSize } from "../theme/mobileTheme
 import { useQuery } from "@tanstack/react-query";
 import { useLayoutEffect } from "react";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +17,7 @@ import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { useBottomInset } from "../hooks/useBottomInset";
 import { producerColors } from "../theme/producerTheme";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PenDetail">;
 
@@ -79,9 +79,7 @@ export function PenDetailScreen({ route, navigation }: Props) {
 
   if (q.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -90,9 +88,7 @@ export function PenDetailScreen({ route, navigation }: Props) {
 
   if (err || !pen) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err ?? "Loge introuvable."}</Text>
-      </View>
+      <ScreenError message={err ?? "Loge introuvable."} onRetry={() => void q.refetch()} />
     );
   }
 

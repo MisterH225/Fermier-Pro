@@ -1,7 +1,6 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useLayoutEffect } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -20,6 +19,7 @@ import { chatRoomTitle } from "../lib/messaging/chatRoomDisplay";
 import { mobileColors, mobileHeaderButtonOnDark } from "../theme/mobileTheme";
 import type { RootStackParamList } from "../types/navigation";
 import { getUserFacingError } from "../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ChatRooms">;
 
@@ -53,15 +53,12 @@ export function ChatRoomsScreen({ navigation }: Props) {
     <ChatModuleGate>
       <View style={styles.wrap}>
         {roomsQuery.isPending ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={palette.primary} />
-          </View>
+          <ScreenLoading />
         ) : roomsQuery.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {getUserFacingError(roomsQuery.error, t)}
-            </Text>
-          </View>
+          <ScreenError
+            message={getUserFacingError(roomsQuery.error, t)}
+            onRetry={() => void roomsQuery.refetch()}
+          />
         ) : (
           <FlatList
             data={rooms}

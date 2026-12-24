@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   Dimensions,
   Image,
@@ -86,6 +85,7 @@ import { mobileColors, mobileStatusSurfaces, mobileRadius, mobileShadows, mobile
 import type { ListingDurationDays } from "../lib/marketplaceListingForm";
 import { formatListingWeightWithBasis } from "../lib/marketplaceListingForm";
 import type { RootStackParamList } from "../types/navigation";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -362,17 +362,13 @@ export function MarketplaceListingDetailScreen({
 
   if (loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (err || !q.data) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err || "Annonce introuvable."}</Text>
-      </View>
+      <ScreenError message={err || "Annonce introuvable."} onRetry={() => void q.refetch()} />
     );
   }
 

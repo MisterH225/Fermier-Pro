@@ -5,7 +5,6 @@ import Constants from "expo-constants";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -41,6 +40,7 @@ import type { RootStackParamList } from "../../types/navigation";
 import { MerchantSettingsSections } from "./MerchantSettingsSections";
 import { ProducerSettingsSections } from "./ProducerSettingsSections";
 import { producerColors } from "../../theme/producerTheme";
+import { ScreenLoading } from "../../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ProducerFarmSettings">;
 
@@ -151,9 +151,7 @@ export function SettingsScreen({ route, navigation }: Props) {
 
   if (isProducer && settingsQ.isPending && !s) {
     return (
-      <View style={styles.loading} testID="settings-loading">
-        <ActivityIndicator color={mobileColors.accent} size="large" />
-      </View>
+      <ScreenLoading testID="settings-loading" />
     );
   }
 

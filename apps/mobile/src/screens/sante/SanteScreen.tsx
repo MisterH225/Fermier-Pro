@@ -10,7 +10,6 @@ import { isOfflineQueuedResult } from "../../lib/offline/types";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   RefreshControl,
@@ -70,6 +69,7 @@ import { MortalitiesTab } from "./tabs/MortalitiesTab";
 import { VaccinesTab } from "./tabs/VaccinesTab";
 import { formatHealthDay, canDeleteVetVisit } from "../../components/sante/healthUtils";
 import { producerColors } from "../../theme/producerTheme";
+import { ScreenError, ScreenLoading } from "../../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmHealth">;
 
@@ -660,17 +660,13 @@ export function SanteScreen({ route, navigation }: Props) {
 
   if (techPerms.isTech && techPerms.loading) {
     return (
-      <View style={styles.gateCentered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (techPerms.isTech && !techPerms.canView) {
     return (
-      <View style={styles.gateCentered}>
-        <Text style={styles.gateError}>{t("tech.permissionDenied")}</Text>
-      </View>
+      <ScreenError message={t("tech.permissionDenied")} />
     );
   }
 

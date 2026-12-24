@@ -5,7 +5,6 @@ import { TabScreenHeader, ScreenSection } from "../components/layout";
 import { useScreenTitle } from "../hooks/useScreenTitle";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -32,6 +31,7 @@ import {
   type FarmLivestockTabKey,
   isFarmLivestockTabKey
 } from "./cheptel/farmLivestockTabs";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmLivestock">;
 
@@ -113,25 +113,19 @@ export function FarmLivestockScreen({ route, navigation }: Props) {
 
   if (techPerms.isTech && techPerms.loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (techPerms.isTech && !techPerms.canView) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{t("tech.permissionDenied")}</Text>
-      </View>
+      <ScreenError message={t("tech.permissionDenied")} />
     );
   }
 
   if (loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 

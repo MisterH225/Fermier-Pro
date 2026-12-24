@@ -6,7 +6,6 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useScreenTitle } from "../hooks/useScreenTitle";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   ScrollView,
@@ -23,6 +22,7 @@ import { fetchVetConsultations } from "../lib/api";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { producerColors } from "../theme/producerTheme";
+import { ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmVetConsultations">;
 
@@ -94,9 +94,7 @@ export function FarmVetConsultationsScreen({ route, navigation }: Props) {
 
   if (q.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 

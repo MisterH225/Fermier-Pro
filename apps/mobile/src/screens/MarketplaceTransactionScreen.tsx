@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   AppState,
   KeyboardAvoidingView,
@@ -82,6 +81,7 @@ import {
   mobileTypography
 } from "../theme/mobileTheme";
 import type { RootStackParamList } from "../types/navigation";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -689,17 +689,13 @@ export function MarketplaceTransactionScreen({ route, navigation }: Props) {
 
   if (q.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (!tx) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>Transaction introuvable.</Text>
-      </View>
+      <ScreenError message="Transaction introuvable." />
     );
   }
 

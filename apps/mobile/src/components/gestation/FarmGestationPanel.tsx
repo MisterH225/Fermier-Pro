@@ -41,6 +41,7 @@ import { useTechFarmPermissions } from "../../hooks/useTechFarmPermissions";
 import { TechReadOnlyBanner } from "../technician/TechReadOnlyBanner";
 import type { RootStackParamList } from "../../types/navigation";
 import { mobileColors, mobileKpiPalette, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
+import { ScreenLoading } from "../kit";
 
 export type FarmGestationPanelTabId =
   | "overview"
@@ -318,9 +319,7 @@ export function FarmGestationPanel({
 
   if (techPerms.isTech && techPerms.loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 

@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   StyleSheet,
   Text,
   View
@@ -30,6 +29,7 @@ import {
   mobileTypography
 } from "../theme/mobileTheme";
 import type { RootStackParamList } from "../types/navigation";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "AnimalDetail">;
 
@@ -62,9 +62,7 @@ export function AnimalDetailScreen({ route, navigation }: Props) {
 
   if (animalsQuery.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -76,9 +74,7 @@ export function AnimalDetailScreen({ route, navigation }: Props) {
           ? String(animalsQuery.error)
           : null;
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err || "Animal introuvable."}</Text>
-      </View>
+      <ScreenError message={err || "Animal introuvable."} onRetry={() => void animalsQuery.refetch()} />
     );
   }
 

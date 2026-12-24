@@ -59,6 +59,7 @@ import { DirectInviteModal } from "../components/collaboration/DirectInviteModal
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { useRolePalette } from "../hooks/useRolePalette";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 const CHAT_PAGE_SIZE = 40;
 
@@ -652,17 +653,14 @@ export function ChatRoomScreen({ route, navigation }: Props) {
           />
         ) : null}
         {messagesQuery.isPending ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={palette.primary} />
-          </View>
+          <ScreenLoading />
         ) : messagesQuery.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {messagesQuery.error instanceof Error
-                ? getUserFacingError(messagesQuery.error, t)
-                : String(messagesQuery.error)}
-            </Text>
-          </View>
+          <ScreenError
+            message={messagesQuery.error instanceof Error
+              ? getUserFacingError(messagesQuery.error, t)
+              : String(messagesQuery.error)}
+            onRetry={() => void messagesQuery.refetch()}
+          />
         ) : (
           <View style={styles.listWrap}>
             <FlatList
