@@ -1,13 +1,5 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  type StyleProp,
-  type ViewStyle
-} from "react-native";
-import { useRolePalette } from "../../hooks/useRolePalette";
-import { mobileColors, mobileRadius, mobileSpacing, mobileFontSize } from "../../theme/mobileTheme";
+import type { StyleProp, ViewStyle } from "react-native";
+import { Button } from "../kit";
 
 type Props = {
   label: string;
@@ -17,52 +9,16 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function SecondaryButton({
-  label,
-  onPress,
-  loading = false,
-  disabled = false,
-  style
-}: Props) {
-  const palette = useRolePalette();
+/** @deprecated Utiliser `Button` de `components/kit` (variante `secondary`). */
+export function SecondaryButton({ label, onPress, loading = false, disabled = false, style }: Props) {
   return (
-    <Pressable
-      style={({ pressed }) => [
-        styles.btn,
-        {
-          borderColor: palette.primary,
-          backgroundColor: pressed && !disabled && !loading
-            ? palette.primaryLight
-            : mobileColors.background
-        },
-        (loading || disabled) && styles.btnDisabled,
-        style
-      ]}
+    <Button
+      variant="secondary"
+      label={label}
       onPress={onPress}
-      disabled={loading || disabled}
-      accessibilityRole="button"
-    >
-      {loading ? (
-        <ActivityIndicator color={palette.primary} />
-      ) : (
-        <Text style={[styles.label, { color: palette.primary }]}>{label}</Text>
-      )}
-    </Pressable>
+      loading={loading}
+      disabled={disabled}
+      style={style}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  btn: {
-    minHeight: 48,
-    borderRadius: mobileRadius.pill,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: mobileSpacing.xl
-  },
-  btnDisabled: { opacity: 0.55 },
-  label: {
-    fontSize: mobileFontSize.lg,
-    fontWeight: "700"
-  }
-});

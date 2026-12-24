@@ -1,16 +1,12 @@
 import type { ReactNode } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle
-} from "react-native";
-import { mobileSpacing } from "../../theme/mobileTheme";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { spacing } from "../../theme/tokens";
+import { Card } from "../kit";
 import type { RolePalette } from "./rolePalette";
 
 type Props = {
   children: ReactNode;
+  /** Conservé pour compatibilité : la carte est la même pour tous les profils. */
   palette: RolePalette;
   onPress?: () => void;
   /** Défaut true. */
@@ -19,56 +15,20 @@ type Props = {
   testID?: string;
 };
 
-/**
- * Carte surface générique paramétrée par RolePalette.
- * Remplace les `card: { backgroundColor, borderRadius, border… }` locaux répétés.
- */
-export function SurfaceCard({
-  children,
-  palette,
-  onPress,
-  padded = true,
-  style,
-  testID
-}: Props) {
-  const base = [
-    styles.card,
-    {
-      backgroundColor: palette.cardBg,
-      borderRadius: palette.radiusCard,
-      borderColor: palette.border
-    },
-    palette.shadowCard,
-    padded && styles.padded,
-    style
-  ];
-
-  if (onPress) {
-    return (
-      <Pressable
-        testID={testID}
-        onPress={onPress}
-        style={({ pressed }) => [...base, pressed && { opacity: 0.92 }]}
-        accessibilityRole="button"
-      >
-        {children}
-      </Pressable>
-    );
-  }
-
+/** @deprecated Utiliser `Card` de `components/kit` (garde ici sa marge basse historique). */
+export function SurfaceCard({ children, onPress, padded = true, style, testID }: Props) {
   return (
-    <View testID={testID} style={base}>
+    <Card
+      testID={testID}
+      onPress={onPress}
+      padding={padded ? "lg" : "none"}
+      style={[styles.spacing, style]}
+    >
       {children}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: StyleSheet.hairlineWidth,
-    marginBottom: mobileSpacing.md
-  },
-  padded: {
-    padding: mobileSpacing.lg
-  }
+  spacing: { marginBottom: spacing.md }
 });

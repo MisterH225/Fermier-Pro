@@ -1,13 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import {
-  mobileFontSize,
-  mobileRadius,
-  mobileSpacing,
-  mobileTypography
-} from "../../theme/mobileTheme";
+import { Card, EmptyState } from "../kit";
 import { producerPalette, type RolePalette } from "./rolePalette";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -20,6 +14,7 @@ type Props = {
   palette?: RolePalette;
 };
 
+/** @deprecated Utiliser `EmptyState` de `components/kit` (dans une `Card` si besoin). */
 export function EmptyStateCard({
   onConfigure,
   title,
@@ -28,67 +23,23 @@ export function EmptyStateCard({
   palette = producerPalette
 }: Props) {
   const { t } = useTranslation();
+  const message =
+    subtitle === undefined && !title ? t("onboarding.emptyState.subtitle") : subtitle || undefined;
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: palette.cardBg,
-          borderColor: palette.border,
-          borderRadius: palette.radiusCard
-        }
-      ]}
-    >
-      <Ionicons
-        name={icon}
-        size={40}
-        color={palette.textSecondary}
-        style={styles.icon}
+    <Card padding="none">
+      <EmptyState
+        icon={icon}
+        title={title ?? t("onboarding.emptyState.title")}
+        message={message}
+        actionLabel={onConfigure ? t("onboarding.emptyState.cta") : undefined}
+        onAction={onConfigure}
+        accent={{
+          accent: palette.primary,
+          accentSoft: palette.primaryLight,
+          accentStrong: palette.primaryDark,
+          onAccent: palette.onPrimary
+        }}
       />
-      <Text style={[styles.title, { color: palette.textPrimary }]}>
-        {title ?? t("onboarding.emptyState.title")}
-      </Text>
-      {subtitle === undefined && !title ? (
-        <Text style={[styles.sub, { color: palette.textSecondary }]}>
-          {t("onboarding.emptyState.subtitle")}
-        </Text>
-      ) : subtitle ? (
-        <Text style={[styles.sub, { color: palette.textSecondary }]}>
-          {subtitle}
-        </Text>
-      ) : null}
-      {onConfigure ? (
-        <Pressable style={styles.cta} onPress={onConfigure}>
-          <Text style={[styles.ctaText, { color: palette.primary }]}>
-            {t("onboarding.emptyState.cta")}
-          </Text>
-        </Pressable>
-      ) : null}
-    </View>
+    </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    padding: mobileSpacing.lg,
-    alignItems: "center",
-    borderWidth: StyleSheet.hairlineWidth
-  },
-  icon: { marginBottom: mobileSpacing.sm },
-  title: {
-    ...mobileTypography.body,
-    fontWeight: "700",
-    textAlign: "center"
-  },
-  sub: {
-    ...mobileTypography.meta,
-    textAlign: "center",
-    marginTop: 6,
-    lineHeight: 18
-  },
-  cta: { marginTop: mobileSpacing.md },
-  ctaText: {
-    fontWeight: "700",
-    fontSize: mobileFontSize.md
-  }
-});

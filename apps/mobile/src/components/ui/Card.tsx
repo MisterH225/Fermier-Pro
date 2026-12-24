@@ -1,11 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
-import {
-  mobileColors,
-  mobileRadius,
-  mobileShadows,
-  mobileSpacing
-} from "../../theme/mobileTheme";
+import { Card as KitCard } from "../kit";
 
 type CardProps = {
   children: ReactNode;
@@ -13,30 +7,11 @@ type CardProps = {
   padded?: boolean;
 };
 
+/** @deprecated Utiliser `Card` de `components/kit`. */
 export function Card({ children, onPress, padded = true }: CardProps) {
-  if (!onPress) {
-    return <View style={[styles.card, padded && styles.padded]}>{children}</View>;
-  }
   return (
-    <TouchableOpacity
-      style={[styles.card, padded && styles.padded]}
-      activeOpacity={0.9}
-      onPress={onPress}
-    >
+    <KitCard padding={padded ? "lg" : "none"} onPress={onPress}>
       {children}
-    </TouchableOpacity>
+    </KitCard>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: mobileColors.background,
-    borderRadius: mobileRadius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
-  },
-  padded: {
-    padding: mobileSpacing.lg
-  }
-});

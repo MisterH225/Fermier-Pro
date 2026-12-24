@@ -166,9 +166,10 @@ Ne jamais régénérer la baseline pour faire passer une **hausse** : utiliser
 ## Kit de composants (`components/kit`)
 
 Une pièce par besoin, partagée par les cinq profils ; seul l'accent du profil
-actif change (`useKitAccent`). Les écrans migrent vers le kit écran par écran ;
-les anciens `PrimaryButton`, `Card`, `SurfaceCard`, `StatusBadge`,
-`EmptyStateCard` seront ensuite branchés dessus.
+actif change (`useKitAccent`). Les écrans migrent vers le kit écran par écran.
+Les anciens `PrimaryButton`, `SecondaryButton`, `ui/Card`, `SurfaceCard`,
+`StatusBadge` et `EmptyStateCard` sont désormais des enveloppes du kit
+(`@deprecated`) : même API, rendu du kit.
 
 | Besoin | Composant | Règle |
 |--------|-----------|-------|

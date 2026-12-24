@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { iconSize, semantic, shapeRadius, spacing, typography } from "../../theme/tokens";
 import { Button } from "./Button";
 import type { KitIconName } from "./types";
-import { useKitAccent } from "./useKitAccent";
+import { useKitAccent, type KitAccent } from "./useKitAccent";
 
 export type EmptyStateProps = {
   icon: KitIconName;
@@ -12,11 +12,20 @@ export type EmptyStateProps = {
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Accent imposé (écrans qui reçoivent une palette de rôle en paramètre). */
+  accent?: Partial<KitAccent>;
 };
 
 /** Jamais d'écran vide : on dit quoi faire et on propose le bouton. */
-export function EmptyState({ icon, title, message, actionLabel, onAction }: EmptyStateProps) {
-  const { accent, accentSoft } = useKitAccent();
+export function EmptyState({
+  icon,
+  title,
+  message,
+  actionLabel,
+  onAction,
+  accent: accentOverride
+}: EmptyStateProps) {
+  const { accent, accentSoft } = useKitAccent(accentOverride);
   return (
     <View style={styles.wrap}>
       <View style={[styles.tile, { backgroundColor: accentSoft }]}>
@@ -25,7 +34,13 @@ export function EmptyState({ icon, title, message, actionLabel, onAction }: Empt
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <Button label={actionLabel} onPress={onAction} fullWidth={false} style={styles.action} />
+        <Button
+          label={actionLabel}
+          onPress={onAction}
+          fullWidth={false}
+          accent={accentOverride}
+          style={styles.action}
+        />
       ) : null}
     </View>
   );

@@ -61,7 +61,6 @@
   "components/collaboration/TechnicianPublicProfileModal.tsx": 3,
   "components/common/AppTextField.tsx": 1,
   "components/common/DashboardPeriodPills.tsx": 1,
-  "components/common/EmptyStateCard.tsx": 1,
   "components/common/ExpandableSection.tsx": 1,
   "components/common/InfoRow.tsx": 1,
   "components/common/KpiTile.tsx": 2,

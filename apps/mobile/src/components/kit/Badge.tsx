@@ -5,6 +5,9 @@ import type { KitTone } from "./types";
 export type BadgeProps = {
   label: string;
   tone?: KitTone;
+  /** Couleurs imposées (anciens appels `StatusBadge`) ; préférer `tone`. */
+  backgroundColor?: string;
+  color?: string;
 };
 
 const TONES: Record<KitTone, { bg: string; fg: string }> = {
@@ -16,11 +19,11 @@ const TONES: Record<KitTone, { bg: string; fg: string }> = {
 };
 
 /** Badge de statut : fond pastel, texte foncé, 24 px. Jamais de fond plein. */
-export function Badge({ label, tone = "neutral" }: BadgeProps) {
+export function Badge({ label, tone = "neutral", backgroundColor, color }: BadgeProps) {
   const t = TONES[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: t.bg }]}>
-      <Text numberOfLines={1} style={[styles.text, { color: t.fg }]}>
+    <View style={[styles.badge, { backgroundColor: backgroundColor ?? t.bg }]}>
+      <Text numberOfLines={1} style={[styles.text, { color: color ?? t.fg }]}>
         {label}
       </Text>
     </View>

@@ -1,5 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
-import { mobileFontSize, mobileRadius, mobileSpacing } from "../../theme/mobileTheme";
+import { Badge } from "../kit";
 
 type Props = {
   label: string;
@@ -7,26 +6,7 @@ type Props = {
   color: string;
 };
 
-/** Pastille de statut réutilisable (évite les `badge` / `pill` locaux). */
+/** @deprecated Utiliser `Badge` de `components/kit` avec un `tone`. */
 export function StatusBadge({ label, backgroundColor, color }: Props) {
-  return (
-    <View style={[styles.badge, { backgroundColor }]}>
-      <Text style={[styles.tx, { color }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
-  );
+  return <Badge label={label} backgroundColor={backgroundColor} color={color} />;
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: mobileSpacing.sm,
-    paddingVertical: 4,
-    borderRadius: mobileRadius.sm
-  },
-  tx: {
-    fontSize: mobileFontSize.xs,
-    fontWeight: "700"
-  }
-});
