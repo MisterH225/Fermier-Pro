@@ -2,7 +2,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { mobileColors, mobileRadius, mobileFontSize } from "../theme/mobileTheme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -25,6 +24,7 @@ import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { marketplaceColors } from "../theme/marketplaceTheme";
 import { producerColors } from "../theme/producerTheme";
+import { ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmDetail">;
 
@@ -112,9 +112,7 @@ export function FarmDetailScreen({ route, navigation }: Props) {
 
   if (farmQuery.isPending || !farm) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 

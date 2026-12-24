@@ -3,7 +3,6 @@ import { mobileColors, mobileRadius, mobileFontSize } from "../theme/mobileTheme
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
@@ -26,6 +25,7 @@ import {
 import { buildListingShareMessage } from "../lib/shareMarketplaceListing";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ChatSearchUser">;
 
@@ -134,17 +134,14 @@ export function ChatSearchUserScreen({ navigation, route }: Props) {
               : t("chat.searchMinChars")}
           </Text>
         ) : searchQuery.isPending ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={palette.primary} />
-          </View>
+          <ScreenLoading />
         ) : searchQuery.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {searchQuery.error instanceof Error
-                ? getUserFacingError(searchQuery.error, t)
-                : String(searchQuery.error)}
-            </Text>
-          </View>
+          <ScreenError
+            message={searchQuery.error instanceof Error
+              ? getUserFacingError(searchQuery.error, t)
+              : String(searchQuery.error)}
+            onRetry={() => void searchQuery.refetch()}
+          />
         ) : rows.length === 0 ? (
           <View style={styles.centered}>
             <Text style={styles.empty}>Aucun résultat.</Text>

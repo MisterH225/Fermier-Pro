@@ -2,7 +2,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -26,6 +25,7 @@ import {
   mobileTypography
 } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { ScreenError, ScreenLoading } from "../../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "CreditDashboard">;
 
@@ -51,9 +51,7 @@ export function CreditDashboardScreen(_props: Props) {
 
   if (scoreQ.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -65,9 +63,13 @@ export function CreditDashboardScreen(_props: Props) {
 
   if (err) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err}</Text>
-      </View>
+      <ScreenError
+        message={err}
+        onRetry={() => {
+          void scoreQ.refetch();
+          void pendingQ.refetch();
+        }}
+      />
     );
   }
 

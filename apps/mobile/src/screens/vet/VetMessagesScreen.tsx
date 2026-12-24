@@ -37,6 +37,7 @@ import {
 } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
 import { getUserFacingError } from "../../lib/userFacingError";
+import { ScreenError } from "../../components/kit";
 
 export function VetMessagesScreen() {
   const { t } = useTranslation();
@@ -91,11 +92,10 @@ export function VetMessagesScreen() {
             <ListSkeleton count={6} />
           </View>
         ) : roomsQ.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {getUserFacingError(roomsQ.error, t)}
-            </Text>
-          </View>
+          <ScreenError
+            message={getUserFacingError(roomsQ.error, t)}
+            onRetry={() => void roomsQ.refetch()}
+          />
         ) : (
           <FlatList
             ListHeaderComponent={

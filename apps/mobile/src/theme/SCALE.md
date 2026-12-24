@@ -185,6 +185,8 @@ Les anciens `PrimaryButton`, `SecondaryButton`, `ui/Card`, `SurfaceCard`,
 | Chiffre clé | `KpiTile` | Libellé, valeur, tendance. |
 | Rien à afficher | `EmptyState` | Dit quoi faire et propose le bouton. |
 | Chargement | `Skeleton`, `SkeletonList` | La roue reste dans les boutons. |
+| Écran qui charge | `ScreenLoading` | Squelette de liste à la place de la roue centrée. |
+| Écran en erreur | `ScreenError` | Message d'erreur du kit, « Réessayer » si la donnée peut être rechargée. |
 | En-tête | `ScreenHeader` | `root` (titre 22 à gauche) ou `detail` (retour, titre 17 centré). |
 | Action principale | `ActionBar` | Fixe en bas, au-dessus de la zone de geste. |
 | Confirmation courte | `ToastProvider` / `useToast` | 2,5 s ; pas pour les erreurs. |

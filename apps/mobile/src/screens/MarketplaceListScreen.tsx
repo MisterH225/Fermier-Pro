@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Image,
@@ -67,6 +66,7 @@ import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypogra
 import { buyerColors, buyerStackScreenOptions } from "../theme/buyerTheme";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MarketplaceList">;
 
@@ -592,9 +592,7 @@ export function MarketplaceListScreen({ navigation, route }: Props) {
     }
     if (listingsErr) {
       return (
-        <View style={styles.tabCentered}>
-          <Text style={styles.error}>{listingsErr}</Text>
-        </View>
+        <ScreenError message={listingsErr} />
       );
     }
     const listingsHeader = (
@@ -666,16 +664,12 @@ export function MarketplaceListScreen({ navigation, route }: Props) {
           : null;
     if (myListingsQuery.isPending && !myListingsQuery.data) {
       return (
-        <View style={styles.tabCentered}>
-          <ActivityIndicator size="large" color={mobileColors.accent} />
-        </View>
+        <ScreenLoading />
       );
     }
     if (err) {
       return (
-        <View style={styles.tabCentered}>
-          <Text style={styles.error}>{err}</Text>
-        </View>
+        <ScreenError message={err} onRetry={() => void myListingsQuery.refetch()} />
       );
     }
     const emptyMessage =

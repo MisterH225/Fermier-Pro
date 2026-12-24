@@ -45,6 +45,7 @@ import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError
 import { useBottomInset } from "../hooks/useBottomInset";
 import { marketplaceColors } from "../theme/marketplaceTheme";
 import { producerColors } from "../theme/producerTheme";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BatchDetail">;
 
@@ -274,17 +275,13 @@ export function BatchDetailScreen({ route, navigation }: Props) {
 
   if (loading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (err || !batch) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err || "Bande introuvable."}</Text>
-      </View>
+      <ScreenError message={err || "Bande introuvable."} />
     );
   }
 

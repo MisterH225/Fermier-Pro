@@ -87,6 +87,7 @@ import { invalidateFarmFinanceQueries } from "../lib/invalidateFarmFinanceQuerie
 import type { RootStackParamList } from "../types/navigation";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileKpiPalette, mobileStatusSurfaces, mobileFontSize } from "../theme/mobileTheme";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
+import { ScreenError } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmFinance">;
 
@@ -1020,9 +1021,7 @@ export function FarmFinanceScreen({ route, navigation }: Props) {
 
   if (errMsg && !overview) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{errMsg}</Text>
-      </View>
+      <ScreenError message={errMsg} onRetry={() => void overviewQ.refetch()} />
     );
   }
 

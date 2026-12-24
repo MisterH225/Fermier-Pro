@@ -7,7 +7,6 @@ import { TabScreenHeader } from "../components/layout";
 import { useScreenTitle } from "../hooks/useScreenTitle";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   InteractionManager,
   Pressable,
@@ -59,6 +58,7 @@ import {
 import type { RootStackParamList } from "../types/navigation";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../theme/mobileTheme";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmFeedStock">;
 
@@ -508,9 +508,7 @@ export function FarmFeedStockScreen({ route, navigation }: Props) {
 
   if (!farmId) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>Configuration manquante</Text>
-      </View>
+      <ScreenError message="Configuration manquante" />
     );
   }
 
@@ -524,17 +522,13 @@ export function FarmFeedStockScreen({ route, navigation }: Props) {
 
   if (pending && !overview) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   if (errMsg && !overview) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{errMsg}</Text>
-      </View>
+      <ScreenError message={errMsg} />
     );
   }
 

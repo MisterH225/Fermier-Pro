@@ -2,7 +2,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { mobileColors, mobileRadius, mobileFontSize } from "../theme/mobileTheme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
@@ -22,6 +21,7 @@ import {
 } from "../lib/api";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ChatPickPeer">;
 
@@ -65,17 +65,14 @@ export function ChatPickPeerScreen({ route, navigation }: Props) {
           Membres de « {farmName} » — conversation privée
         </Text>
         {membersQuery.isPending ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={palette.primary} />
-          </View>
+          <ScreenLoading />
         ) : membersQuery.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {membersQuery.error instanceof Error
-                ? getUserFacingError(membersQuery.error, t)
-                : String(membersQuery.error)}
-            </Text>
-          </View>
+          <ScreenError
+            message={membersQuery.error instanceof Error
+              ? getUserFacingError(membersQuery.error, t)
+              : String(membersQuery.error)}
+            onRetry={() => void membersQuery.refetch()}
+          />
         ) : rows.length === 0 ? (
           <View style={styles.centered}>
             <Text style={styles.empty}>

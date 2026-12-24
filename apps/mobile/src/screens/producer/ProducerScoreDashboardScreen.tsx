@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -25,6 +24,7 @@ import { getUserFacingError } from "../../lib/userFacingError";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
 import { producerColors } from "../../theme/producerTheme";
+import { ScreenError, ScreenLoading } from "../../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ProducerScoreDashboard">;
 
@@ -151,18 +151,14 @@ export function ProducerScoreDashboardScreen(_props: Props) {
 
   if (scoreQ.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
   const err = scoreQ.error ? getUserFacingError(scoreQ.error, t) : null;
   if (err) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err}</Text>
-      </View>
+      <ScreenError message={err} onRetry={() => void scoreQ.refetch()} />
     );
   }
 

@@ -3,7 +3,6 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -23,6 +22,7 @@ import { chatRoomTitle } from "../lib/messaging/chatRoomDisplay";
 import { mobileColors, mobileHeaderButtonOnDark, mobileSpacing, mobileTypography, mobileFontSize } from "../theme/mobileTheme";
 import type { RootStackParamList } from "../types/navigation";
 import { getUserFacingError } from "../lib/userFacingError";
+import { ScreenError, ScreenLoading } from "../components/kit";
 
 export function ProducerMessagesScreen() {
   const { t } = useTranslation();
@@ -67,15 +67,12 @@ export function ProducerMessagesScreen() {
     <MobileAppShell hideTopBar omitBottomTabBar>
       <View style={[styles.wrap, { paddingBottom: bottomPad }]}>
         {roomsQ.isPending ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={mobileColors.accent} />
-          </View>
+          <ScreenLoading />
         ) : roomsQ.error ? (
-          <View style={styles.centered}>
-            <Text style={styles.error}>
-              {getUserFacingError(roomsQ.error, t)}
-            </Text>
-          </View>
+          <ScreenError
+            message={getUserFacingError(roomsQ.error, t)}
+            onRetry={() => void roomsQ.refetch()}
+          />
         ) : (
           <FlatList
             ListHeaderComponent={

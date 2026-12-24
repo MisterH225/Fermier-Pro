@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Pressable,
@@ -44,6 +43,7 @@ import {
   mobileTypography
 } from "../../../theme/mobileTheme";
 import type { RootStackParamList } from "../../../types/navigation";
+import { ScreenError, ScreenLoading } from "../../../components/kit";
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
@@ -393,9 +393,7 @@ export function PropositionsRecuesTab({
 
   if (receivedQ.isPending && !receivedQ.data) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={mobileColors.accent} />
-      </View>
+      <ScreenLoading />
     );
   }
 
@@ -408,9 +406,7 @@ export function PropositionsRecuesTab({
 
   if (err) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.error}>{err}</Text>
-      </View>
+      <ScreenError message={err} onRetry={() => void receivedQ.refetch()} />
     );
   }
 
