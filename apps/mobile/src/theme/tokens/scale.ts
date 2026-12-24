@@ -52,12 +52,65 @@ export const fontWeight = {
   heavy: "800"
 } as const;
 
+/**
+ * Styles de texte nommés. Nouveau code : uniquement les 7 rôles ci-dessous
+ * (`amount` … `caption`), qui n'utilisent que 3 graisses : regular, semibold, bold.
+ * `title`, `cardTitle`, `sectionTitle` et `meta` restent pour les écrans existants.
+ * Voir `theme/SCALE.md`, section « Styles de texte ».
+ */
 export const typography = {
-  title: { fontSize: fontSize.xl, lineHeight: 28, fontWeight: fontWeight.bold },
-  cardTitle: { fontSize: fontSize.lg, lineHeight: 22, fontWeight: fontWeight.semibold },
-  sectionTitle: { fontSize: fontSize.lg, lineHeight: 22, fontWeight: fontWeight.bold },
+  /** Montant mis en avant (solde, total, chiffre clé principal). */
+  amount: { fontSize: fontSize.xxl, lineHeight: 34, fontWeight: fontWeight.bold },
+  /** Titre d'écran racine (onglet). */
+  screenTitle: { fontSize: fontSize.xl, lineHeight: 28, fontWeight: fontWeight.bold },
+  /** Titre de section, titre d'en-tête d'écran de détail. */
+  section: { fontSize: fontSize.lg, lineHeight: 22, fontWeight: fontWeight.bold },
+  /** Titre de ligne de liste, titre de carte. */
+  rowTitle: { fontSize: fontSize.md, lineHeight: 20, fontWeight: fontWeight.semibold },
+  /** Texte courant. */
   body: { fontSize: fontSize.md, lineHeight: 21, fontWeight: fontWeight.regular },
+  /** Libellé de champ, sous-titre de ligne, lien secondaire. */
+  label: { fontSize: fontSize.sm, lineHeight: 18, fontWeight: fontWeight.semibold },
+  /** Badge, onglet, mention très courte. */
+  caption: { fontSize: fontSize.xs, lineHeight: 14, fontWeight: fontWeight.semibold },
+
+  /** @deprecated Utiliser `screenTitle`. */
+  title: { fontSize: fontSize.xl, lineHeight: 28, fontWeight: fontWeight.bold },
+  /** @deprecated Utiliser `rowTitle` ou `section`. */
+  cardTitle: { fontSize: fontSize.lg, lineHeight: 22, fontWeight: fontWeight.semibold },
+  /** @deprecated Utiliser `section`. */
+  sectionTitle: { fontSize: fontSize.lg, lineHeight: 22, fontWeight: fontWeight.bold },
+  /** @deprecated Utiliser `label` (graisse 600 au lieu de 500). */
   meta: { fontSize: fontSize.sm, lineHeight: 16, fontWeight: fontWeight.medium }
+} as const;
+
+/** Graisses autorisées pour le nouveau code (les 3 des rôles de `typography`). */
+export const allowedFontWeights: readonly string[] = [
+  fontWeight.regular,
+  fontWeight.semibold,
+  fontWeight.bold
+];
+
+/**
+ * Tailles d'icône (Ionicons, variante « -outline » uniquement).
+ * `sm` dans une ligne de texte, `md` dans les boutons et listes,
+ * `lg` en-têtes et barre d'onglets, `xl` états vides.
+ */
+export const iconSize = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+  xl: 28
+} as const;
+
+/** Hauteurs de contrôle partagées (zone tactile ≥ 44). */
+export const controlHeight = {
+  /** Bouton texte, bouton icône, puce de filtre haute. */
+  sm: 44,
+  /** Bouton principal / secondaire, champ, liste déroulante. */
+  md: 52,
+  /** Ligne de liste (hauteur minimale). */
+  row: 64
 } as const;
 
 /** Élévation unique (ombre iOS + elevation Android), couleur d'ombre neutre. */

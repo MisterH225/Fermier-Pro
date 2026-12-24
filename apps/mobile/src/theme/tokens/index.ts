@@ -16,11 +16,14 @@ export { roleAccents, roleKeyForProfileType, semanticForRole } from "./roles";
 export type { RoleAccent, RoleKey } from "./roles";
 export {
   allowedFontSizeValues,
+  allowedFontWeights,
   allowedRadiusValues,
   allowedSpacingValues,
+  controlHeight,
   elevation,
   fontSize,
   fontWeight,
+  iconSize,
   radius,
   shapeRadius,
   spacing,
