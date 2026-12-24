@@ -90,7 +90,7 @@ export function PenMoveScreen({ route, navigation }: Props) {
     if (toPenId === fromPenId) {
       Alert.alert(
         "Même loge",
-        "Choisis une autre loge que celle d’origine."
+        "Choisissez une autre loge que celle d’origine."
       );
       return;
     }

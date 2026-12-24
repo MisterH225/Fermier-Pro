@@ -103,7 +103,7 @@ export function BatchDetailScreen({ route, navigation }: Props) {
   const buildBatchWeightPayload = () => {
     const avg = Number.parseFloat(avgText.replace(",", "."));
     if (!Number.isFinite(avg) || avg <= 0) {
-      throw new Error("Indique un poids moyen valide (kg).");
+      throw new Error("Indiquez un poids moyen valide (kg).");
     }
     let headcountSnapshot: number | undefined;
     const ht = headText.trim();

@@ -70,7 +70,7 @@ export function CreatePenLogScreen({ route, navigation }: Props) {
 
   const submit = () => {
     if (!title.trim()) {
-      Alert.alert("Champ requis", "Indique un titre pour l’entrée de journal.");
+      Alert.alert("Champ requis", "Indiquez un titre pour l’entrée de journal.");
       return;
     }
     mutation.mutate();

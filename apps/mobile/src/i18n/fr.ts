@@ -30,12 +30,12 @@ export const fr = {
     yes: "Oui",
     no: "Non",
     errors: {
-      generic: "Une erreur est survenue. Réessaie dans un instant.",
-      network: "Connexion impossible. Vérifie ton réseau et réessaie.",
-      unauthorized: "Session expirée. Reconnecte-toi.",
-      forbidden: "Tu n'as pas les droits pour cette action.",
+      generic: "Une erreur est survenue. Réessayez dans un instant.",
+      network: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+      unauthorized: "Session expirée. Reconnectez-vous.",
+      forbidden: "Vous n'avez pas les droits pour cette action.",
       notFound: "Élément introuvable.",
-      saveFailed: "Enregistrement impossible. Réessaie."
+      saveFailed: "Enregistrement impossible. Réessayez."
     }
   },
   /** Libellés uniques ProductionStage — vocabulaire métier éleveur. */
@@ -98,10 +98,10 @@ export const fr = {
   farmListScreen: {
     addFarm: "+ Ferme",
     signOut: "Déconnexion",
-    apiHint: "Vérifie ta connexion, puis réessaie.",
+    apiHint: "Vérifiez votre connexion, puis réessayez.",
     welcome: "Bonjour {{name}}",
     emptyTitle: "Aucune ferme",
-    emptySub: "Crée une ferme avec « + Ferme » (profil producteur), ou parcours le marché.",
+    emptySub: "Créez une ferme avec « + Ferme » (profil producteur), ou parcourez le marché.",
     cardMode: "{{species}} · mode {{mode}}",
     headerMessages: "Messages",
     headerMarket: "Marché",
@@ -113,17 +113,17 @@ export const fr = {
   },
   loginGate: {
     logoA11y: "Fermier Pro",
-    lead: "Pilote tes fermes, ton cheptel et tes opérations au quotidien.",
-    envWarn: "La connexion n'est pas prête. Réessaie plus tard ou contacte le support.",
+    lead: "Pilotez vos fermes, votre cheptel et vos opérations au quotidien.",
+    envWarn: "La connexion n'est pas prête. Réessayez plus tard ou contactez le support.",
     redirectTitle: "Connexion Google",
-    redirectBody: "Si la connexion échoue, ferme l'app et rouvre-la, puis réessaie.",
-    redirectLocalhostWarn: "Connexion impossible sur cet appareil. Réessaie depuis le même réseau Wi‑Fi.",
+    redirectBody: "Si la connexion échoue, fermez l'app et rouvrez-la, puis réessayez.",
+    redirectLocalhostWarn: "Connexion impossible sur cet appareil. Réessayez depuis le même réseau Wi‑Fi.",
     or: "ou"
   },
   phoneAuth: {
     title: "Connexion par téléphone",
-    hintPhone: "Crée ton compte ou connecte-toi avec ton numéro mobile. Tu recevras un code par SMS.",
-    hintOtp: "Entre le code à 6 chiffres reçu par SMS.",
+    hintPhone: "Créez votre compte ou connectez-vous avec votre numéro mobile. Vous recevrez un code par SMS.",
+    hintOtp: "Entrez le code à 6 chiffres reçu par SMS.",
     countryA11y: "Pays et indicatif, {{country}} {{dial}}",
     nationalPlaceholder: "07 00 00 00 00",
     nationalHint: "Pas besoin de retaper l’indicatif : il est défini par le drapeau.",
@@ -132,12 +132,12 @@ export const fr = {
     resend: "Renvoyer le code",
     resendCooldown: "Renvoyer le code ({{seconds}}s)",
     changeNumber: "Changer de numéro",
-    codeSent: "Code envoyé par SMS. Vérifie aussi les filtres anti-spam si tu ne le reçois pas.",
+    codeSent: "Code envoyé par SMS. Vérifiez aussi les filtres anti-spam si vous ne le recevez pas.",
     loginSuccess: "Connexion réussie…",
-    invalidPhone: "Choisis ton pays, puis saisis ton numéro mobile (sans l’indicatif). Vérifie que le numéro complet est correct.",
-    invalidOtp: "Saisis le code reçu par SMS.",
+    invalidPhone: "Choisissez votre pays, puis saisissez votre numéro mobile (sans l’indicatif). Vérifiez que le numéro complet est correct.",
+    invalidOtp: "Saisissez le code reçu par SMS.",
     otpPlaceholder: "Code SMS",
-    footerNote: "Pas encore de compte ? La première connexion par SMS crée automatiquement ton accès Fermier Pro.",
+    footerNote: "Pas encore de compte ? La première connexion par SMS crée automatiquement votre accès Fermier Pro.",
     countryModalTitle: "Pays / indicatif",
     countrySearchPlaceholder: "Rechercher un pays…",
     countryEmpty: "Aucun pays ne correspond."
@@ -145,7 +145,7 @@ export const fr = {
   phoneInput: {
     countryA11y: "Pays et indicatif, {{country}} {{dial}}",
     nationalPlaceholder: "07 00 00 00 00",
-    nationalHint: "Indicatif déjà choisi — saisis uniquement le numéro local.",
+    nationalHint: "Indicatif déjà choisi — saisissez uniquement le numéro local.",
     countryModalTitle: "Pays / indicatif",
     countrySearchPlaceholder: "Rechercher un pays…",
     countryEmpty: "Aucun pays ne correspond."
@@ -156,25 +156,25 @@ export const fr = {
     sectionTitle: "Numéro de téléphone",
     addButton: "Ajouter mon numéro",
     changeButton: "Modifier mon numéro",
-    maskedHint: "Visible uniquement pour toi, masqué à l’affichage.",
+    maskedHint: "Visible uniquement pour vous, masqué à l’affichage.",
     currentNumber: "Numéro actuel : {{phone}}",
     receiveCode: "Recevoir le code",
     verify: "Vérifier",
     resend: "Renvoyer le code",
     resendCooldown: "Renvoyer le code ({{seconds}}s)",
-    hintPhone: "Ajoute ton numéro mobile pour sécuriser ton compte et recevoir les codes par SMS.",
-    hintChange: "Entre un nouveau numéro. Un code SMS confirmera le changement.",
-    hintOtp: "Entre le code à 6 chiffres reçu par SMS.",
+    hintPhone: "Ajoutez votre numéro mobile pour sécuriser votre compte et recevoir les codes par SMS.",
+    hintChange: "Entrez un nouveau numéro. Un code SMS confirmera le changement.",
+    hintOtp: "Entrez le code à 6 chiffres reçu par SMS.",
     success: "Numéro vérifié et enregistré.",
     successChange: "Numéro mis à jour.",
     invalidPhone: "Numéro de téléphone invalide.",
-    invalidOtp: "Code incorrect. Réessaie.",
-    otpExpired: "Code expiré. Demande un nouveau code.",
+    invalidOtp: "Code incorrect. Réessayez.",
+    otpExpired: "Code expiré. Demandez un nouveau code.",
     phoneTaken: "Ce numéro est déjà utilisé par un autre compte.",
-    smsFailed: "Impossible d’envoyer le SMS. Réessaie dans une minute.",
-    maxAttempts: "Trop d’essais. Demande un nouveau code.",
+    smsFailed: "Impossible d’envoyer le SMS. Réessayez dans une minute.",
+    maxAttempts: "Trop d’essais. Demandez un nouveau code.",
     alreadyHasPhone: "Ce numéro est déjà associé à ce compte.",
-    walletBanner: "Ajoute ton numéro pour recevoir de l’argent.",
+    walletBanner: "Ajoutez votre numéro pour recevoir de l’argent.",
     changeNumber: "Changer de numéro"
   },
   moduleRoadmap: {
@@ -182,13 +182,13 @@ export const fr = {
   },
   firstConnection: {
     title: "Première connexion",
-    subtitle: "Choisis ton métier pour un tableau de bord adapté. Tu pourras ajouter d'autres rôles plus tard.",
+    subtitle: "Choisissez votre métier pour un tableau de bord adapté. Vous pourrez ajouter d'autres rôles plus tard.",
     continue: "Continuer",
     signOut: "Utiliser un autre compte",
-    pickProfile: "Choisis un profil pour continuer.",
+    pickProfile: "Choisissez un profil pour continuer.",
     producer: {
       title: "Producteur",
-      subtitle: "Gérer tes fermes, animaux et équipe."
+      subtitle: "Gérer vos fermes, animaux et équipe."
     },
     technician: {
       title: "Technicien",
@@ -213,7 +213,7 @@ export const fr = {
     back: "Retour",
     skipLink: "Passer pour l'instant",
     errorTitle: "Erreur",
-    validationIncomplete: "Complète tous les champs requis.",
+    validationIncomplete: "Complétez tous les champs requis.",
     skipModal: {
       title: "Votre tableau de bord sera vide",
       message: "Sans projet configuré, aucune donnée ne s'affiche. Vous pourrez compléter plus tard dans votre profil.",
@@ -327,7 +327,7 @@ export const fr = {
     mostRecent: "Plus récents",
     commentBlocked: "Commentaire indisponible",
     loadError: "Impossible de charger le fil.",
-    statusError: "Impossible de publier. Réessaie."
+    statusError: "Impossible de publier. Réessayez."
   },
   adminMessages: {
     title: "Messages de l'administration",
@@ -339,9 +339,9 @@ export const fr = {
     buttonA11y: "Support",
     lead: "Besoin d’aide ? Contactez notre équipe par téléphone ou sur Telegram.",
     callButton: "Appeler le support",
-    callHint: "Lance un appel via votre ligne téléphonique.",
+    callHint: "Lancez un appel via votre ligne téléphonique.",
     telegramButton: "Écrire sur Telegram",
-    telegramHint: "Ouvre une discussion avec le support.",
+    telegramHint: "Ouvrez une discussion avec le support.",
     unavailable: "Le support n’est pas configuré pour le moment. Réessayez plus tard.",
     phoneErrorTitle: "Téléphone",
     phoneUnavailable: "Numéro de support indisponible.",
@@ -352,7 +352,7 @@ export const fr = {
     title: "Profil",
     identity: "Identité",
     noName: "Nom non renseigné",
-    linkedAccount: "Compte lié à ton authentification.",
+    linkedAccount: "Compte lié à votre authentification.",
     activeProfile: "Profil actif",
     noProfile: "Aucun profil sélectionné.",
     language: "Langue",
@@ -370,18 +370,18 @@ export const fr = {
       buyer: "Acheteur",
       merchant: "Commerçant"
     },
-    switchProfileModalTitle: "Tes profils",
-    switchProfileSubtitle: "Change de rôle (producteur, commerçant, vétérinaire, etc.) ou ajoute un profil lié au même compte.",
+    switchProfileModalTitle: "Vos profils",
+    switchProfileSubtitle: "Changez de rôle (producteur, commerçant, vétérinaire, etc.) ou ajoutez un profil lié au même compte.",
     addProfile: "Ajouter un profil",
-    addProfileHint: "Choisis le type de profil à créer. Il sera lié à ton identifiant unique.",
-    allProfilesAdded: "Tu as déjà tous les profils disponibles.",
+    addProfileHint: "Choisissez le type de profil à créer. Il sera lié à votre identifiant unique.",
+    allProfilesAdded: "Vous avez déjà tous les profils disponibles.",
     languageSelectA11y: "Choisir la langue de l’interface",
     tapToChangeProfile: "Appuyer pour changer de profil ou en ajouter un.",
     notificationsTitle: "Notifications",
     notificationsLabel: "Alertes sur cet appareil",
-    notificationsHint: "Active les notifications pour recevoir des alertes (autorisation système requise).",
-    notificationsPermissionDenied: "Notifications refusées sur le téléphone. Tu pourras les activer plus tard dans les réglages.",
-    notificationsTokenError: "Impossible d'obtenir un jeton push. Réessaie sur un téléphone avec Expo Go ou un build de développement.",
+    notificationsHint: "Activez les notifications pour recevoir des alertes (autorisation système requise).",
+    notificationsPermissionDenied: "Notifications refusées sur le téléphone. Vous pourrez les activer plus tard dans les réglages.",
+    notificationsTokenError: "Impossible d'obtenir un jeton push. Réessayez sur un téléphone avec Expo Go ou un build de développement.",
     notificationsTokenMissingProject: "Les alertes sont activées, mais l'envoi push n'est pas encore prêt sur cet appareil.",
     notificationsSaveError: "Impossible d’enregistrer les préférences.",
     notificationsA11y: "Activer ou désactiver les notifications push",
@@ -522,7 +522,7 @@ export const fr = {
       doneMessage: "Toutes vos données ont été supprimées. Merci d'avoir utilisé l'application.",
       close: "Fermer",
       errorTitle: "Échec de la suppression",
-      errorGeneric: "La suppression n'a pas pu aboutir. Réessaie dans une minute ou contacte le support."
+      errorGeneric: "La suppression n'a pas pu aboutir. Réessayez dans une minute ou contactez le support."
     }
   },
   marketScreen: {
@@ -600,7 +600,7 @@ export const fr = {
       message: "{{summary}} — sur Fermier Pro : {{url}}",
       a11y: "Partager l'annonce"
     },
-    emptyListingsHint: "Publie une annonce depuis Mes annonces ou le cheptel.",
+    emptyListingsHint: "Publiez une annonce depuis Mes annonces ou le cheptel.",
     soldBanner: "Vente conclue — cette annonce est terminée.",
     cancelledBanner: "Cette annonce a été annulée.",
     healthTitle: "Résumé sanitaire",
@@ -1055,7 +1055,7 @@ export const fr = {
       contactSeller: "Contacter le vendeur"
     },
     emptyListings: "Aucune annonce publiée pour le moment.",
-    emptySearch: "Aucun résultat. Essaie d’autres mots-clés ou filtres.",
+    emptySearch: "Aucun résultat. Essayez d’autres mots-clés ou filtres.",
     emptyMyListings: "Aucune annonce pour l'instant. Touchez « Créer une annonce » pour commencer.",
     emptyMyFilter: "Aucune annonce dans ce filtre.",
     kpiListings: "Annonces",
@@ -1063,7 +1063,7 @@ export const fr = {
     kpiConsults: "Consultations",
     myOffer: "Mon offre :",
     withdrawTitle: "Retirer cette offre ?",
-    withdrawBody: "Tu pourras en soumettre une nouvelle plus tard si l’annonce est toujours publiée.",
+    withdrawBody: "Vous pourrez en soumettre une nouvelle plus tard si l’annonce est toujours publiée.",
     withdrawCancel: "Annuler",
     withdrawConfirm: "Retirer",
     withdrawAction: "Retirer mon offre",
@@ -1099,21 +1099,21 @@ export const fr = {
         useAnimalPhoto: "Oui, utiliser cette photo",
         addOwn: "Ajouter mes propres photos",
         farmRequiredTitle: "Ferme requise",
-        farmRequiredBody: "Sélectionne d’abord une ferme pour téléverser des photos.",
+        farmRequiredBody: "Sélectionnez d’abord une ferme pour téléverser des photos.",
         uploadErrorTitle: "Upload impossible",
         uploadErrorBody: "Erreur lors de l’upload — réessayez.",
         uploadUnavailable: "Stockage photos indisponible."
       },
       sectionFarm: "Ferme liée",
       noFarm: "Sans ferme",
-      farmHint: "Lie une ferme pour rattacher le cheptel et conclure la vente (Finance + effectifs).",
+      farmHint: "Liez une ferme pour rattacher le cheptel et conclure la vente (Finance + effectifs).",
       sectionCategory: "Catégorie",
       categoryHint: "Porcelet : classement auto si poids moyen < 15 kg. Autres catégories : votre intention de vente est gardée.",
       sectionAnimal: "Animaux du lot",
-      animalMultiHint: "Sélectionne un ou plusieurs animaux actifs (obligatoire).",
-      animalIndividualListedHint: "Les sujets marqués « solo » ont déjà une annonce individuelle — ajoute d'autres animaux pour créer un lot.",
+      animalMultiHint: "Sélectionnez un ou plusieurs animaux actifs (obligatoire).",
+      animalIndividualListedHint: "Les sujets marqués « solo » ont déjà une annonce individuelle — ajoutez d'autres animaux pour créer un lot.",
       animalIndividualBlockedTitle: "Annonce individuelle existante",
-      animalIndividualBlockedBody: "Cet animal a déjà une annonce individuelle. Retire l'autre ou sélectionne plusieurs sujets.",
+      animalIndividualBlockedBody: "Cet animal a déjà une annonce individuelle. Retirez l'autre ou sélectionnez plusieurs sujets.",
       noActiveAnimals: "Aucun animal actif sur cette ferme.",
       sectionListing: "Annonce",
       title: "Titre",
@@ -1145,14 +1145,14 @@ export const fr = {
       durationDays: "{{count}} jours",
       draftHint: "Brouillon : invisible jusqu'à publication.",
       draftSuccess: "Brouillon enregistré.",
-      footerNote: "L'annonce est créée en brouillon. Publie-la depuis le détail pour la rendre visible.",
+      footerNote: "L'annonce est créée en brouillon. Publiez-la depuis le détail pour la rendre visible.",
       errors: {
         titleRequired: "Le titre est obligatoire.",
-        weightRequired: "Indique le poids total (kg).",
-        weightBasisRequired: "Indique si le poids est un poids vif ou un poids carcasse.",
-        pricePerKgRequired: "Indique le prix au kg.",
-        flatPriceRequired: "Indique le prix forfaitaire.",
-        totalRequired: "Indique un prix total correct."
+        weightRequired: "Indiquez le poids total (kg).",
+        weightBasisRequired: "Indiquez si le poids est un poids vif ou un poids carcasse.",
+        pricePerKgRequired: "Indiquez le prix au kg.",
+        flatPriceRequired: "Indiquez le prix forfaitaire.",
+        totalRequired: "Indiquez un prix total correct."
       },
       sectionCredit: "Vente à crédit",
       creditEnabledLabel: "Accepter les offres à crédit",
@@ -1173,7 +1173,7 @@ export const fr = {
       sectionDuration: "Durée sur le marché",
       expiresAt: "Expire le {{date}}",
       extendToggle: "Prolonger la durée",
-      extendHint: "Ajoute des jours de visibilité après enregistrement."
+      extendHint: "Ajoutez des jours de visibilité après enregistrement."
     }
   },
   pigPriceIndex: {
@@ -1232,9 +1232,9 @@ export const fr = {
     bellA11y: "Notifications",
     markRead: "Marquer comme lu",
     markAllRead: "Tout marquer comme lu ({{count}})",
-    markAllReadFailed: "Impossible de tout marquer comme lu. Réessaie.",
+    markAllReadFailed: "Impossible de tout marquer comme lu. Réessayez.",
     staleTitle: "Projet introuvable",
-    staleFarmBody: "Ce projet a été supprimé ou tu n'y as plus accès. Tu peux effacer cette notification.",
+    staleFarmBody: "Ce projet a été supprimé ou vous n'y avez plus accès. Vous pouvez effacer cette notification.",
     noTargetTitle: "Notification",
     noTargetBody: "Cette notification n'ouvre pas d'écran particulier.",
     delete: "Supprimer",
@@ -1288,8 +1288,8 @@ export const fr = {
     reminderJ0: "J-0 matin",
     reminderBoth: "Les deux",
     errorTitle: "Tâches",
-    errorTitleRequired: "Indique un titre.",
-    errorAssigneeRequired: "Choisis un assigné.",
+    errorTitleRequired: "Indiquez un titre.",
+    errorAssigneeRequired: "Choisissez un assigné.",
     loadError: "Impossible de charger les tâches.",
     statusPending: "⏳ En attente",
     statusInProgress: "🔄 En cours",
@@ -1803,7 +1803,7 @@ export const fr = {
       teamDescription: "Gérer vos collaborateurs",
       settings: "Paramètres",
       nutrition: "Aliment",
-      nutritionRoadmap: "Achats et stock d'aliments disponibles quand le module aliment sera activé pour ta ferme.",
+      nutritionRoadmap: "Achats et stock d'aliments disponibles quand le module aliment sera activé pour votre ferme.",
       communityFeed: "Communauté",
       communityFeedDescription: "Fil communautaire et publications",
       gestation: "Gestation",
@@ -1989,9 +1989,9 @@ export const fr = {
     cancel: "Annuler",
     confirm: "Enregistrer",
     successMessage: "Stock mis à jour avec succès",
-    noStats: "Aucune donnée de consommation pour l’instant. Enregistre une entrée puis un contrôle de stock.",
+    noStats: "Aucune donnée de consommation pour l’instant. Enregistrez une entrée puis un contrôle de stock.",
     noMovements: "Aucun mouvement pour ces filtres.",
-    checkHint: "Renseigne les sacs comptés pour voir la consommation estimée.",
+    checkHint: "Renseignez les sacs comptés pour voir la consommation estimée.",
     previewPrevBags: "Stock précédent : {{n}} sacs",
     previewConsumed: "Sacs consommés depuis le dernier contrôle : {{n}}",
     previewDaily: "Consommation / jour : {{n}} kg/j",
@@ -2064,8 +2064,8 @@ export const fr = {
       followMessage: "Pouvez-vous préciser le coût de cette entrée de stock ?"
     },
     errors: {
-      pickType: "Choisis un type d’aliment.",
-      invalidForm: "Vérifie les champs saisis (quantité, date…)."
+      pickType: "Choisissez un type d’aliment.",
+      invalidForm: "Vérifiez les champs saisis (quantité, date…)."
     }
   },
   offline: {
@@ -2166,7 +2166,7 @@ export const fr = {
       price: "Prix total",
       destination: "Destination",
       saleDetails: "Détails de la vente",
-      invalidHeadcount: "Indique un effectif correct.",
+      invalidHeadcount: "Indiquez un effectif correct.",
       success: "Sortie enregistrée",
       verbs: {
         sell: "Vendre",
@@ -2186,7 +2186,7 @@ export const fr = {
       declareGestation: "Déclarer gestante",
       currentWeight: "Poids actuel : {{weight}}",
       gestationActive: "Gestation en cours",
-      gestationAlreadyActive: "Cette truie a déjà une gestation en cours — consulte le menu Gestation."
+      gestationAlreadyActive: "Cette truie a déjà une gestation en cours — consultez le menu Gestation."
     },
     pens: {
       allBarns: "Tous les bâtiments",
@@ -2344,7 +2344,7 @@ export const fr = {
         categoryEng: "Engraissement",
         categoryDem: "Démarrage",
         tag: "Numéro / boucle",
-        tagRequired: "Indique un numéro d'identification.",
+        tagRequired: "Indiquez un numéro d'identification.",
         breed: "Race",
         sex: "Sexe",
         birthDate: "Date de naissance",
@@ -2396,11 +2396,11 @@ export const fr = {
         previewTotal: "Prix total : {{amount}}",
         previewFinance: "→ Sera ajouté dans Finance > Revenus > Ventes animaux",
         confirm: "Confirmer la vente",
-        validation: "Renseigne le poids et le prix total de vente.",
+        validation: "Renseignez le poids et le prix total de vente.",
         errorTitle: "Vente impossible",
         successTitle: "Vente enregistrée ✅",
         successMessage: "{{tag}} marqué comme vendu — {{amount}} {{currency}} ajouté dans Finance > Revenus",
-        useSaleModal: "Utilise le formulaire de vente pour marquer un animal vendu."
+        useSaleModal: "Utilisez le formulaire de vente pour marquer un animal vendu."
       },
       transfer: {
         title: "Transférer vers une loge",
@@ -2412,7 +2412,7 @@ export const fr = {
         nearFull: "> 80 %",
         warnCapacity: "Attention : la loge approche de sa capacité maximale.",
         penFull: "La loge destination est pleine.",
-        missingFields: "Choisis un animal et une loge destination.",
+        missingFields: "Choisissez un animal et une loge destination.",
         note: "Notes",
         submit: "Transférer",
         success: "Transfert effectué",
@@ -2422,7 +2422,7 @@ export const fr = {
         title: "Ajouter plusieurs animaux",
         step1Title: "Étape 1 — Informations",
         step2Title: "Étape 2 — Confirmation",
-        step2Intro: "Vérifie les informations avant de créer les animaux.",
+        step2Intro: "Vérifiez les informations avant de créer les animaux.",
         pen: "Loge",
         penFixed: "Loge : {{name}}{{slots}}",
         freeSlots: " — {{count}} place(s) libre(s)",
@@ -2455,7 +2455,7 @@ export const fr = {
         successTitle: "Animaux créés avec succès",
         successMessage: "{{count}} animal(aux) ajouté(s) à la loge.",
         errorTitle: "Erreur",
-        countInvalid: "Indique un nombre correct d'animaux.",
+        countInvalid: "Indiquez un nombre correct d'animaux.",
         previewError: "Impossible de prévisualiser la nomenclature.",
         nomenclatureRange: "Numéros : {{from}} → {{to}}",
         summaryCategory: "Catégorie",
@@ -2493,7 +2493,7 @@ export const fr = {
         photoGallery: "Galerie",
         photoCamera: "Appareil photo",
         photoA11y: "Modifier la photo",
-        photoUploadError: "Impossible d'envoyer la photo. Réessaie plus tard.",
+        photoUploadError: "Impossible d'envoyer la photo. Réessayez plus tard.",
         photoUploadUnavailable: "Stockage photo indisponible.",
         sex: "Sexe",
         sexRequired: "Définissez le sexe avant d’enregistrer.",
@@ -2666,7 +2666,7 @@ export const fr = {
     },
     subscription: {
       title: "Premium équipe",
-      subtitle: "Invite et gère ton équipe sur tes projets",
+      subtitle: "Invitez et gérez votre équipe sur vos projets",
       freeTitle: "Standard",
       freeSolo: "Propriétaire seul — pas d'équipe",
       freeFarms: "{{count}} projet actif",
@@ -2693,10 +2693,10 @@ export const fr = {
       payMobileMoney: "Wave / Mobile money",
       payWallet: "Mon solde",
       paymentWaitingTitle: "Paiement en cours",
-      paymentWaitingBody: "Ton Premium s'activera automatiquement après confirmation du paiement.",
+      paymentWaitingBody: "Votre Premium s'activera automatiquement après confirmation du paiement.",
       reopenPaymentCta: "Ouvrir le lien de paiement",
       confirmPaymentCta: "J'ai payé — activer Premium",
-      alreadyPremium: "Ton Premium équipe est actif."
+      alreadyPremium: "Votre Premium équipe est actif."
     },
     pendingMarketplace: {
       bannerOne: "Action requise sur une vente",
@@ -2719,12 +2719,12 @@ export const fr = {
     gpsSuccess: "Position GPS enregistrée (modifiable ci-dessus).",
     gpsDenied: "La géolocalisation a été refusée ou est indisponible.",
     save: "Enregistrer",
-    saveError: "Impossible d’enregistrer. Vérifie la connexion.",
-    photoUploadError: "Échec de l'envoi de la photo. Réessaie plus tard.",
+    saveError: "Impossible d’enregistrer. Vérifiez la connexion.",
+    photoUploadError: "Échec de l'envoi de la photo. Réessayez plus tard.",
     changePhotoTitle: "Photo de profil",
-    changePhotoMessage: "Choisis une source pour mettre à jour ta photo.",
+    changePhotoMessage: "Choisissez une source pour mettre à jour votre photo.",
     cancelPhoto: "Annuler",
-    profileNoName: "Ton prénom",
+    profileNoName: "Votre prénom",
     profileSectionPersonalize: "Personnaliser",
     profileSectionLocation: "Localisation",
     profileSectionCollab: "Collaboration",
@@ -2740,7 +2740,7 @@ export const fr = {
       allProposals: "Voir toutes →",
       anonymousBuyer: "Acheteur",
       noFarmTitle: "Aucune ferme sélectionnée",
-      noFarmBody: "Rattache une ferme ou choisis-en une dans la liste.",
+      noFarmBody: "Rattachez une ferme ou choisissez-en une dans la liste.",
       openFarmList: "Ouvrir mes fermes",
       financeTitle: "Finance",
       financeDisabled: "Module finance désactivé sur ce serveur.",
@@ -2757,12 +2757,12 @@ export const fr = {
     }
   },
   collab: {
-    scanHint: "Scanne ou partage ce QR avec un vétérinaire, technicien ou partenaire pour qu’il demande à rejoindre la ferme.",
+    scanHint: "Scannez ou partagez ce QR avec un vétérinaire, technicien ou partenaire pour qu’il demande à rejoindre la ferme.",
     defaultQrInfoTitle: "QR du projet — demande d'accès",
-    defaultQrInfoBody: "La personne scanne ce QR et envoie une demande. Choisis son rôle dans « Demandes de scan » avant l'accès.",
+    defaultQrInfoBody: "La personne scanne ce QR et envoie une demande. Choisissez son rôle dans « Demandes de scan » avant l'accès.",
     scopedInviteInfoTitle: "Lien direct — rôle déjà défini",
     scopedInviteInfoBody: "« Inviter une personne » crée un lien avec rôle et droits déjà fixés. La personne rejoint sans étape manuelle.",
-    noFarm: "Crée ou sélectionne ta ferme principale pour générer un accès collaboratif.",
+    noFarm: "Créez ou sélectionnez votre ferme principale pour générer un accès collaboratif.",
     loadError: "Impossible de charger le lien collaboratif.",
     retry: "Réessayer",
     copyLink: "Copier le lien",
@@ -2774,8 +2774,8 @@ export const fr = {
     fieldPermissions: "Permissions",
     permissionsHint: "Au moins « Lecture seule » est requis. Les autres droits sont additifs.",
     shareFooterHint: "Après vérification, un lien unique ouvre l'app sur la fiche de demande.",
-    shareMessage: "Rejoins l’exploitation {{farm}} sur Fermier Pro : {{url}}",
-    createError: "Impossible de créer l’invitation. Vérifie ta connexion.",
+    shareMessage: "Rejoignez l’exploitation {{farm}} sur Fermier Pro : {{url}}",
+    createError: "Impossible de créer l’invitation. Vérifiez votre connexion.",
     recipientKinds: {
       veterinarian: "Vétérinaire",
       technician: "Technicien",
@@ -2796,7 +2796,7 @@ export const fr = {
     screenTitle: "Collaboration",
     invitesReadOnly: "Seuls les gestionnaires d'équipe peuvent inviter des collaborateurs ou gérer le QR d'accès.",
     teamPremiumRequiredTitle: "Premium équipe requis",
-    teamPremiumRequiredBody: "Invite des partenaires, vétérinaires et collaborateurs en passant à l'abonnement Premium producteur.",
+    teamPremiumRequiredBody: "Invitez des partenaires, vétérinaires et collaborateurs en passant à l'abonnement Premium producteur.",
     teamPremiumCta: "Voir les offres Premium",
     tabInvite: "Invitation",
     tabMembers: "Membres",
@@ -2874,7 +2874,7 @@ export const fr = {
     regenerateConfirmAction: "Continuer",
     membersTitle: "Membres",
     addMember: "Ajouter",
-    noMembers: "Aucun membre pour l'instant. Invite des collaborateurs.",
+    noMembers: "Aucun membre pour l'instant. Invitez des collaborateurs.",
     permissionsCurrentTitle: "Permissions actuelles",
     editPermissions: "Modifier les permissions",
     savePermissions: "Sauvegarder",
@@ -3000,7 +3000,7 @@ export const fr = {
     viewLess: "Réduire",
     noTx: "Aucun mouvement.",
     marginByBand: "Marge par bande",
-    selectBand: "Sélectionne une bande.",
+    selectBand: "Sélectionnez une bande.",
     projections: "Projections",
     projNetTrend: "Trajectoire du résultat net",
     projRevExpSplit: "Répartition revenus / dépenses",
@@ -3035,7 +3035,7 @@ export const fr = {
     changeProofPhoto: "Changer la photo",
     removeProofPhoto: "Retirer la photo",
     proofNoSupabase: "Les photos de preuve ne sont pas disponibles pour le moment.",
-    proofUploadError: "Échec de l'envoi de la photo. Réessaie plus tard.",
+    proofUploadError: "Échec de l'envoi de la photo. Réessayez plus tard.",
     errorTitle: "Erreur",
     cancel: "Annuler",
     create: "Créer",
@@ -3280,10 +3280,10 @@ export const fr = {
     },
     upcomingVaccines: "Rappels vaccins à venir",
     errorTitle: "Erreur",
-    subjectRequired: "Choisis un animal ou une bande.",
-    vaccineNameRequired: "Indique le nom du vaccin.",
+    subjectRequired: "Choisissez un animal ou une bande.",
+    vaccineNameRequired: "Indiquez le nom du vaccin.",
     vetFieldsRequired: "Nom du vétérinaire et motif sont requis.",
-    drugNameRequired: "Indique le nom du traitement.",
+    drugNameRequired: "Indiquez le nom du traitement.",
     cancel: "Annuler",
     save: "Enregistrer",
     fieldDate: "Date",
@@ -3536,27 +3536,27 @@ export const fr = {
     }
   },
   invite: {
-    introText: "Colle le jeton reçu par message ou scan : nous vérifions l’invitation et la fiche d’exploitation associée.",
+    introText: "Collez le jeton reçu par message ou scan : nous vérifions l’invitation et la fiche d’exploitation associée.",
     tokenLabel: "Jeton d’invitation",
     tokenPlaceholder: "Suite hexadécimale du lien ou du message",
     joinCta: "Rejoindre la ferme",
     validating: "Vérification…",
     welcomeTitle: "Bienvenue sur la ferme",
-    welcomeBody: "Tu es maintenant {{role}} sur cette exploitation.",
+    welcomeBody: "Vous êtes maintenant {{role}} sur cette exploitation.",
     alreadyMemberTitle: "Déjà membre",
-    alreadyMemberBody: "Tu avais déjà accès avec ce rôle.",
+    alreadyMemberBody: "Vous aviez déjà accès avec ce rôle.",
     alreadyMemberNote: "Cet accès existe déjà : aucune action requise.",
     openMyFarms: "Voir mes fermes",
     refusedTitle: "Invitation refusée",
-    previewOwner: "Tu es propriétaire de cette exploitation.",
-    previewAlreadyMember: "Tu es déjà {{role}} sur cette ferme.",
-    previewScanRequest: "Demande envoyée : le propriétaire validera ton accès et choisira ton rôle.",
+    previewOwner: "Vous êtes propriétaire de cette exploitation.",
+    previewAlreadyMember: "Vous êtes déjà {{role}} sur cette ferme.",
+    previewScanRequest: "Demande envoyée : le propriétaire validera votre accès et choisira votre rôle.",
     previewShareLink: "Invitation pré-paramétrée pour le rôle {{role}}.",
-    scanRequestNote: "Ta demande est en attente. Tu recevras une notification dès que le propriétaire l'aura traitée.",
-    ownerNote: "Tu es déjà propriétaire de la ferme : aucun rattachement nécessaire.",
+    scanRequestNote: "Votre demande est en attente. Vous recevrez une notification dès que le propriétaire l'aura traitée.",
+    ownerNote: "Vous êtes déjà propriétaire de la ferme : aucun rattachement nécessaire.",
     scanQrTitle: "Scanner un QR d'invitation",
     scanQrCta: "Scanner un QR code",
-    scanQrHint: "Cadre le QR affiché par le propriétaire de la ferme ou sur son message de partage.",
+    scanQrHint: "Cadrez le QR affiché par le propriétaire de la ferme ou sur son message de partage.",
     cameraPermissionBody: "L'accès à la caméra est nécessaire pour lire le QR d'invitation.",
     cameraPermissionCta: "Autoriser la caméra"
   },
@@ -3573,7 +3573,7 @@ export const fr = {
     detailScore: "Score enregistré",
     detailHash: "Empreinte (snapshot)",
     history: "Rapports générés",
-    historyEmpty: "Aucun rapport enregistré. Utilise « Exporter en PDF » pour en créer un.",
+    historyEmpty: "Aucun rapport enregistré. Utilisez « Exporter en PDF » pour en créer un.",
     exportPdf: "Exporter en PDF",
     generatePdf: "Générer le rapport",
     compiling: "Compilation des données…",
@@ -3691,7 +3691,7 @@ export const fr = {
     createSuccessTitle: "Gestation enregistrée",
     createSuccessWithDate: "Gestation enregistrée — mise bas prévue le {{date}}",
     pickSow: "Choisissez une truie",
-    invalidFarmId: "Projet actif invalide. Recharge l'application.",
+    invalidFarmId: "Projet actif invalide. Rechargez l'application.",
     invalidBoarId: "Verrat invalide.",
     aiPlanningTitle: "💡 Planning saillies recommandé (IA)",
     aiPlanningBoar: "Verrat suggéré",
@@ -3879,7 +3879,7 @@ export const fr = {
       changePhotoMessage: "Choisir une source",
       pickGallery: "Galerie",
       pickCamera: "Appareil photo",
-      photoUploadError: "Impossible d'envoyer la photo. Réessaie plus tard."
+      photoUploadError: "Impossible d'envoyer la photo. Réessayez plus tard."
     }
   },
   wallet: {
@@ -4043,7 +4043,7 @@ export const fr = {
       mobileMoneyHint: "Orange Money, MTN, Wave…",
       paymentMethod: "Mode de paiement",
       topUp: {
-        insufficientBalance: "Solde insuffisant. Recharge ton solde pour payer."
+        insufficientBalance: "Solde insuffisant. Rechargez votre solde pour payer."
       },
       entry: {
         topUp: "Recharge mobile money",
@@ -4095,13 +4095,13 @@ export const fr = {
       preferredCategories: "Catégories préférées",
       typeIndividual: "Particulier",
       changePhotoTitle: "Photo de profil",
-      changePhotoMessage: "Choisis une source pour mettre à jour ta photo.",
+      changePhotoMessage: "Choisissez une source pour mettre à jour votre photo.",
       pickGallery: "Galerie",
       pickCamera: "Caméra",
       cancelPhoto: "Annuler",
       save: "Enregistrer",
-      photoUploadError: "Impossible d'envoyer la photo. Réessaie plus tard.",
-      saveError: "Enregistrement impossible. Réessaie dans un instant."
+      photoUploadError: "Impossible d'envoyer la photo. Réessayez plus tard.",
+      saveError: "Enregistrement impossible. Réessayez dans un instant."
     },
     kpi: {
       purchases: "Achats",
@@ -4165,7 +4165,7 @@ export const fr = {
   },
   chat: {
     newConversation: "Nouveau",
-    searchMinChars: "Saisis au moins 2 caractères pour lancer la recherche.",
+    searchMinChars: "Saisissez au moins 2 caractères pour lancer la recherche.",
     emptyRooms: "Aucune conversation pour le moment.",
     inputPlaceholder: "Votre message…",
     phoneWarning: {
@@ -4535,9 +4535,9 @@ export const fr = {
       tierNone: "non choisi",
       stock: "en stock",
       noProducts: "Aucun produit",
-      nudgeShop: "Crée ta première boutique pour commencer à vendre.",
-      nudgeCreateShop: "Aucune boutique — crée la tienne pour ajouter des produits.",
-      nudgeProduct: "Ajoute ton premier produit à ta boutique.",
+      nudgeShop: "Créez votre première boutique pour commencer à vendre.",
+      nudgeCreateShop: "Aucune boutique — créez la vôtre pour ajouter des produits.",
+      nudgeProduct: "Ajoutez votre premier produit à votre boutique.",
       sectionKpis: "Vue d'ensemble",
       upgradeCta: "Passer Premium",
       lowStockTitle: "Stock bas",
@@ -4568,7 +4568,7 @@ export const fr = {
       deleteBodyNamed: "« {{name}} » sera retiré de votre boutique et du marketplace. Cette action est définitive.",
       deleteConfirm: "Supprimer",
       deleteBlocked: "Impossible de supprimer : des commandes sont encore en cours sur ce produit.",
-      freeLimitHint: "Limite Free atteinte — désactive un produit ou passe Premium.",
+      freeLimitHint: "Limite Free atteinte — désactivez un produit ou passez Premium.",
       stockLabel: "Stock {{count}}",
       stats: {
         title: "Performance marketplace",
@@ -4715,20 +4715,20 @@ export const fr = {
     },
     dispute: {
       title: "Problème sur la commande",
-      subtitle: "Décris le problème (livraison, qualité…). Pas de pesée ici.",
+      subtitle: "Décrivez le problème (livraison, qualité…). Pas de pesée ici.",
       reasonLabel: "Motif",
-      reasonPh: "Explique le problème…",
+      reasonPh: "Expliquez le problème…",
       submit: "Signaler un problème",
       opened: "Problème signalé",
       current: "Problème en cours",
-      sellerReply: "Ta réponse (vendeur)",
-      buyerReply: "Ta réponse (acheteur)",
+      sellerReply: "Votre réponse (vendeur)",
+      buyerReply: "Votre réponse (acheteur)",
       notePh: "Réponse ou précision…",
       sendNote: "Envoyer",
       responded: "Réponse enregistrée"
     },
     onboarding: {
-      shopTitle: "Créer ta boutique",
+      shopTitle: "Créer votre boutique",
       productTitle: "Ajouter un produit",
       shopName: "Nom de la boutique",
       productName: "Nom du produit",
@@ -4747,10 +4747,10 @@ export const fr = {
     millIngredients: {
       title: "Mes intrants",
       subtitle:
-        "Déclare tes prix et stocks d'intrants. Coche « Vendre en gros » pour les publier sur le marché.",
+        "Déclarez vos prix et stocks d'intrants. Cochez « Vendre en gros » pour les publier sur le marché.",
       dashboardCta: "Voir mes produits et intrants",
       unifiedHint:
-        "Choisis un intrant du référentiel. L’appli calcule le prix pour le marché et la composition.",
+        "Choisissez un intrant du référentiel. L’appli calcule le prix pour le marché et la composition.",
       unavailable: "Réservé aux moulins lorsque le module est actif.",
       addOffer: "Ajouter un intrant",
       cancelForm: "Fermer le formulaire",
@@ -4788,9 +4788,9 @@ export const fr = {
       openLinkedProduct: "Voir la fiche marché"
     },
     subscription: {
-      title: "Choisis ton abonnement",
-      subtitle: "Débloque ta boutique sur le marketplace Fermier Pro",
-      choosePlan: "Choisis ton plan",
+      title: "Choisissez votre abonnement",
+      subtitle: "Débloquez votre boutique sur le marketplace Fermier Pro",
+      choosePlan: "Choisissez votre plan",
       freeTitle: "Standard",
       freeShop: "{{count}} boutique",
       freeShop_plural: "{{count}} boutiques",
@@ -4826,12 +4826,12 @@ export const fr = {
       periodDayN: "/{{count}} jours",
       periodMonth: "/mois",
       periodMonthN: "/{{count}} mois",
-      alreadyOnPlan: "Tu es déjà sur ce forfait.",
-      premiumPending: "Finalise le paiement Premium (lien Wave ou SMS) pour activer ton abonnement.",
+      alreadyOnPlan: "Vous êtes déjà sur ce forfait.",
+      premiumPending: "Finalisez le paiement Premium (lien Wave ou SMS) pour activer votre abonnement.",
       statusPaymentPending: "Paiement en attente",
       paymentWaitingTitle: "Paiement en cours",
-      paymentWaitingBody: "Premium s'active dès confirmation GeniusPay. Tu peux rouvrir le lien Wave si besoin.",
-      paymentWaitingBodyEmail: "Un lien de paiement t'a été envoyé. Premium s'active après confirmation du paiement.",
+      paymentWaitingBody: "Premium s'active dès confirmation GeniusPay. Vous pouvez rouvrir le lien Wave si besoin.",
+      paymentWaitingBodyEmail: "Un lien de paiement vous a été envoyé. Premium s'active après confirmation du paiement.",
       reopenPaymentCta: "Ouvrir le lien de paiement",
       retryPaymentCta: "Relancer le paiement",
       confirmPaymentCta: "J'ai payé — activer Premium",
@@ -4864,15 +4864,15 @@ export const fr = {
       features: {
         shop: {
           title: "Boutique en ligne",
-          caption: "Crée ta vitrine sur le marketplace"
+          caption: "Créez votre vitrine sur le marketplace"
         },
         products: {
           title: "Gestion produits",
-          caption: "Publie et organise ton catalogue"
+          caption: "Publiez et organisez votre catalogue"
         },
         sales: {
           title: "Ventes & commandes",
-          caption: "Suis tes revenus en temps réel"
+          caption: "Suivez vos revenus en temps réel"
         }
       }
     },
@@ -4898,7 +4898,7 @@ export const fr = {
     product: {
       title: "Nouveau produit",
       editTitle: "Modifier le produit",
-      needShop: "Crée d'abord une boutique.",
+      needShop: "Créez d'abord une boutique.",
       selectShop: "Boutique",
       stockLabel: "Quantité en stock",
       stockHint: "Nombre d'unités disponibles à la vente sur le marketplace.",
@@ -4910,11 +4910,11 @@ export const fr = {
         description: "Décrivez votre produit (optionnel)"
       },
       errors: {
-        nameRequired: "Indique le nom du produit.",
-        categoryRequired: "Choisis une catégorie.",
-        priceRequired: "Indique un prix correct en FCFA.",
-        stockInvalid: "Indique une quantité en stock correcte (0 ou plus).",
-        noCategories: "Aucune catégorie disponible. Réessaie dans un instant."
+        nameRequired: "Indiquez le nom du produit.",
+        categoryRequired: "Choisissez une catégorie.",
+        priceRequired: "Indiquez un prix correct en FCFA.",
+        stockInvalid: "Indiquez une quantité en stock correcte (0 ou plus).",
+        noCategories: "Aucune catégorie disponible. Réessayez dans un instant."
       },
       save: "Enregistrer",
       saveAndPublish: "Enregistrer et publier",
@@ -4928,22 +4928,22 @@ export const fr = {
       },
       photos: {
         title: "Photos du produit",
-        hint: "Ajoute jusqu'à 5 photos. La première sera l'image principale.",
+        hint: "Ajoutez jusqu'à 5 photos. La première sera l'image principale.",
         primary: "Principale",
         addTitle: "Ajouter une photo",
         fromGallery: "Galerie",
         fromCamera: "Appareil photo",
-        emptyHint: "Appuie pour ajouter une photo",
+        emptyHint: "Appuyez pour ajouter une photo",
         shopRequiredTitle: "Boutique requise",
-        shopRequiredBody: "Crée d'abord une boutique pour téléverser des photos.",
+        shopRequiredBody: "Créez d'abord une boutique pour téléverser des photos.",
         uploadErrorTitle: "Échec du téléversement",
-        uploadErrorBody: "Impossible d'envoyer la photo. Réessaie.",
-        uploadUnavailable: "Stockage indisponible. Vérifie ta connexion."
+        uploadErrorBody: "Impossible d'envoyer la photo. Réessayez.",
+        uploadUnavailable: "Stockage indisponible. Vérifiez votre connexion."
       },
       fields: {
         unit: "Unité de vente",
         unitPh: "ex. kg, douzaine, sac 25 kg…",
-        unitHint: "Choisis une unité suggérée ou saisis la tienne (kg, douzaine, pièce…).",
+        unitHint: "Choisissez une unité suggérée ou saisissez la vôtre (kg, douzaine, pièce…).",
         expiry: "Date limite",
         expiryPh: "ex. 12/2026",
         brand: "Marque",
@@ -4984,25 +4984,25 @@ export const fr = {
         mill: "Moulin (fabricant d'aliment)"
       },
       merchantKindSaved: "Type de commerçant mis à jour.",
-      merchantKindError: "Impossible de modifier le type. Réessaie dans un instant.",
+      merchantKindError: "Impossible de modifier le type. Réessayez dans un instant.",
       cancelSubscription: "Annuler mon abonnement Premium",
       cancelSubscriptionTitle: "Annuler l'abonnement Premium ?",
       cancelSubscriptionMessage:
         "Retour au Standard : {{shops}} boutique(s), {{products}} produit(s) actif(s) max. Les produits en trop sont désactivés tout de suite.",
       cancelSubscriptionConfirm: "Annuler l'abonnement",
-      cancelSubscriptionSuccess: "Ton abonnement Premium a été annulé.",
-      cancelSubscriptionError: "Impossible d'annuler l'abonnement. Réessaie dans un instant.",
+      cancelSubscriptionSuccess: "Votre abonnement Premium a été annulé.",
+      cancelSubscriptionError: "Impossible d'annuler l'abonnement. Réessayez dans un instant.",
       changePhotoTitle: "Photo de profil",
-      changePhotoMessage: "Choisis une source pour mettre à jour ta photo.",
+      changePhotoMessage: "Choisissez une source pour mettre à jour votre photo.",
       pickGallery: "Galerie",
       pickCamera: "Caméra",
       cancelPhoto: "Annuler",
       save: "Enregistrer",
-      photoUploadError: "Impossible d'envoyer la photo. Réessaie plus tard.",
-      saveError: "Enregistrement impossible. Réessaie dans un instant.",
+      photoUploadError: "Impossible d'envoyer la photo. Réessayez plus tard.",
+      saveError: "Enregistrement impossible. Réessayez dans un instant.",
       locationSection: "Localisation",
       locationSaved: "Localisation enregistrée.",
-      locationError: "Impossible d'enregistrer la localisation. Réessaie.",
+      locationError: "Impossible d'enregistrer la localisation. Réessayez.",
       locationSave: "Enregistrer la localisation"
     },
     location: {
@@ -5023,7 +5023,7 @@ export const fr = {
       trackHint: "Suivez la commande dans Mes achats → Boutique.",
       trackCta: "Suivre la commande",
       paymentWaitingTitle: "Paiement en cours",
-      paymentWaitingBody: "Finalise le paiement Mobile Money pour confirmer ta commande.",
+      paymentWaitingBody: "Finalisez le paiement Mobile Money pour confirmer votre commande.",
       reopenPaymentCta: "Ouvrir le lien de paiement",
       paymentLinkMissing: "Lien de paiement indisponible. Réessayez dans un instant."
     }

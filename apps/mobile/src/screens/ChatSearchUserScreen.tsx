@@ -121,7 +121,7 @@ export function ChatSearchUserScreen({ navigation, route }: Props) {
           style={styles.input}
           value={rawQuery}
           onChangeText={setRawQuery}
-          placeholder="Nom ou e-mail — cercle de tes fermes"
+          placeholder="Nom ou e-mail — cercle de vos fermes"
           placeholderTextColor={mobileColors.textSecondary}
           autoCapitalize="none"
           autoCorrect={false}

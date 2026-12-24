@@ -74,7 +74,7 @@ export function CreateVetConsultationScreen({ route, navigation }: Props) {
 
   const submit = () => {
     if (!subject.trim()) {
-      Alert.alert("Champ requis", "Indique un objet pour le dossier.");
+      Alert.alert("Champ requis", "Indiquez un objet pour le dossier.");
       return;
     }
     mutation.mutate();
