@@ -2751,7 +2751,8 @@ export const en = {
       feedTitle: "Feed",
       feedDisabled: "Feed module is disabled on this server.",
       dayAbbr: "d",
-      urgentBadge: "Urgent"
+      urgentBadge: "Urgent",
+      open: "Open"
     }
   },
   collab: {

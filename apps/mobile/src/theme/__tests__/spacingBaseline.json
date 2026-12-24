@@ -258,7 +258,6 @@
   "screens/PenDetailScreen.tsx": 5,
   "screens/PenMoveScreen.tsx": 6,
   "screens/producer/ProducerScoreDashboardScreen.tsx": 3,
-  "screens/ProducerDashboardScreen.tsx": 1,
   "screens/ProducerMessagesScreen.tsx": 3,
   "screens/ProducerScheduleVetVisitScreen.tsx": 3,
   "screens/SmartAlertsListScreen.tsx": 1,

@@ -37,6 +37,11 @@ type Props = {
   sectionTitle: string;
   disabledHint: string;
   onPress: () => void;
+  /**
+   * `card` (défaut) : carte avec titre, toute la carte ouvre la finance.
+   * `bare` : grille seule, pour un parent qui porte déjà titre et carte (accueil).
+   */
+  variant?: "card" | "bare";
 };
 
 export function FinanceOverviewKpiGrid({
@@ -46,7 +51,8 @@ export function FinanceOverviewKpiGrid({
   error,
   sectionTitle,
   disabledHint,
-  onPress
+  onPress,
+  variant = "card"
 }: Props) {
   const { t } = useTranslation();
 
@@ -117,6 +123,75 @@ export function FinanceOverviewKpiGrid({
   const curSym = currencyDisplayLabel(overview?.settings.currencySymbol || curCode);
   const showLoader = enabled && isPending && !overview;
 
+  const body = !enabled ? (
+    <Text style={styles.muted}>{disabledHint}</Text>
+  ) : showLoader ? (
+    <KpiGridSkeleton count={4} />
+  ) : error ? (
+    <Text style={styles.err}>{error}</Text>
+  ) : overview ? (
+    <View style={styles.kpiBlock}>
+      <View style={styles.kpiRow}>
+        <View style={styles.kpiHalf}>
+          <FinanceKpiCard
+            title={t("financeScreen.balance")}
+            value={formatMoney(overview.balanceAllTime, curCode, curSym)}
+            deltaText={null}
+            sparklineValues={
+              balanceSeries.length > 1 ? balanceSeries : undefined
+            }
+            sparklineColor={mobileKpiPalette.gestation.accent}
+            variant="orange"
+          />
+        </View>
+        <View style={styles.kpiHalf}>
+          <FinanceKpiCard
+            title={t("financeScreen.revenuesMonth")}
+            value={formatMoney(
+              overview.month.totalRevenues,
+              curCode,
+              curSym
+            )}
+            deltaText={revDelta}
+            sparklineValues={revSeries.length > 1 ? revSeries : undefined}
+            sparklineColor={producerColors.chartBlue}
+            variant="blue"
+          />
+        </View>
+      </View>
+      <View style={[styles.kpiRow, styles.kpiRowSp]}>
+        <View style={styles.kpiHalf}>
+          <FinanceKpiCard
+            title={t("financeScreen.expensesMonth")}
+            value={formatMoney(
+              overview.month.totalExpenses,
+              curCode,
+              curSym
+            )}
+            deltaText={expDelta}
+            sparklineValues={expSeries.length > 1 ? expSeries : undefined}
+            sparklineColor={producerColors.chartYellow}
+            variant="yellow"
+          />
+        </View>
+        <View style={styles.kpiHalf}>
+          <FinanceKpiCard
+            title={t("financeScreen.marginMonth")}
+            value={formatMoney(overview.month.netMargin, curCode, curSym)}
+            deltaText={marginDelta}
+            sparklineValues={netSeries.length > 1 ? netSeries : undefined}
+            sparklineColor={producerColors.chartGreen}
+            variant="green"
+          />
+        </View>
+      </View>
+    </View>
+  ) : null;
+
+  if (variant === "bare") {
+    return <View style={showLoader && styles.bareReservedHeight}>{body}</View>;
+  }
+
   return (
     <View
       style={[
@@ -131,70 +206,7 @@ export function FinanceOverviewKpiGrid({
           <Text style={styles.sectionTitle}>{sectionTitle}</Text>
         </View>
 
-        {!enabled ? (
-          <Text style={styles.muted}>{disabledHint}</Text>
-        ) : showLoader ? (
-          <KpiGridSkeleton count={4} />
-        ) : error ? (
-          <Text style={styles.err}>{error}</Text>
-        ) : overview ? (
-          <View style={styles.kpiBlock}>
-            <View style={styles.kpiRow}>
-              <View style={styles.kpiHalf}>
-                <FinanceKpiCard
-                  title={t("financeScreen.balance")}
-                  value={formatMoney(overview.balanceAllTime, curCode, curSym)}
-                  deltaText={null}
-                  sparklineValues={
-                    balanceSeries.length > 1 ? balanceSeries : undefined
-                  }
-                  sparklineColor={mobileKpiPalette.gestation.accent}
-                  variant="orange"
-                />
-              </View>
-              <View style={styles.kpiHalf}>
-                <FinanceKpiCard
-                  title={t("financeScreen.revenuesMonth")}
-                  value={formatMoney(
-                    overview.month.totalRevenues,
-                    curCode,
-                    curSym
-                  )}
-                  deltaText={revDelta}
-                  sparklineValues={revSeries.length > 1 ? revSeries : undefined}
-                  sparklineColor={producerColors.chartBlue}
-                  variant="blue"
-                />
-              </View>
-            </View>
-            <View style={[styles.kpiRow, styles.kpiRowSp]}>
-              <View style={styles.kpiHalf}>
-                <FinanceKpiCard
-                  title={t("financeScreen.expensesMonth")}
-                  value={formatMoney(
-                    overview.month.totalExpenses,
-                    curCode,
-                    curSym
-                  )}
-                  deltaText={expDelta}
-                  sparklineValues={expSeries.length > 1 ? expSeries : undefined}
-                  sparklineColor={producerColors.chartYellow}
-                  variant="yellow"
-                />
-              </View>
-              <View style={styles.kpiHalf}>
-                <FinanceKpiCard
-                  title={t("financeScreen.marginMonth")}
-                  value={formatMoney(overview.month.netMargin, curCode, curSym)}
-                  deltaText={marginDelta}
-                  sparklineValues={netSeries.length > 1 ? netSeries : undefined}
-                  sparklineColor={producerColors.chartGreen}
-                  variant="green"
-                />
-              </View>
-            </View>
-          </View>
-        ) : null}
+        {body}
       </View>
 
       {enabled ? (
@@ -229,6 +241,9 @@ const styles = StyleSheet.create({
   },
   sectionReservedHeight: {
     minHeight: SECTION_RESERVED_MIN_HEIGHT
+  },
+  bareReservedHeight: {
+    minHeight: SECTION_RESERVED_MIN_HEIGHT - 80
   },
   sectionContent: {
     width: "100%"
