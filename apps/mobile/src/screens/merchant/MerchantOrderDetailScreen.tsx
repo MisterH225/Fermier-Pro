@@ -570,13 +570,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: merchantColors.primary,
-    backgroundColor: semantic.surface
+    borderWidth: 1.5
   },
   secondaryBtnTx: {
-    ...typography.section,
-    color: merchantColors.primary
+    ...typography.section
   },
   btnDisabled: { opacity: 0.55 },
   acceptReturnBtn: {
