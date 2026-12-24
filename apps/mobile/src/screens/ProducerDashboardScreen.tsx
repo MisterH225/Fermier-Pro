@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -26,7 +25,7 @@ import { RentabilityHeroCard } from "../components/profitability/RentabilityHero
 import { CategoryBreakdownPanel } from "../components/cheptel/overview/CategoryBreakdownPanel";
 import { ScreenSection } from "../components/layout/ScreenSection";
 import { EmptyStateCard } from "../components/common/EmptyStateCard";
-import { CardContentSkeleton } from "../components/common/SkeletonBlocks";
+import { Badge, Card, EmptyState, Note, Skeleton } from "../components/kit";
 import { OnboardingBanner } from "../components/onboarding/OnboardingBanner";
 import { PendingInvitationsBanner } from "../components/collaboration/PendingInvitationsBanner";
 import { VetAppointmentActionsBanner } from "../components/vet/VetAppointmentActionsBanner";
@@ -58,7 +57,14 @@ import {
   type DashboardHealthDto
 } from "../lib/api";
 import { welcomeFirstName } from "../lib/userDisplay";
-import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileFontSize } from "../theme/mobileTheme";
+import {
+  controlHeight,
+  iconSize,
+  radius,
+  semantic,
+  spacing,
+  typography
+} from "../theme/tokens";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 
@@ -267,17 +273,17 @@ export function ProducerDashboardScreen() {
         <View style={styles.heroActions}>
           <MeteoHeaderButton
             profileType="producer"
-            iconColor={mobileColors.accent}
+            iconColor={semantic.accent}
             style={styles.heroIconBtn}
           />
           <NotificationsHeaderButton
-            iconColor={mobileColors.accent}
+            iconColor={semantic.accent}
             farmId={farmId}
             farmName={farmName}
             style={styles.heroIconBtn}
           />
           <SupportHeaderButton
-            iconColor={mobileColors.accent}
+            iconColor={semantic.accent}
             style={styles.heroIconBtn}
           />
           <Pressable
@@ -290,7 +296,7 @@ export function ProducerDashboardScreen() {
             }}
             style={({ pressed }) => [
               styles.heroIconBtn,
-              pressed && styles.heroIconBtnPressed
+              pressed && styles.pressed
             ]}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
@@ -298,8 +304,8 @@ export function ProducerDashboardScreen() {
           >
             <Ionicons
               name="settings-outline"
-              size={22}
-              color={mobileColors.accent}
+              size={iconSize.md}
+              color={semantic.accent}
             />
           </Pressable>
         </View>
@@ -346,22 +352,13 @@ export function ProducerDashboardScreen() {
             showOnboardingBanner ? (
               <EmptyStateCard onConfigure={requestResume} />
             ) : (
-              <View style={styles.emptyFarm}>
-                <Text style={styles.emptyTitle}>
-                  {t("producer.dashboard.noFarmTitle")}
-                </Text>
-                <Text style={styles.emptyBody}>
-                  {t("producer.dashboard.noFarmBody")}
-                </Text>
-                <Pressable
-                  style={styles.linkBtn}
-                  onPress={() => navigation.navigate("FarmList")}
-                >
-                  <Text style={styles.linkBtnText}>
-                    {t("producer.dashboard.openFarmList")}
-                  </Text>
-                </Pressable>
-              </View>
+              <EmptyState
+                icon="business-outline"
+                title={t("producer.dashboard.noFarmTitle")}
+                message={t("producer.dashboard.noFarmBody")}
+                actionLabel={t("producer.dashboard.openFarmList")}
+                onAction={() => navigation.navigate("FarmList")}
+              />
             )
           ) : (
             <>
@@ -386,94 +383,100 @@ export function ProducerDashboardScreen() {
                 />
               </View>
             ) : null}
-            <View style={styles.grid}>
-              <View style={styles.gridItem}>
-                <FinanceOverviewKpiGrid
-                  enabled={financeEnabled}
-                  overview={financeQuery.data as FinanceOverviewDto | undefined}
-                  isPending={financeQuery.isPending}
-                  error={
-                    financeQuery.error instanceof Error
-                      ? getUserFacingError(financeQuery.error, t)
-                      : null
-                  }
-                  sectionTitle={t("producer.dashboard.financeTitle")}
-                  disabledHint={t("producer.dashboard.financeDisabled")}
-                  onPress={() =>
-                    navigation.navigate("FarmFinance", { farmId, farmName })
-                  }
-                />
-              </View>
+            <DashboardSection
+              title={t("producer.dashboard.financeTitle")}
+              openLabel={t("producer.dashboard.open")}
+              disabled={!financeEnabled}
+              onPress={() =>
+                navigation.navigate("FarmFinance", { farmId, farmName })
+              }
+            >
+              <FinanceOverviewKpiGrid
+                variant="bare"
+                enabled={financeEnabled}
+                overview={financeQuery.data as FinanceOverviewDto | undefined}
+                isPending={financeQuery.isPending}
+                error={
+                  financeQuery.error instanceof Error
+                    ? getUserFacingError(financeQuery.error, t)
+                    : null
+                }
+                sectionTitle={t("producer.dashboard.financeTitle")}
+                disabledHint={t("producer.dashboard.financeDisabled")}
+                onPress={() =>
+                  navigation.navigate("FarmFinance", { farmId, farmName })
+                }
+              />
+            </DashboardSection>
 
-              <View style={styles.gridItem}>
-                <GestationsCard
-                  items={gestationsQuery.data?.items}
-                  isPending={gestationsQuery.isPending}
-                  error={
-                    gestationsQuery.error instanceof Error
-                      ? getUserFacingError(gestationsQuery.error, t)
-                      : null
-                  }
-                  locale={locale}
-                  title={t("producer.dashboard.gestationsTitle")}
-                  dayAbbr={t("producer.dashboard.dayAbbr")}
-                  urgentLabel={t("producer.dashboard.urgentBadge")}
-                  onPress={() =>
-                    navigation.navigate("FarmLivestock", { farmId, farmName })
-                  }
-                />
-              </View>
+            <GestationsCard
+              items={gestationsQuery.data?.items}
+              isPending={gestationsQuery.isPending}
+              error={
+                gestationsQuery.error instanceof Error
+                  ? getUserFacingError(gestationsQuery.error, t)
+                  : null
+              }
+              locale={locale}
+              title={t("producer.dashboard.gestationsTitle")}
+              openLabel={t("producer.dashboard.open")}
+              dayAbbr={t("producer.dashboard.dayAbbr")}
+              urgentLabel={t("producer.dashboard.urgentBadge")}
+              onPress={() =>
+                navigation.navigate("FarmLivestock", { farmId, farmName })
+              }
+              onRetry={() => void gestationsQuery.refetch()}
+            />
 
-              <View style={styles.gridItem}>
-                <HealthCard
-                  data={healthQuery.data}
-                  isPending={healthQuery.isPending}
-                  error={
-                    healthQuery.error instanceof Error
-                      ? getUserFacingError(healthQuery.error, t)
-                      : null
-                  }
-                  locale={locale}
-                  title={t("producer.dashboard.healthTitle")}
-                  labels={{
-                    vaccines: t("producer.dashboard.healthVaccines"),
-                    vet: t("producer.dashboard.healthVet"),
-                    diseases: t("producer.dashboard.healthDiseases"),
-                    mortality: t("producer.dashboard.healthMortality")
-                  }}
-                  dayAbbr={t("producer.dashboard.dayAbbr")}
-                  onPress={() =>
-                    navigation.navigate("FarmHealth", {
-                      farmId,
-                      farmName,
-                      initialTab:
-                        (healthQuery.data?.activeDiseaseCases?.count ?? 0) > 0
-                          ? "disease"
-                          : undefined
-                    })
-                  }
-                />
-              </View>
+            <HealthCard
+              data={healthQuery.data}
+              isPending={healthQuery.isPending}
+              error={
+                healthQuery.error instanceof Error
+                  ? getUserFacingError(healthQuery.error, t)
+                  : null
+              }
+              locale={locale}
+              title={t("producer.dashboard.healthTitle")}
+              openLabel={t("producer.dashboard.open")}
+              labels={{
+                vaccines: t("producer.dashboard.healthVaccines"),
+                vet: t("producer.dashboard.healthVet"),
+                diseases: t("producer.dashboard.healthDiseases"),
+                mortality: t("producer.dashboard.healthMortality")
+              }}
+              dayAbbr={t("producer.dashboard.dayAbbr")}
+              onPress={() =>
+                navigation.navigate("FarmHealth", {
+                  farmId,
+                  farmName,
+                  initialTab:
+                    (healthQuery.data?.activeDiseaseCases?.count ?? 0) > 0
+                      ? "disease"
+                      : undefined
+                })
+              }
+              onRetry={() => void healthQuery.refetch()}
+            />
 
-              <View style={styles.gridItem}>
-                <FeedStockCard
-                  enabled={feedEnabled}
-                  items={feedQuery.data?.items}
-                  isPending={feedQuery.isPending}
-                  error={
-                    feedQuery.error instanceof Error
-                      ? getUserFacingError(feedQuery.error, t)
-                      : null
-                  }
-                  locale={locale}
-                  title={t("producer.dashboard.feedTitle")}
-                  disabledHint={t("producer.dashboard.feedDisabled")}
-                  onPress={() =>
-                    navigation.navigate("FarmFeedStock", { farmId, farmName })
-                  }
-                />
-              </View>
-            </View>
+            <FeedStockCard
+              enabled={feedEnabled}
+              items={feedQuery.data?.items}
+              isPending={feedQuery.isPending}
+              error={
+                feedQuery.error instanceof Error
+                  ? getUserFacingError(feedQuery.error, t)
+                  : null
+              }
+              locale={locale}
+              title={t("producer.dashboard.feedTitle")}
+              openLabel={t("producer.dashboard.open")}
+              disabledHint={t("producer.dashboard.feedDisabled")}
+              onPress={() =>
+                navigation.navigate("FarmFeedStock", { farmId, farmName })
+              }
+              onRetry={() => void feedQuery.refetch()}
+            />
             {(cheptelOverviewQ.data?.categoryBreakdown?.length ?? 0) > 0 ? (
               <ScreenSection title={t("cheptel.categoryBreakdown")}>
                 <CategoryBreakdownPanel
@@ -505,37 +508,62 @@ export function ProducerDashboardScreen() {
   );
 }
 
-function CardShell({
-  emoji,
+/** Bloc de l'accueil : titre de section + « Ouvrir », contenu dans une carte du kit. */
+function DashboardSection({
   title,
+  openLabel,
   children,
   onPress,
   disabled
 }: {
-  emoji: string;
   title: string;
+  openLabel: string;
   children: ReactNode;
   onPress: () => void;
   disabled?: boolean;
 }) {
   return (
-    <Pressable
-      onPress={disabled ? undefined : onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        styles.card,
-        disabled && styles.cardDisabled,
-        pressed && !disabled && styles.cardPressed
-      ]}
-    >
-      <View style={styles.cardHeader}>
-        <Text style={styles.cardEmoji}>{emoji}</Text>
-        <Text style={styles.cardTitle} numberOfLines={2}>
+    <View style={[styles.section, disabled && styles.sectionDisabled]}>
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle} numberOfLines={1}>
           {title}
         </Text>
+        {disabled ? null : (
+          <Pressable
+            onPress={onPress}
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            accessibilityRole="button"
+            accessibilityLabel={`${openLabel} ${title}`}
+            style={({ pressed }) => [styles.openLink, pressed && styles.pressed]}
+          >
+            <Text style={styles.openLinkText}>{openLabel}</Text>
+            <Ionicons name="chevron-forward" size={iconSize.sm} color={semantic.accent} />
+          </Pressable>
+        )}
       </View>
-      {children}
-    </Pressable>
+      <Card padding="md" onPress={disabled ? undefined : onPress} accessibilityLabel={title}>
+        {children}
+      </Card>
+    </View>
+  );
+}
+
+function SectionSkeleton() {
+  return (
+    <View style={styles.skeleton}>
+      <Skeleton width="70%" />
+      <Skeleton width="50%" height={10} />
+      <Skeleton width="60%" />
+    </View>
+  );
+}
+
+function SectionError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Note tone="danger" actionLabel={t("common.retry")} onAction={onRetry}>
+      {message}
+    </Note>
   );
 }
 
@@ -545,66 +573,57 @@ function GestationsCard({
   error,
   locale,
   title,
+  openLabel,
   dayAbbr,
   urgentLabel,
-  onPress
+  onPress,
+  onRetry
 }: {
   items: DashboardGestationItemDto[] | undefined;
   isPending: boolean;
   error: string | null;
   locale: string;
   title: string;
+  openLabel: string;
   dayAbbr: string;
   urgentLabel: string;
   onPress: () => void;
+  onRetry: () => void;
 }) {
-  if (isPending && !items) {
-    return (
-      <CardShell emoji="🐷" title={title} onPress={onPress}>
-        <CardContentSkeleton lines={3} />
-      </CardShell>
-    );
-  }
-  if (error) {
-    return (
-      <CardShell emoji="🐷" title={title} onPress={onPress}>
-        <Text style={styles.errSmall}>{error}</Text>
-      </CardShell>
-    );
-  }
   const list = items ?? [];
-  if (list.length === 0) {
-    return (
-      <CardShell emoji="🐷" title={title} onPress={onPress}>
-        <Text style={styles.muted}>—</Text>
-      </CardShell>
-    );
-  }
   return (
-    <CardShell emoji="🐷" title={title} onPress={onPress}>
-      <View style={styles.gestList}>
-        {list.slice(0, 4).map((it) => (
-          <View key={it.animalId} style={styles.gestRow}>
-            <View style={styles.gestMain}>
-              <Text style={styles.gestName} numberOfLines={1}>
-                {it.label}
-              </Text>
-              <Text style={styles.gestMeta}>
-                {formatDay(it.expectedFarrowingAt, locale)} · {it.daysRemaining}{" "}
-                {dayAbbr}
-              </Text>
-            </View>
-            {it.urgent ? (
-              <View style={styles.badgeUrgent}>
-                <Text style={styles.badgeUrgentText} numberOfLines={1}>
-                  {urgentLabel}
+    <DashboardSection title={title} openLabel={openLabel} onPress={onPress}>
+      {isPending && !items ? (
+        <SectionSkeleton />
+      ) : error ? (
+        <SectionError message={error} onRetry={onRetry} />
+      ) : list.length === 0 ? (
+        <Text style={styles.muted}>—</Text>
+      ) : (
+        <View>
+          {list.slice(0, 4).map((it, i, arr) => (
+            <View
+              key={it.animalId}
+              style={[styles.gestRow, i < arr.length - 1 && styles.rowDivider]}
+            >
+              <View style={styles.iconTile}>
+                <Ionicons name="paw-outline" size={iconSize.md} color={semantic.accent} />
+              </View>
+              <View style={styles.gestMain}>
+                <Text style={styles.gestName} numberOfLines={1}>
+                  {it.label}
+                </Text>
+                <Text style={styles.gestMeta}>
+                  {formatDay(it.expectedFarrowingAt, locale)} · {it.daysRemaining}{" "}
+                  {dayAbbr}
                 </Text>
               </View>
-            ) : null}
-          </View>
-        ))}
-      </View>
-    </CardShell>
+              {it.urgent ? <Badge label={urgentLabel} tone="danger" /> : null}
+            </View>
+          ))}
+        </View>
+      )}
+    </DashboardSection>
   );
 }
 
@@ -614,15 +633,18 @@ function HealthCard({
   error,
   locale,
   title,
+  openLabel,
   labels,
   dayAbbr,
-  onPress
+  onPress,
+  onRetry
 }: {
   data: DashboardHealthDto | undefined;
   isPending: boolean;
   error: string | null;
   locale: string;
   title: string;
+  openLabel: string;
   labels: {
     vaccines: string;
     vet: string;
@@ -631,19 +653,20 @@ function HealthCard({
   };
   dayAbbr: string;
   onPress: () => void;
+  onRetry: () => void;
 }) {
   if (isPending && !data) {
     return (
-      <CardShell emoji="🏥" title={title} onPress={onPress}>
-        <CardContentSkeleton lines={3} />
-      </CardShell>
+      <DashboardSection title={title} openLabel={openLabel} onPress={onPress}>
+        <SectionSkeleton />
+      </DashboardSection>
     );
   }
   if (error) {
     return (
-      <CardShell emoji="🏥" title={title} onPress={onPress}>
-        <Text style={styles.errSmall}>{error}</Text>
-      </CardShell>
+      <DashboardSection title={title} openLabel={openLabel} onPress={onPress}>
+        <SectionError message={error} onRetry={onRetry} />
+      </DashboardSection>
     );
   }
   const v0 = data?.upcomingVaccines?.[0];
@@ -665,34 +688,31 @@ function HealthCard({
     data?.mortalityRate30d != null
       ? `${(Number(data.mortalityRate30d) * 100).toLocaleString(locale, { maximumFractionDigits: 2 })} % (${data.mortalityWindowDays} ${dayAbbr})`
       : "—";
+  const cells: { key: string; label: string; value: string; alert?: boolean }[] = [
+    { key: "diseases", label: labels.diseases, value: disLine, alert: (dis?.count ?? 0) > 0 },
+    { key: "mortality", label: labels.mortality, value: mort },
+    { key: "vaccines", label: labels.vaccines, value: vaccineLine },
+    { key: "vet", label: labels.vet, value: vetLine }
+  ];
 
   return (
-    <CardShell emoji="🏥" title={title} onPress={onPress}>
-      <View style={styles.healthBlock}>
-        <Text style={styles.healthLabel}>💉 {labels.vaccines}</Text>
-        <Text style={styles.healthValue} numberOfLines={3}>
-          {vaccineLine}
-        </Text>
+    <DashboardSection title={title} openLabel={openLabel} onPress={onPress}>
+      <View style={styles.statGrid}>
+        {cells.map((c) => (
+          <View key={c.key} style={styles.statCell}>
+            <Text style={styles.statLabel} numberOfLines={1}>
+              {c.label}
+            </Text>
+            <Text
+              style={[styles.statValue, c.alert && styles.statValueAlert]}
+              numberOfLines={2}
+            >
+              {c.value}
+            </Text>
+          </View>
+        ))}
       </View>
-      <View style={styles.healthBlock}>
-        <Text style={styles.healthLabel}>🩺 {labels.vet}</Text>
-        <Text style={styles.healthValue} numberOfLines={2}>
-          {vetLine}
-        </Text>
-      </View>
-      <View style={styles.healthBlock}>
-        <Text style={styles.healthLabel}>🤒 {labels.diseases}</Text>
-        <Text style={styles.healthValue} numberOfLines={2}>
-          {disLine}
-        </Text>
-      </View>
-      <View style={styles.healthBlock}>
-        <Text style={styles.healthLabel}>💀 {labels.mortality}</Text>
-        <Text style={styles.healthValue} numberOfLines={2}>
-          {mort}
-        </Text>
-      </View>
-    </CardShell>
+    </DashboardSection>
   );
 }
 
@@ -703,8 +723,10 @@ function FeedStockCard({
   error,
   locale,
   title,
+  openLabel,
   disabledHint,
-  onPress
+  onPress,
+  onRetry
 }: {
   enabled: boolean;
   items: DashboardFeedStockItemDto[] | undefined;
@@ -712,246 +734,178 @@ function FeedStockCard({
   error: string | null;
   locale: string;
   title: string;
+  openLabel: string;
   disabledHint: string;
   onPress: () => void;
+  onRetry: () => void;
 }) {
   const { t } = useTranslation();
-  if (!enabled) {
-    return (
-      <CardShell emoji="🌾" title={title} onPress={onPress} disabled>
-        <Text style={styles.muted}>{disabledHint}</Text>
-      </CardShell>
-    );
-  }
-  if (isPending && !items) {
-    return (
-      <CardShell emoji="🌾" title={title} onPress={onPress}>
-        <CardContentSkeleton lines={3} />
-      </CardShell>
-    );
-  }
-  if (error) {
-    return (
-      <CardShell emoji="🌾" title={title} onPress={onPress}>
-        <Text style={styles.errSmall}>{error}</Text>
-      </CardShell>
-    );
-  }
   const list = (items ?? []).filter(dashboardFeedItemEligibleForGauge);
-  if (list.length === 0) {
-    return (
-      <CardShell emoji="🌾" title={title} onPress={onPress}>
-        <Text style={styles.muted}>—</Text>
-      </CardShell>
-    );
-  }
   return (
-    <CardShell emoji="🌾" title={title} onPress={onPress}>
-      <View style={styles.feedGaugeList}>
-        {list.slice(0, 4).map((it, index) => {
-          const gauge = dashboardFeedItemToGauge(it, index, t, locale);
-          return (
-            <FeedStockLevelGauge
-              key={gauge.key}
-              name={gauge.name}
-              subtitle={gauge.subtitle}
-              displayValue={gauge.displayValue}
-              percent={gauge.percent}
-              gaugeColor={gauge.gaugeColor}
-              dotColor={gauge.dotColor}
-              daysLabel={gauge.daysLabel}
-              variant="embedded"
-            />
-          );
-        })}
-      </View>
-    </CardShell>
+    <DashboardSection
+      title={title}
+      openLabel={openLabel}
+      onPress={onPress}
+      disabled={!enabled}
+    >
+      {!enabled ? (
+        <Text style={styles.muted}>{disabledHint}</Text>
+      ) : isPending && !items ? (
+        <SectionSkeleton />
+      ) : error ? (
+        <SectionError message={error} onRetry={onRetry} />
+      ) : list.length === 0 ? (
+        <Text style={styles.muted}>—</Text>
+      ) : (
+        <View style={styles.feedGaugeList}>
+          {list.slice(0, 4).map((it, index) => {
+            const gauge = dashboardFeedItemToGauge(it, index, t, locale);
+            return (
+              <FeedStockLevelGauge
+                key={gauge.key}
+                name={gauge.name}
+                subtitle={gauge.subtitle}
+                displayValue={gauge.displayValue}
+                percent={gauge.percent}
+                gaugeColor={gauge.gaugeColor}
+                dotColor={gauge.dotColor}
+                daysLabel={gauge.daysLabel}
+                variant="embedded"
+              />
+            );
+          })}
+        </View>
+      )}
+    </DashboardSection>
   );
 }
 
 const styles = StyleSheet.create({
   heroBar: {
     flexDirection: "column",
-    gap: mobileSpacing.sm,
-    paddingHorizontal: mobileSpacing.lg,
-    paddingTop: mobileSpacing.sm,
-    paddingBottom: mobileSpacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: mobileColors.border,
-    backgroundColor: mobileColors.background
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   heroHeaderRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
-    gap: mobileSpacing.sm
+    gap: spacing.sm
   },
   heroWelcomeCluster: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",
-    gap: mobileSpacing.sm
-  },
-  heroTopRow: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: mobileSpacing.sm
+    gap: spacing.sm
   },
   heroActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: mobileSpacing.xs
+    gap: spacing.xs
   },
   heroIconBtn: {
-    padding: mobileSpacing.sm,
-    borderRadius: mobileRadius.pill
+    width: controlHeight.sm,
+    height: controlHeight.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill
   },
-  heroIconBtnPressed: {
+  pressed: {
     opacity: 0.85
   },
-  heroSettingsBtn: {
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: mobileSpacing.sm,
-    borderRadius: mobileRadius.pill,
-    borderWidth: 1,
-    borderColor: mobileColors.accent,
-    backgroundColor: mobileColors.background
-  },
-  heroSettingsBtnPressed: {
-    opacity: 0.85,
-    backgroundColor: mobileColors.accentSoft
-  },
-  heroSettingsTx: {
-    ...mobileTypography.meta,
-    fontWeight: "700",
-    color: mobileColors.accent
-  },
   wrap: {
-    padding: mobileSpacing.lg,
-    gap: mobileSpacing.lg
+    padding: spacing.lg,
+    gap: spacing.md
   },
   heroRentability: {
     width: "100%"
   },
-  grid: {
-    flexDirection: "column",
-    gap: mobileSpacing.md
+  section: {
+    gap: spacing.sm
   },
-  gridItem: {
-    width: "100%",
-    alignSelf: "stretch",
-    flexShrink: 0
-  },
-  card: {
-    backgroundColor: mobileColors.background,
-    borderRadius: mobileRadius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    padding: mobileSpacing.md,
-    minHeight: 120,
-    ...mobileShadows.card
-  },
-  cardDisabled: {
+  sectionDisabled: {
     opacity: 0.55
   },
-  cardPressed: {
-    opacity: 0.92
-  },
-  cardHeader: {
+  sectionHead: {
     flexDirection: "row",
     alignItems: "center",
-    gap: mobileSpacing.sm,
-    marginBottom: mobileSpacing.sm
+    gap: spacing.sm,
+    marginTop: spacing.sm
   },
-  cardEmoji: {
-    fontSize: mobileFontSize.xl
-  },
-  cardTitle: {
-    ...mobileTypography.cardTitle,
-    color: mobileColors.textPrimary,
+  sectionTitle: {
+    ...typography.section,
+    color: semantic.text,
     flex: 1
   },
+  openLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs
+  },
+  openLinkText: {
+    ...typography.label,
+    color: semantic.accent
+  },
+  skeleton: {
+    gap: spacing.sm
+  },
   muted: {
-    ...mobileTypography.meta,
-    color: mobileColors.textSecondary
+    ...typography.body,
+    color: semantic.textMuted
   },
-  errSmall: {
-    ...mobileTypography.meta,
-    color: mobileColors.error
-  },
-  gestList: { gap: mobileSpacing.sm },
   gestRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: mobileSpacing.sm
+    gap: spacing.md,
+    paddingVertical: spacing.sm
   },
-  gestMain: { flex: 1 },
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: semantic.border
+  },
+  iconTile: {
+    width: controlHeight.sm,
+    height: controlHeight.sm,
+    borderRadius: radius.md,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: semantic.accentSoft
+  },
+  gestMain: { flex: 1, minWidth: 0 },
   gestName: {
-    ...mobileTypography.body,
-    color: mobileColors.textPrimary,
-    fontSize: mobileFontSize.md
+    ...typography.rowTitle,
+    color: semantic.text
   },
   gestMeta: {
-    ...mobileTypography.meta,
-    color: mobileColors.textSecondary
+    ...typography.caption,
+    color: semantic.textMuted
   },
-  badgeUrgent: {
-    backgroundColor: mobileColors.error,
-    borderRadius: mobileRadius.pill,
-    paddingHorizontal: 8,
-    height: 22,
-    alignItems: "center",
-    justifyContent: "center"
+  statGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    rowGap: spacing.md
   },
-  badgeUrgentText: {
-    color: mobileColors.onAccent,
-    fontSize: mobileFontSize.xs,
-    fontWeight: "800"
+  statCell: {
+    width: "50%",
+    paddingRight: spacing.sm,
+    gap: spacing.xs
   },
-  healthBlock: { marginBottom: mobileSpacing.sm },
-  healthLabel: {
-    ...mobileTypography.meta,
-    color: mobileColors.textSecondary,
-    marginBottom: 2
+  statLabel: {
+    ...typography.caption,
+    color: semantic.textMuted
   },
-  healthValue: {
-    ...mobileTypography.body,
-    color: mobileColors.textPrimary,
-    fontSize: mobileFontSize.sm
+  statValue: {
+    ...typography.rowTitle,
+    color: semantic.text
   },
-  feedList: { gap: mobileSpacing.md },
-  feedGaugeList: { gap: mobileSpacing.xs },
-  emptyFarm: {
-    padding: mobileSpacing.lg,
-    borderRadius: mobileRadius.md,
-    backgroundColor: mobileColors.background,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
+  statValueAlert: {
+    color: semantic.status.danger.solid
   },
-  emptyTitle: {
-    ...mobileTypography.cardTitle,
-    color: mobileColors.textPrimary,
-    marginBottom: mobileSpacing.sm
-  },
-  emptyBody: {
-    ...mobileTypography.body,
-    color: mobileColors.textSecondary,
-    marginBottom: mobileSpacing.md
-  },
-  linkBtn: {
-    alignSelf: "flex-start",
-    paddingVertical: mobileSpacing.sm,
-    paddingHorizontal: mobileSpacing.md,
-    borderRadius: mobileRadius.sm,
-    backgroundColor: mobileColors.accentSoft
-  },
-  linkBtnText: {
-    ...mobileTypography.body,
-    color: mobileColors.success,
-    fontWeight: "600"
-  },
-  // MeteoProfilCard retirée du dashboard — icône MeteoHeaderButton dans le header
+  feedGaugeList: { gap: spacing.xs }
 });

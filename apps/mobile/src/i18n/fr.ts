@@ -2753,7 +2753,8 @@ export const fr = {
       feedTitle: "Aliment",
       feedDisabled: "Module aliment désactivé sur ce serveur.",
       dayAbbr: "j",
-      urgentBadge: "Urgent"
+      urgentBadge: "Urgent",
+      open: "Ouvrir"
     }
   },
   collab: {

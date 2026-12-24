@@ -201,3 +201,9 @@ du libellé ; onglet actif = icône pleine et libellé dans l'accent du profil ;
 bouton rond « Menu » plein dans l'accent. `MainTabBar`, `VetTabBar`,
 `BuyerTabBar`, `TechTabBar` et `MerchantTabBar` ne donnent plus que la liste
 des onglets et le profil.
+
+### Accueil producteur
+
+Chaque bloc : titre de section (17) et lien « Ouvrir » au-dessus, contenu dans
+une `Card` du kit. Chargement en squelette, erreur en `Note` avec « Réessayer ».
+`FinanceOverviewKpiGrid` accepte `variant="bare"` (grille seule) pour ce cas.
