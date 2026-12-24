@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { controlHeight, iconSize, radius, semantic, spacing, typography } from "../../theme/tokens";
 import type { KitIconName } from "./types";
-import { useKitAccent } from "./useKitAccent";
+import { useKitAccent, type KitAccent } from "./useKitAccent";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "text";
 
@@ -13,11 +13,13 @@ export type ButtonProps = {
   icon?: KitIconName;
   loading?: boolean;
   disabled?: boolean;
-  /** Pleine largeur (défaut) ; `false` pour un bouton ajusté au texte. */
+  /** Pleine largeur dans une colonne (défaut) ; `false` pour un bouton ajusté au texte. */
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityHint?: string;
+  /** Accent imposé (écrans qui reçoivent une palette de rôle en paramètre). */
+  accent?: Partial<KitAccent>;
 };
 
 /**
@@ -34,9 +36,10 @@ export function Button({
   fullWidth = true,
   style,
   testID,
-  accessibilityHint
+  accessibilityHint,
+  accent: accentOverride
 }: ButtonProps) {
-  const { accent, accentStrong, onAccent } = useKitAccent();
+  const { accent, accentStrong, onAccent } = useKitAccent(accentOverride);
   const inactive = disabled || loading;
 
   const fg =
@@ -96,7 +99,7 @@ const styles = StyleSheet.create({
   },
   solid: { minHeight: controlHeight.md },
   text: { minHeight: controlHeight.sm, paddingHorizontal: spacing.md },
-  full: { alignSelf: "stretch" },
+  full: {},
   hug: { alignSelf: "flex-start" },
   outline: { backgroundColor: semantic.surface, borderWidth: 1.5 },
   pressedSoft: { backgroundColor: semantic.surfaceMuted },
