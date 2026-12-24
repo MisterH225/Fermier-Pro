@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: mobileSpacing.sm,
     backgroundColor: mobileColors.background,
-    borderRadius: mobileRadius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: mobileRadius.lg,
+    borderWidth: 1,
     borderColor: mobileColors.border,
     padding: mobileSpacing.md
   },

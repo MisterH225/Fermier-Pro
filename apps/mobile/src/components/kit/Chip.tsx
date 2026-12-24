@@ -6,16 +6,20 @@ export type ChipProps = {
   label: string;
   selected?: boolean;
   onPress?: () => void;
+  /** Appui long (menu d'actions sur l'élément filtré). */
+  onLongPress?: () => void;
   testID?: string;
 };
 
 /** Puce de filtre : 40 px, pilule ; sélectionnée = accent plein. */
-export function Chip({ label, selected = false, onPress, testID }: ChipProps) {
+export function Chip({ label, selected = false, onPress, onLongPress, testID }: ChipProps) {
   const { accent, onAccent } = useKitAccent();
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={onLongPress ? 500 : undefined}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       style={({ pressed }) => [

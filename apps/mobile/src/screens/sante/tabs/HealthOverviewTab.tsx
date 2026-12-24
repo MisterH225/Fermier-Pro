@@ -106,8 +106,6 @@ export function HealthOverviewTab({
         <View style={cheptelKpiGridStyles.grid}>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              icon="💀"
-              bg={mobileStatusSurfaces.warningBg}
               accent={mobileStatusSurfaces.warningText}
               label={t("health.kpiMortality30")}
               value={
@@ -121,8 +119,6 @@ export function HealthOverviewTab({
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              icon="🤒"
-              bg={merchantColors.roseSoftBg}
               accent={producerColors.healthPink}
               label={t("health.kpiActiveCases")}
               value={String(overview?.activeDiseaseCount ?? 0)}
@@ -130,8 +126,6 @@ export function HealthOverviewTab({
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              icon="💉"
-              bg={mobileStatusSurfaces.positiveBg}
               accent={mobileStatusSurfaces.positiveText}
               label={t("health.kpiOverdueVaccines")}
               value={String(overview?.overdueVaccineCount ?? 0)}
@@ -139,8 +133,6 @@ export function HealthOverviewTab({
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              icon="🩺"
-              bg={mobileStatusSurfaces.infoBg}
               accent={mobileStatusSurfaces.infoText}
               label={t("health.kpiNextVet")}
               value={nextVetLabel}
@@ -148,8 +140,6 @@ export function HealthOverviewTab({
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              icon="💊"
-              bg={producerColors.healthPurpleBg}
               accent={producerColors.healthPurple}
               label={t("health.kpiActiveTreatments")}
               value={String(overview?.activeTreatmentCount ?? 0)}
@@ -157,8 +147,6 @@ export function HealthOverviewTab({
           </View>
           <View style={cheptelKpiGridStyles.half}>
             <CheptelStyleKpiCard
-              icon="🏥"
-              bg={mobileKpiPalette.dueMonth.bg}
               accent={mobileKpiPalette.gestation.accent}
               label={t("health.kpiGlobalStatus")}
               value={globalStatusLabel}

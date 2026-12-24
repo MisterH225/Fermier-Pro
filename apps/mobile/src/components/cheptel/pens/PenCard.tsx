@@ -227,8 +227,7 @@ const styles = StyleSheet.create({
     borderRadius: mobileRadius.lg,
     padding: 14,
     marginBottom: mobileSpacing.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    ...mobileShadows.card
+    borderWidth: 1
   },
   cardGrid: {
     width: "48%"

@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 import type { CheptelOverviewDto } from "../../../lib/api";
-import { mobileColors, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileKpiPalette, mobileRadius, mobileFontSize } from "../../../theme/mobileTheme";
-import { merchantColors } from "../../../theme/merchantTheme";
-import { semantic } from "../../../theme/tokens";
+import { mobileStatusSurfaces, mobileKpiPalette } from "../../../theme/mobileTheme";
+import { iconSize, semantic } from "../../../theme/tokens";
+import { CheptelStyleKpiCard, cheptelKpiGridStyles } from "./CheptelStyleKpiCard";
 
 type Props = {
   overview: CheptelOverviewDto | undefined;
@@ -12,8 +13,6 @@ type Props = {
 
 type CardDef = {
   key: string;
-  icon: string;
-  bg: string;
   accent: string;
   labelKey: string;
   unitKey?: string;
@@ -102,8 +101,6 @@ export function CheptelKPICards({ overview }: Props) {
   const cards: CardDef[] = [
     {
       key: "nursing",
-      icon: "🍼",
-      bg: merchantColors.roseSoftBg,
       accent: semantic.dataviz.pink.solid,
       labelKey: "cheptel.kpiNursing",
       unitKey: "health.diseases.unitSubjects",
@@ -117,8 +114,6 @@ export function CheptelKPICards({ overview }: Props) {
     },
     {
       key: "total",
-      icon: "🐷",
-      bg: mobileStatusSurfaces.warningBg,
       accent: mobileKpiPalette.gestation.accent,
       labelKey: "cheptel.totalHeadcount",
       unitKey: "health.diseases.unitSubjects",
@@ -134,8 +129,6 @@ export function CheptelKPICards({ overview }: Props) {
     },
     {
       key: "breeding",
-      icon: "🐽",
-      bg: merchantColors.roseSoftBg,
       accent: semantic.dataviz.pink.solid,
       labelKey: "cheptel.kpiBreedingFemales",
       unitKey: "cheptel.kpiUnitSows",
@@ -151,8 +144,6 @@ export function CheptelKPICards({ overview }: Props) {
     },
     {
       key: "fattening",
-      icon: "📈",
-      bg: mobileStatusSurfaces.positiveBg,
       accent: mobileStatusSurfaces.positiveText,
       labelKey: "cheptel.kpiFattening",
       unitKey: "health.diseases.unitSubjects",
@@ -161,8 +152,6 @@ export function CheptelKPICards({ overview }: Props) {
     },
     {
       key: "starter",
-      icon: "🐣",
-      bg: mobileStatusSurfaces.infoBg,
       accent: mobileStatusSurfaces.infoText,
       labelKey: "cheptel.kpiStarter",
       unitKey: "health.diseases.unitSubjects",
@@ -171,8 +160,6 @@ export function CheptelKPICards({ overview }: Props) {
     },
     {
       key: "occupancy",
-      icon: "🏠",
-      bg: semantic.dataviz.violet.soft,
       accent: semantic.dataviz.violet.solid,
       labelKey: "cheptel.occupancy",
       value: (o) =>
@@ -188,8 +175,6 @@ export function CheptelKPICards({ overview }: Props) {
     },
     {
       key: "sick",
-      icon: "🤒",
-      bg: mobileKpiPalette.dueMonth.bg,
       accent: mobileStatusSurfaces.warningText,
       labelKey: "cheptel.kpiSick",
       unitKey: "health.diseases.unitSubjects",
@@ -200,40 +185,31 @@ export function CheptelKPICards({ overview }: Props) {
           return null;
         }
         return (
-          <View style={[styles.alertBadge, { borderColor: mobileStatusSurfaces.warningText }]}>
-            <Text style={[styles.alertText, { color: mobileStatusSurfaces.warningText }]}>!</Text>
-          </View>
+          <Ionicons
+            name="alert-circle"
+            size={iconSize.lg}
+            color={mobileStatusSurfaces.warningText}
+            accessibilityLabel="!"
+          />
         );
       }
     }
   ];
 
   return (
-    <View style={styles.grid}>
+    <View style={cheptelKpiGridStyles.grid}>
       {cards.map((card) => (
         <View
           key={card.key}
-          style={[
-            styles.card,
-            card.fullWidth && styles.cardFullWidth,
-            { backgroundColor: card.bg }
-          ]}
+          style={card.fullWidth ? styles.full : cheptelKpiGridStyles.half}
         >
-          <View style={styles.topRow}>
-            <Text style={styles.icon}>{card.icon}</Text>
-            <Text style={styles.label}>{t(card.labelKey)}</Text>
-          </View>
-          <View style={styles.bottomRow}>
-            <View style={styles.valueCol}>
-              <Text style={[styles.value, { color: card.accent }]}>
-                {card.value(overview)}
-              </Text>
-              {card.unitKey ? (
-                <Text style={styles.unit}>{t(card.unitKey)}</Text>
-              ) : null}
-            </View>
-            <View style={styles.widgetCol}>{card.widget?.(overview)}</View>
-          </View>
+          <CheptelStyleKpiCard
+            accent={card.accent}
+            label={t(card.labelKey)}
+            value={card.value(overview)}
+            unit={card.unitKey ? t(card.unitKey) : undefined}
+            widget={card.widget?.(overview)}
+          />
         </View>
       ))}
     </View>
@@ -241,54 +217,7 @@ export function CheptelKPICards({ overview }: Props) {
 }
 
 const styles = StyleSheet.create({
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: mobileSpacing.sm
-  },
-  card: {
-    width: "47%",
-    flexGrow: 1,
-    minWidth: "46%",
-    borderRadius: mobileRadius.xl,
-    padding: mobileSpacing.md,
-    minHeight: 120,
-    shadowColor: mobileColors.shadow,
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2
-  },
-  cardFullWidth: {
-    width: "100%",
-    minWidth: "100%",
-    flexGrow: 0
-  },
-  topRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  icon: { fontSize: mobileFontSize.lg },
-  label: {
-    ...mobileTypography.meta,
-    fontWeight: "600",
-    color: mobileColors.textSecondary,
-    flex: 1
-  },
-  bottomRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    marginTop: mobileSpacing.sm
-  },
-  valueCol: { flex: 1 },
-  value: { fontSize: mobileFontSize.xl, fontWeight: "800" },
-  unit: { ...mobileTypography.meta, color: mobileColors.textSecondary },
-  widgetCol: { alignItems: "flex-end", justifyContent: "flex-end" },
-  alertBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: mobileRadius.lg,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  alertText: { fontWeight: "800", fontSize: mobileFontSize.lg }
+  full: {
+    width: "100%"
+  }
 });

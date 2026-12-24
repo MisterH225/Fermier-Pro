@@ -2,13 +2,10 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
-  TouchableOpacity,
   View
 } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -22,7 +19,6 @@ import {
   SellChooserSheet,
   type SellChooserChoice
 } from "../components/quickactions/SellChooserSheet";
-import { Card } from "../components/ui/Card";
 import { SegmentedControl } from "../components/ui/SegmentedControl";
 import { useSession } from "../context/SessionContext";
 import { useDeleteFarmBatch } from "../hooks/useDeleteFarmBatch";
@@ -40,12 +36,23 @@ import {
 } from "../lib/api";
 import { isOfflineQueuedResult } from "../lib/offline/types";
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileStatusSurfaces, mobileFontSize } from "../theme/mobileTheme";
+import { spacing } from "../theme/tokens";
 import type { RootStackParamList } from "../types/navigation";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { useBottomInset } from "../hooks/useBottomInset";
 import { marketplaceColors } from "../theme/marketplaceTheme";
 import { producerColors } from "../theme/producerTheme";
-import { ScreenError, ScreenLoading } from "../components/kit";
+import {
+  Badge,
+  Button,
+  Card,
+  ChipGroup,
+  Note,
+  ScreenError,
+  ScreenLoading,
+  SkeletonList,
+  TextField
+} from "../components/kit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BatchDetail">;
 
@@ -343,45 +350,41 @@ export function BatchDetailScreen({ route, navigation }: Props) {
       {batchTab === "weight" ? (
         <>
           <Text style={styles.section}>Enregistrer une pesée (poids moyen)</Text>
-          <TextInput
-            style={styles.input}
-            value={avgText}
-            onChangeText={setAvgText}
-            placeholder="Poids moyen / tête (kg)"
-            placeholderTextColor={mobileColors.textSecondary}
-            keyboardType="decimal-pad"
-          />
-          <TextInput
-            style={styles.input}
-            value={headText}
-            onChangeText={setHeadText}
-            placeholder="Effectif au moment de la pesée (optionnel)"
-            placeholderTextColor={mobileColors.textSecondary}
-            keyboardType="number-pad"
-          />
-          <TextInput
-            style={[styles.input, styles.noteInput]}
-            value={noteText}
-            onChangeText={setNoteText}
-            placeholder="Note (optionnel)"
-            placeholderTextColor={mobileColors.textSecondary}
-          />
-          <TouchableOpacity
-            style={[styles.btn, mutation.isPending && styles.btnDisabled]}
-            onPress={() => mutation.mutate()}
-            disabled={mutation.isPending}
-          >
-            <Text style={styles.btnText}>
-              {mutation.isPending ? "Envoi…" : "Ajouter la pesée"}
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.form}>
+            <TextField
+              label="Poids moyen par tête"
+              suffix="kg"
+              value={avgText}
+              onChangeText={setAvgText}
+              keyboardType="decimal-pad"
+            />
+            <TextField
+              label="Effectif au moment de la pesée"
+              hint="Facultatif"
+              value={headText}
+              onChangeText={setHeadText}
+              keyboardType="number-pad"
+            />
+            <TextField
+              label="Note"
+              hint="Facultatif"
+              value={noteText}
+              onChangeText={setNoteText}
+            />
+            <Button
+              label="Ajouter la pesée"
+              onPress={() => mutation.mutate()}
+              loading={mutation.isPending}
+              disabled={mutation.isPending}
+            />
+          </View>
 
           <Text style={[styles.section, styles.historyTitle]}>Historique</Text>
           {batch.weights.length === 0 ? (
             <Text style={styles.emptyHist}>Aucune pesée enregistrée.</Text>
           ) : (
             batch.weights.map((row) => (
-              <View key={row.id} style={styles.row}>
+              <Card key={row.id} padding="md" style={styles.histCard}>
                 <Text style={styles.rowMain}>{formatKg(row.avgWeightKg)}</Text>
                 <Text style={styles.rowSub}>
                   {new Date(row.measuredAt).toLocaleString()}
@@ -392,7 +395,7 @@ export function BatchDetailScreen({ route, navigation }: Props) {
                 {row.note ? (
                   <Text style={styles.rowNote}>{row.note}</Text>
                 ) : null}
-              </View>
+              </Card>
             ))
           )}
         </>
@@ -404,51 +407,37 @@ export function BatchDetailScreen({ route, navigation }: Props) {
             Santé de la bande
           </Text>
           {healthQuery.isError ? (
-            <Text style={styles.healthScopeHint}>
-              Impossible de charger l’historique santé. Vérifie le scope{" "}
-              <Text style={styles.mono}>healthRead</Text> sur cette ferme.
-            </Text>
+            <Note
+              tone="danger"
+              actionLabel={t("common.retry")}
+              onAction={() => void healthQuery.refetch()}
+            >
+              Impossible de charger l’historique santé de la bande. Vérifiez votre accès santé sur cette ferme.
+            </Note>
           ) : healthQuery.isPending ? (
-            <ActivityIndicator size="small" color={mobileColors.accent} />
+            <SkeletonList rows={2} />
           ) : (
             <>
               <Text style={styles.subSection}>Nouvel événement</Text>
-              <View style={styles.severityRow}>
-                {SEVERITY_OPTIONS.map((opt) => (
-                  <TouchableOpacity
-                    key={opt.value}
-                    style={[
-                      styles.severityChip,
-                      healthSeverity === opt.value && styles.severityChipOn
-                    ]}
-                    onPress={() => setHealthSeverity(opt.value)}
-                  >
-                    <Text
-                      style={[
-                        styles.severityChipText,
-                        healthSeverity === opt.value && styles.severityChipTextOn
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <TextInput
-                style={styles.input}
-                value={healthTitle}
-                onChangeText={setHealthTitle}
-                placeholder="Titre (obligatoire)"
-                placeholderTextColor={mobileColors.textSecondary}
-              />
-              <TextInput
-                style={[styles.input, styles.noteInput]}
-                value={healthBody}
-                onChangeText={setHealthBody}
-                placeholder="Détail clinique, traitement… (optionnel)"
-                placeholderTextColor={mobileColors.textSecondary}
-                multiline
-              />
+              <View style={styles.form}>
+                <ChipGroup
+                  label="Gravité"
+                  options={SEVERITY_OPTIONS}
+                  value={healthSeverity}
+                  onChange={setHealthSeverity}
+                />
+                <TextField
+                  label="Titre"
+                  value={healthTitle}
+                  onChangeText={setHealthTitle}
+                />
+                <TextField
+                  label="Détail clinique, traitement"
+                  hint="Facultatif"
+                  value={healthBody}
+                  onChangeText={setHealthBody}
+                  multiline
+                />
               <AppDatePicker
                 isoValue={healthDate}
                 onIsoChange={setHealthDate}
@@ -456,18 +445,14 @@ export function BatchDetailScreen({ route, navigation }: Props) {
                 maxDate={new Date()}
                 placeholder="Date de l'événement (optionnel)"
               />
-              <TouchableOpacity
-                style={[
-                  styles.btnOutline,
-                  healthMutation.isPending && styles.btnDisabled
-                ]}
-                onPress={() => healthMutation.mutate()}
-                disabled={healthMutation.isPending}
-              >
-                <Text style={styles.btnOutlineText}>
-                  {healthMutation.isPending ? "Envoi…" : "Enregistrer l’événement"}
-                </Text>
-              </TouchableOpacity>
+                <Button
+                  variant="secondary"
+                  label="Enregistrer l’événement"
+                  onPress={() => healthMutation.mutate()}
+                  loading={healthMutation.isPending}
+                  disabled={healthMutation.isPending}
+                />
+              </View>
 
               <Text style={styles.subSection}>Historique santé</Text>
               {!healthQuery.data?.length ? (
@@ -516,22 +501,19 @@ export function BatchDetailScreen({ route, navigation }: Props) {
         <Text style={styles.deleteHint}>{t("cheptel.batches.deleteBlockedHint")}</Text>
       ) : null}
 
-      <TouchableOpacity
-        style={[styles.btnDanger, isDeleting && styles.btnDisabled]}
+      <Button
+        variant="danger"
+        label={t("cheptel.batches.deleteAction")}
         onPress={() =>
           confirmDeleteBatch({
             id: batchId,
             name: route.params.batchName
           })
         }
+        loading={isDeleting}
         disabled={isDeleting}
-      >
-        <Text style={styles.btnDangerText}>
-          {isDeleting
-            ? t("cheptel.batches.deleting")
-            : t("cheptel.batches.deleteAction")}
-        </Text>
-      </TouchableOpacity>
+        style={styles.deleteBtn}
+      />
     </ScrollView>
 
     <SellChooserSheet
@@ -561,20 +543,21 @@ export function BatchDetailScreen({ route, navigation }: Props) {
 
 function HealthEventCard({ ev }: { ev: BatchHealthEventRow }) {
   return (
-    <View style={styles.healthCard}>
+    <Card padding="md" style={styles.histCard}>
       <View style={styles.healthCardTop}>
         <Text style={styles.healthTitle} numberOfLines={3}>
           {ev.title}
         </Text>
-        <Text
-          style={[
-            styles.sevBadge,
-            ev.severity === "urgent" && styles.sevUrgent,
-            ev.severity === "watch" && styles.sevWatch
-          ]}
-        >
-          {SEVERITY_FR[ev.severity] ?? ev.severity}
-        </Text>
+        <Badge
+          label={SEVERITY_FR[ev.severity] ?? ev.severity}
+          tone={
+            ev.severity === "urgent"
+              ? "danger"
+              : ev.severity === "watch"
+                ? "warning"
+                : "neutral"
+          }
+        />
       </View>
       <Text style={styles.rowSub}>
         {new Date(ev.recordedAt).toLocaleString()}
@@ -583,11 +566,21 @@ function HealthEventCard({ ev }: { ev: BatchHealthEventRow }) {
       {ev.body ? (
         <Text style={styles.rowNote}>{ev.body}</Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  form: {
+    gap: spacing.md,
+    marginBottom: spacing.lg
+  },
+  histCard: {
+    marginBottom: spacing.sm
+  },
+  deleteBtn: {
+    marginTop: spacing.lg
+  },
   root: { flex: 1, backgroundColor: mobileColors.canvas },
   scroll: {
     flex: 1,
@@ -644,70 +637,12 @@ const styles = StyleSheet.create({
   healthSectionTitle: {
     marginTop: 28
   },
-  healthScopeHint: {
-    fontSize: mobileFontSize.sm,
-    color: mobileColors.warning,
-    lineHeight: 20,
-    marginBottom: 8
-  },
-  mono: {
-    fontFamily: "monospace",
-    fontSize: mobileFontSize.sm
-  },
   subSection: {
     fontSize: mobileFontSize.sm,
     fontWeight: "600",
     color: mobileColors.textSecondary,
     marginBottom: 8,
     marginTop: 4
-  },
-  severityRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    marginBottom: 10
-  },
-  severityChip: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: mobileRadius.md,
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    backgroundColor: mobileColors.background,
-    marginRight: 6,
-    marginBottom: 6
-  },
-  severityChipOn: {
-    borderColor: mobileColors.accent,
-    backgroundColor: mobileColors.accentSoft
-  },
-  severityChipText: {
-    fontSize: mobileFontSize.sm,
-    color: mobileColors.textSecondary
-  },
-  severityChipTextOn: {
-    fontWeight: "600",
-    color: mobileColors.textPrimary
-  },
-  btnOutline: {
-    borderWidth: 1,
-    borderColor: mobileColors.accent,
-    paddingVertical: 14,
-    borderRadius: mobileRadius.md,
-    alignItems: "center",
-    marginBottom: 8
-  },
-  btnOutlineText: {
-    color: mobileColors.accent,
-    fontWeight: "700",
-    fontSize: mobileFontSize.lg
-  },
-  healthCard: {
-    backgroundColor: mobileColors.background,
-    borderRadius: mobileRadius.md,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: mobileColors.border
   },
   healthCardTop: {
     flexDirection: "row",
@@ -721,63 +656,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: mobileColors.textPrimary
   },
-  sevBadge: {
-    fontSize: mobileFontSize.xs,
-    fontWeight: "600",
-    color: mobileColors.accent,
-    backgroundColor: mobileColors.accentSoft,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: mobileRadius.sm,
-    overflow: "hidden"
-  },
-  sevWatch: {
-    color: marketplaceColors.note,
-    backgroundColor: mobileStatusSurfaces.warningBg
-  },
-  sevUrgent: {
-    color: mobileColors.error,
-    backgroundColor: producerColors.kpiRose
-  },
-  input: {
-    backgroundColor: mobileColors.background,
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    borderRadius: mobileRadius.md,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: mobileFontSize.lg,
-    color: mobileColors.textPrimary,
-    marginBottom: 10
-  },
-  noteInput: {
-    marginBottom: 14
-  },
-  btn: {
-    backgroundColor: mobileColors.accent,
-    paddingVertical: 14,
-    borderRadius: mobileRadius.md,
-    alignItems: "center"
-  },
-  btnDisabled: {
-    opacity: 0.7
-  },
-  btnText: {
-    color: mobileColors.onAccent,
-    fontWeight: "700",
-    fontSize: mobileFontSize.lg
-  },
   emptyHist: {
     color: mobileColors.textSecondary,
     fontStyle: "italic"
-  },
-  row: {
-    backgroundColor: mobileColors.background,
-    borderRadius: mobileRadius.md,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: mobileColors.border
   },
   rowMain: {
     fontSize: mobileFontSize.lg,
@@ -793,19 +674,6 @@ const styles = StyleSheet.create({
     fontSize: mobileFontSize.sm,
     color: mobileColors.textSecondary,
     marginTop: 6
-  },
-  btnDanger: {
-    marginTop: mobileSpacing.xl,
-    borderWidth: 1,
-    borderColor: mobileColors.error,
-    paddingVertical: 14,
-    borderRadius: mobileRadius.md,
-    alignItems: "center"
-  },
-  btnDangerText: {
-    color: mobileColors.error,
-    fontWeight: "700",
-    fontSize: mobileFontSize.lg
   },
   deleteHint: {
     ...mobileTypography.meta,

@@ -1246,8 +1246,6 @@ export function FarmFinanceScreen({ route, navigation }: Props) {
                           {marketplaceEscrowQ.data.pendingRevenue > 0 ? (
                             <View style={cheptelKpiGridStyles.half}>
                               <CheptelStyleKpiCard
-                                icon="⏳"
-                                bg={mobileKpiPalette.dueMonth.bg}
                                 accent={mobileStatusSurfaces.warningText}
                                 label={t("financeScreen.marketplacePending")}
                                 value={formatMoney(
@@ -1261,8 +1259,6 @@ export function FarmFinanceScreen({ route, navigation }: Props) {
                           {marketplaceEscrowQ.data.blockedFunds > 0 ? (
                             <View style={cheptelKpiGridStyles.half}>
                               <CheptelStyleKpiCard
-                                icon="🔒"
-                                bg={mobileStatusSurfaces.infoBg}
                                 accent={mobileStatusSurfaces.infoText}
                                 label={t("financeScreen.marketplaceBlocked")}
                                 value={formatMoney(
