@@ -82,9 +82,9 @@ export const mobileFontSize = fontSize;
 /** @deprecated Utiliser `typography` (theme/tokens). */
 export const mobileTypography = typography;
 
-/** @deprecated Utiliser `elevation.sm` (theme/tokens). */
+/** @deprecated Cartes sans ombre : `elevation.none` (theme/tokens). */
 export const mobileShadows = {
-  card: elevation.sm
+  card: elevation.none
 } as const;
 
 /** @deprecated Boutons texte en haut à droite des écrans (header). */

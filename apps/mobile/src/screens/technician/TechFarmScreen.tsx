@@ -34,6 +34,7 @@ import {
 import { mobileSpacing, mobileTypography, mobileColors, mobileFontSize } from "../../theme/mobileTheme";
 import { techColors, techRadius } from "../../theme/technicianTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 const TABS = ["loges", "cheptel", "sante", "gestation"] as const;
 
@@ -206,18 +207,24 @@ const styles = StyleSheet.create({
   },
   pillBadgeActive: { color: "rgba(255,255,255,0.85)" },
   btn: {
-    backgroundColor: techColors.primary,
-    padding: mobileSpacing.md,
-    borderRadius: techRadius.button,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
-    gap: 4
+    justifyContent: "center",
+    backgroundColor: techColors.primary,
+    gap: spacing.sm
   },
   btnDisabled: {
     backgroundColor: techColors.primaryLight,
     borderWidth: 1,
     borderColor: techColors.border
   },
-  btnText: { color: mobileColors.background, fontWeight: "700", textAlign: "center" },
+  btnText: {
+    ...typography.section,
+    color: techColors.onPrimary,
+    textAlign: "center"
+  },
   btnTextDisabled: { color: techColors.textSecondary },
   btnHint: { fontSize: mobileFontSize.xs, color: "rgba(255,255,255,0.9)", fontWeight: "600" }
 });

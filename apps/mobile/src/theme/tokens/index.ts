@@ -14,6 +14,8 @@ export { semantic } from "./semantic";
 export type { SemanticColors, StatusTone } from "./semantic";
 export { roleAccents, roleKeyForProfileType, semanticForRole } from "./roles";
 export type { RoleAccent, RoleKey } from "./roles";
+export { kpiTones } from "./kpiTones";
+export type { KpiTone, KpiToneColors } from "./kpiTones";
 export {
   allowedFontSizeValues,
   allowedFontWeights,

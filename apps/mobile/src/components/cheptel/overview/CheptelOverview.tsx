@@ -133,9 +133,8 @@ const styles = StyleSheet.create({
     backgroundColor: mobileColors.background,
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
+    borderWidth: 1,
+    borderColor: mobileColors.border
   },
   kpiVal: {
     fontSize: mobileFontSize.xl,

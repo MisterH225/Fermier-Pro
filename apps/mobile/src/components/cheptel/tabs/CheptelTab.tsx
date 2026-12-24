@@ -28,6 +28,8 @@ import { useSession } from "../../../context/SessionContext";
 import type { RootStackParamList } from "../../../types/navigation";
 
 import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileFontSize } from "../../../theme/mobileTheme";
+import { spacing } from "../../../theme/tokens";
+import { Button, Chip } from "../../kit";
 
 import { ScreenSection } from "../../layout/ScreenSection";
 import { EmptyStateCard } from "../../common/EmptyStateCard";
@@ -383,19 +385,13 @@ export function CheptelTab({
 
           {!readOnly ? (
 
-            <Pressable
-
-              style={styles.addPill}
-
+            <Button
+              variant="text"
+              icon="add"
+              label="Ajouter bâtiment"
+              fullWidth={false}
               onPress={() => setCreateBuildingOpen(true)}
-
-              accessibilityRole="button"
-
-            >
-
-              <Text style={styles.addPillTx}>+ Ajouter bâtiment</Text>
-
-            </Pressable>
+            />
 
           ) : null}
 
@@ -422,54 +418,23 @@ export function CheptelTab({
 
         >
 
-          <Pressable
-
-            style={[styles.barnPill, !barnId && styles.barnPillOn]}
-
+          <Chip
+            label={t("cheptel.pens.allBarns")}
+            selected={!barnId}
             onPress={() => setBarnId(undefined)}
-
-          >
-
-            <Text style={[styles.barnPillTx, !barnId && styles.barnPillTxOn]}>
-
-              {t("cheptel.pens.allBarns")}
-
-            </Text>
-
-          </Pressable>
-
+          />
           {barns.map((b) => (
-
-            <Pressable
-
+            <Chip
               key={b.id}
-
-              style={[styles.barnPill, barnId === b.id && styles.barnPillOn]}
-
+              label={barnDisplayLabel(b)}
+              selected={barnId === b.id}
               onPress={() => setBarnId(b.id)}
-
               onLongPress={() => {
                 Vibration.vibrate(20);
                 setBarnActions(b);
               }}
-              delayLongPress={500}
-
-            >
-
-              <Text
-
-                style={[styles.barnPillTx, barnId === b.id && styles.barnPillTxOn]}
-
-              >
-
-                {barnDisplayLabel(b)}
-
-              </Text>
-
-            </Pressable>
-
+            />
           ))}
-
         </ScrollView>
 
 
@@ -678,59 +643,13 @@ const styles = StyleSheet.create({
 
   countBadge: { color: mobileColors.textSecondary, fontWeight: "600" },
 
-  addPill: {
 
-    borderWidth: 1,
 
-    borderColor: mobileColors.accent,
+  barnPills: { gap: spacing.sm },
 
-    borderRadius: mobileRadius.pill,
 
-    paddingHorizontal: 12,
 
-    paddingVertical: 8
 
-  },
-
-  addPillTx: {
-
-    fontSize: mobileFontSize.sm,
-
-    fontWeight: "700",
-
-    color: mobileColors.accent
-
-  },
-
-  barnPills: { gap: 8 },
-
-  barnPill: {
-
-    paddingHorizontal: 14,
-
-    paddingVertical: 8,
-
-    borderRadius: mobileRadius.pill,
-
-    borderWidth: 1,
-
-    borderColor: mobileColors.border,
-
-    backgroundColor: mobileColors.background
-
-  },
-
-  barnPillOn: {
-
-    borderColor: mobileColors.accent,
-
-    backgroundColor: mobileColors.accentSoft
-
-  },
-
-  barnPillTx: { ...mobileTypography.meta, color: mobileColors.textSecondary },
-
-  barnPillTxOn: { color: mobileColors.accent, fontWeight: "700" },
 
   topToBottomHint: {
 

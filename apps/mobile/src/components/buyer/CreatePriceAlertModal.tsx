@@ -18,6 +18,7 @@ import { mobileSpacing, mobileTypography, mobileColors, mobileFontSize } from ".
 import { buyerColors, buyerRadius } from "../../theme/buyerTheme";
 import { BaseModal } from "../modals/BaseModal";
 import { ModalSection } from "../modals/ModalSection";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -197,18 +198,22 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", flexWrap: "wrap", gap: mobileSpacing.xs },
   chip: {
-    paddingHorizontal: mobileSpacing.sm,
-    paddingVertical: 6,
-    borderRadius: buyerRadius.pill,
-    borderWidth: 1,
-    borderColor: buyerColors.border,
-    backgroundColor: buyerColors.cardBg
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   chipOn: {
-    borderColor: buyerColors.primary,
-    backgroundColor: `${buyerColors.primary}14`
+    backgroundColor: buyerColors.primaryLight,
+    borderColor: buyerColors.primary
   },
-  chipTx: { fontSize: mobileFontSize.sm, color: buyerColors.textPrimary },
+  chipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
   saveBtn: {
     backgroundColor: buyerColors.primary,
     padding: mobileSpacing.md,

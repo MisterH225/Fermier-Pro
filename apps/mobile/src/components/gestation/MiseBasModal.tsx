@@ -29,6 +29,7 @@ import {
   useOfflineMutation
 } from "../../hooks/useOfflineMutation";
 import { usePostSaveInsight } from "../../hooks/usePostSaveInsight";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -465,13 +466,22 @@ const styles = StyleSheet.create({
   notes: { minHeight: 64 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   pill: {
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: mobileRadius.lg,
-    backgroundColor: mobileColors.surfaceMuted
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
-  pillOn: { backgroundColor: mobileColors.accent },
-  pillText: { fontSize: mobileFontSize.sm },
+  pillOn: {
+    backgroundColor: semantic.accentSoft,
+    borderColor: semantic.accent
+  },
+  pillText: {
+    ...typography.label,
+    color: semantic.text
+  },
   toggle: { paddingVertical: 8 },
   hint: { color: mobileColors.textSecondary, marginBottom: mobileSpacing.sm },
   autoHint: {
@@ -498,22 +508,32 @@ const styles = StyleSheet.create({
   blockText: { color: mobileColors.error, marginTop: 8 },
   footerRow: { flexDirection: "row", gap: 8, alignItems: "stretch" },
   btn: {
-    backgroundColor: mobileColors.accent,
-    padding: 14,
-    borderRadius: mobileRadius.md,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: semantic.accent,
     flex: 1
   },
   btnFlex: { flex: 1 },
   btnDisabled: { opacity: 0.6 },
-  btnText: { color: mobileColors.onAccent, fontWeight: "600" },
-  btnSecondary: {
-    padding: 14,
-    borderRadius: mobileRadius.md,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    justifyContent: "center"
+  btnText: {
+    ...typography.section,
+    color: semantic.onAccent
   },
-  btnSecondaryText: { fontWeight: "600" }
+  btnSecondary: {
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
+  },
+  btnSecondaryText: {
+    ...typography.section,
+    color: semantic.text
+  }
 });

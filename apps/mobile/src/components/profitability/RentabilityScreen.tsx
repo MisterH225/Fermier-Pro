@@ -174,9 +174,7 @@ export function RentabilityScreen({
           <View style={cheptelKpiGridStyles.grid}>
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
-                icon="📊"
-                bg={producerColors.successMintBg}
-                accent={semantic.status.success.vivid}
+                tone="green"
                 label={t("profitability.grossMargin")}
                 value={
                   metrics.grossMargin != null
@@ -188,9 +186,7 @@ export function RentabilityScreen({
             </View>
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
-                icon="💰"
-                bg={semantic.status.info.subtle}
-                accent={semantic.dataviz.blue.solid}
+                tone="teal"
                 label={t("profitability.netMargin")}
                 value={
                   metrics.netMargin != null
@@ -202,9 +198,7 @@ export function RentabilityScreen({
             </View>
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
-                icon="⚖️"
-                bg={semantic.status.warning.subtle}
-                accent={semantic.dataviz.orange.solid}
+                tone="gold"
                 label={t("profitability.costPerKg")}
                 value={
                   roundCoerced(metrics.costPerKg) != null
@@ -220,9 +214,7 @@ export function RentabilityScreen({
             </View>
             <View style={cheptelKpiGridStyles.half}>
               <CheptelStyleKpiCard
-                icon="📈"
-                bg={semantic.dataviz.violet.soft}
-                accent={buyerColors.primary}
+                tone="violet"
                 label="ROI"
                 value={formatOptionalPct(metrics.roi) ?? "—"}
                 unit={t("profitability.roiHint")}

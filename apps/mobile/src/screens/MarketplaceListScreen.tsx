@@ -983,8 +983,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: mobileColors.background,
     borderRadius: mobileRadius.lg,
-    overflow: "hidden",
-    ...mobileShadows.card
+    overflow: "hidden"
   },
   photoWrap: {
     position: "relative",
@@ -1095,8 +1094,7 @@ const styles = StyleSheet.create({
     padding: mobileSpacing.md,
     marginBottom: mobileSpacing.sm,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
+    borderColor: mobileColors.border
   },
   offerTitle: {
     ...mobileTypography.cardTitle,

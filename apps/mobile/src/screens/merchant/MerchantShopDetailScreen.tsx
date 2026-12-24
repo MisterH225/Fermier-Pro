@@ -28,6 +28,7 @@ import { WriteLockedBanner } from "../../components/subscription/WriteLockedBann
 import { merchantColors, merchantRadius, merchantShadow } from "../../theme/merchantTheme";
 import { mobileSpacing, mobileColors, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 function statusLabel(t: (k: string) => string, status: string) {
   const key = `merchant.products.status.${status}`;
@@ -280,12 +281,17 @@ const styles = StyleSheet.create({
     gap: mobileSpacing.sm
   },
   primaryBtn: {
-    backgroundColor: merchantColors.primary,
-    paddingVertical: 14,
-    borderRadius: merchantRadius.pill,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: merchantColors.primary
   },
-  primaryBtnTx: { color: mobileColors.background, fontWeight: "800", fontSize: mobileFontSize.lg },
+  primaryBtnTx: {
+    ...typography.section,
+    color: merchantColors.onPrimary
+  },
   dangerBtn: {
     backgroundColor: merchantColors.cardBg,
     paddingVertical: 14,

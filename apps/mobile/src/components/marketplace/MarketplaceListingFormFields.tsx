@@ -1,5 +1,13 @@
 import { useMemo } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import {
+  controlHeight,
+  radius,
+  semantic,
+  shapeRadius,
+  spacing,
+  typography
+} from "../../theme/tokens";
 import { useTranslation } from "react-i18next";
 import type { AnimalListItem } from "../../lib/api";
 import { useSession } from "../../context/SessionContext";
@@ -660,20 +668,21 @@ export function MarketplaceListingFormFields({
 
 const styles = StyleSheet.create({
   lab: {
-    ...mobileTypography.meta,
-    color: mobileColors.textSecondary,
-    marginBottom: 4,
-    marginTop: mobileSpacing.xs
+    ...typography.label,
+    color: semantic.text,
+    marginBottom: spacing.xs,
+    marginTop: spacing.md
   },
   input: {
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    borderRadius: mobileRadius.md,
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: mobileSpacing.sm,
-    ...mobileTypography.body,
-    color: mobileColors.textPrimary,
-    backgroundColor: mobileColors.surfaceMuted
+    minHeight: controlHeight.md,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    borderRadius: shapeRadius.input,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    ...typography.body,
+    color: semantic.text,
+    backgroundColor: semantic.surface
   },
   inputMulti: {
     minHeight: 96,
@@ -682,32 +691,31 @@ const styles = StyleSheet.create({
   chipRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: mobileSpacing.xs
+    gap: spacing.sm
   },
   chip: {
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: 8,
-    borderRadius: mobileRadius.pill,
-    borderWidth: 1,
-    borderColor: mobileColors.border,
-    backgroundColor: mobileColors.surfaceMuted
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
   chipOn: {
-    borderColor: mobileColors.accent,
-    backgroundColor: mobileColors.accentSoft
+    borderColor: semantic.accent,
+    backgroundColor: semantic.accent
   },
   chipSolo: {
     borderStyle: "dashed",
     opacity: 0.92
   },
   chipTx: {
-    ...mobileTypography.body,
-    fontSize: mobileFontSize.md,
-    color: mobileColors.textPrimary
+    ...typography.label,
+    color: semantic.text
   },
   chipTxOn: {
-    color: mobileColors.accent,
-    fontWeight: "600"
+    color: semantic.onAccent
   },
   chipTxSolo: {
     color: mobileColors.textSecondary
@@ -737,11 +745,9 @@ const styles = StyleSheet.create({
     marginTop: 4
   },
   totalReadonly: {
-    ...mobileTypography.body,
-    fontWeight: "700",
-    fontSize: mobileFontSize.xl,
-    color: mobileColors.textPrimary,
-    paddingVertical: mobileSpacing.sm
+    ...typography.amount,
+    color: semantic.text,
+    paddingVertical: spacing.sm
   },
   footerNote: {
     ...mobileTypography.meta,

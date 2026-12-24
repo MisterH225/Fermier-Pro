@@ -352,36 +352,28 @@ export function FarmGestationPanel({
             <View style={cheptelKpiGridStyles.grid}>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  icon="🤰"
-                  bg={mobileKpiPalette.gestation.bg}
-                  accent={mobileKpiPalette.gestation.accent}
+                  tone="rose"
                   label={t("gestationScreen.kpiActive")}
                   value={String(kpis?.activeGestations ?? 0)}
                 />
               </View>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  icon="⏰"
-                  bg={mobileKpiPalette.dueSoon.bg}
-                  accent={mobileKpiPalette.dueSoon.accent}
+                  tone="sky"
                   label={t("gestationScreen.kpiDue7")}
                   value={String(kpis?.birthsDueIn7Days ?? 0)}
                 />
               </View>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  icon="📅"
-                  bg={mobileKpiPalette.dueMonth.bg}
-                  accent={mobileKpiPalette.dueMonth.accent}
+                  tone="gold"
                   label={t("gestationScreen.kpiDueMonth")}
                   value={String(kpis?.birthsDueThisMonth ?? 0)}
                 />
               </View>
               <View style={cheptelKpiGridStyles.half}>
                 <CheptelStyleKpiCard
-                  icon="🐽"
-                  bg={mobileKpiPalette.available.bg}
-                  accent={mobileKpiPalette.available.accent}
+                  tone="green"
                   label={t("gestationScreen.kpiAvailable")}
                   value={String(kpis?.sowsAvailableForMating ?? 0)}
                 />
@@ -499,10 +491,10 @@ export function FarmGestationPanel({
                 </Text>
               <Text style={styles.planStatus}>
                 {s.availability === "now"
-                  ? `✅ ${t("gestationScreen.availableNow")}`
-                  : `⏳ ${t("gestationScreen.availableIn", {
+                  ? t("gestationScreen.availableNow")
+                  : t("gestationScreen.availableIn", {
                       days: s.availableInDays
-                    })}`}
+                    })}
               </Text>
               </View>
             </HighlightWrapper>
@@ -737,8 +729,7 @@ const styles = StyleSheet.create({
   upcomingCard: {
     backgroundColor: mobileColors.background,
     padding: mobileSpacing.md,
-    borderRadius: mobileRadius.lg,
-    ...mobileShadows.card
+    borderRadius: mobileRadius.lg
   },
   upcomingTitle: { fontWeight: "600" },
   upcomingMeta: { fontSize: mobileFontSize.sm, color: mobileColors.textSecondary, marginTop: 4 },
@@ -754,8 +745,7 @@ const styles = StyleSheet.create({
     backgroundColor: mobileColors.background,
     padding: mobileSpacing.md,
     borderRadius: mobileRadius.lg,
-    marginBottom: mobileSpacing.sm,
-    ...mobileShadows.card
+    marginBottom: mobileSpacing.sm
   },
   planTitle: { fontWeight: "600" },
   planMeta: { fontSize: mobileFontSize.sm, color: mobileColors.textSecondary, marginTop: 4 },

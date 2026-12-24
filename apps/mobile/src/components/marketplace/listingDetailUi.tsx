@@ -61,8 +61,7 @@ const detailStyles = StyleSheet.create({
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.lg,
     marginBottom: mobileSpacing.md,
-    marginHorizontal: mobileSpacing.lg,
-    ...mobileShadows.card
+    marginHorizontal: mobileSpacing.lg
   },
   sectionLabel: {
     ...mobileTypography.meta,

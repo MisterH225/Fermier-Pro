@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useLayoutEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -24,6 +25,7 @@ import { fetchVetDashboard, fetchVetProfileMe } from "../../lib/api";
 import { vetColors, vetRadius, vetShadow } from "../../theme/vetTheme";
 import { mobileSpacing, mobileTypography, mobileColors, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { iconSize } from "../../theme/tokens";
 
 export function VetAgendaScreen() {
   const { t, i18n } = useTranslation();
@@ -115,8 +117,17 @@ export function VetAgendaScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Pressable onPress={() => setListView((v) => !v)} style={{ paddingHorizontal: 12 }}>
-          <Text style={styles.toggle}>{listView ? "📅" : "📋"}</Text>
+        <Pressable
+          onPress={() => setListView((v) => !v)}
+          style={{ paddingHorizontal: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel={listView ? "Vue calendrier" : "Vue liste"}
+        >
+          <Ionicons
+            name={listView ? "calendar-outline" : "list-outline"}
+            size={iconSize.lg}
+            color={vetColors.primary}
+          />
         </Pressable>
       )
     });

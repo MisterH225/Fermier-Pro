@@ -50,7 +50,7 @@ export const buyerRadius = {
 
 /** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const buyerShadow = {
-  card: elevation.md,
+  card: elevation.none,
   floating: elevation.lg
 } as const;
 

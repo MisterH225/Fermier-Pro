@@ -18,6 +18,7 @@ import {
 } from "../../lib/api";
 import { mobileColors, mobileSpacing, mobileRadius, mobileFontSize } from "../../theme/mobileTheme";
 import { useOfflineMutation } from "../../hooks/useOfflineMutation";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type Props = {
   visible: boolean;
@@ -308,10 +309,15 @@ const styles = StyleSheet.create({
   checkRow: { flexDirection: "row", gap: 8, alignItems: "center" },
   checkLabel: { flex: 1, fontSize: mobileFontSize.md },
   btn: {
-    backgroundColor: mobileColors.accent,
-    padding: 14,
-    borderRadius: mobileRadius.md,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: semantic.accent
   },
-  btnText: { color: mobileColors.onAccent, fontWeight: "600" }
+  btnText: {
+    ...typography.section,
+    color: semantic.onAccent
+  }
 });

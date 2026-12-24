@@ -47,7 +47,7 @@ import {
   wasCrossRatingDismissed
 } from "../../lib/crossRatingPrompt";
 import { mobileSpacing, mobileFontSize, mobileStatusSurfaces } from "../../theme/mobileTheme";
-import { semantic } from "../../theme/tokens";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 import type { RootStackParamList } from "../../types/navigation";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MerchantOrderDetail">;
@@ -565,14 +565,15 @@ const styles = StyleSheet.create({
   },
   primaryBtnTx: { fontWeight: "800", fontSize: mobileFontSize.lg },
   secondaryBtn: {
-    paddingVertical: 14,
-    paddingHorizontal: mobileSpacing.lg,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1.5
   },
   secondaryBtnTx: {
-    fontWeight: "800",
-    fontSize: mobileFontSize.md
+    ...typography.section
   },
   btnDisabled: { opacity: 0.55 },
   acceptReturnBtn: {

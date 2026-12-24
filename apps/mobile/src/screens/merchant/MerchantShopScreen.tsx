@@ -16,6 +16,7 @@ import { formatApiError } from "../../lib/apiErrors";
 import { merchantColors, merchantRadius } from "../../theme/merchantTheme";
 import { mobileColors, mobileSpacing, mobileFontSize } from "../../theme/mobileTheme";
 import type { RootStackParamList } from "../../types/navigation";
+import { controlHeight, radius, semantic, spacing, typography } from "../../theme/tokens";
 
 type CreatedShop = { id: string; name: string };
 
@@ -92,11 +93,16 @@ const styles = StyleSheet.create({
     backgroundColor: mobileColors.background
   },
   btn: {
-    backgroundColor: merchantColors.primary,
-    padding: mobileSpacing.md,
-    borderRadius: merchantRadius.button,
-    alignItems: "center"
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: merchantColors.primary
   },
-  btnTx: { color: merchantColors.onPrimary, fontWeight: "700" },
+  btnTx: {
+    ...typography.section,
+    color: merchantColors.onPrimary
+  },
   err: { color: mobileColors.error }
 });

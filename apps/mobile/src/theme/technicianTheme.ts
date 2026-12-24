@@ -40,7 +40,7 @@ export const techRadius = {
 
 /** @deprecated Élévation partagée : utiliser `elevation` (theme/tokens). */
 export const techShadow = {
-  card: elevation.md,
+  card: elevation.none,
   floating: elevation.lg
 } as const;
 

@@ -86,6 +86,7 @@ import type { ListingDurationDays } from "../lib/marketplaceListingForm";
 import { formatListingWeightWithBasis } from "../lib/marketplaceListingForm";
 import type { RootStackParamList } from "../types/navigation";
 import { ScreenError, ScreenLoading } from "../components/kit";
+import { iconSize, semantic, spacing } from "../theme/tokens";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -546,9 +547,12 @@ export function MarketplaceListingDetailScreen({
         ) : askTotal != null ? (
           <Text style={styles.priceMain}>{formatMoney(askTotal, L.currency)}</Text>
         ) : null}
-        <Text style={styles.statsRow}>
-          👁 {views} · 💬 {consults}
-        </Text>
+        <View style={styles.statsLine}>
+          <Ionicons name="eye-outline" size={iconSize.sm} color={semantic.textMuted} />
+          <Text style={styles.statsRow}>{views}</Text>
+          <Ionicons name="chatbubble-outline" size={iconSize.sm} color={semantic.textMuted} />
+          <Text style={styles.statsRow}>{consults}</Text>
+        </View>
       </DetailCard>
       {L.status === "expired" && isSeller ? (
         <View style={styles.section}>
@@ -940,6 +944,11 @@ export function MarketplaceListingDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  statsLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs
+  },
   screen: {
     flex: 1,
     backgroundColor: mobileColors.canvas
@@ -977,8 +986,7 @@ const styles = StyleSheet.create({
     paddingBottom: mobileSpacing.md,
     backgroundColor: mobileColors.background,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: mobileColors.border,
-    ...mobileShadows.card
+    borderTopColor: mobileColors.border
   },
   sellerRow: {
     flexDirection: "row",

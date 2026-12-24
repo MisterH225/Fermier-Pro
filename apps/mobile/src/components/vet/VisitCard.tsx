@@ -104,7 +104,7 @@ export function VisitCard({
           </Text>
           {location ? (
             <Text style={styles.location} numberOfLines={1}>
-              📍 {location}
+              {location}
             </Text>
           ) : null}
           <View style={styles.actions}>
