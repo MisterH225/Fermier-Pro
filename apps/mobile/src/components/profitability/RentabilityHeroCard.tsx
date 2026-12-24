@@ -178,7 +178,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.lg,
-    ...mobileShadows.card,
     width: "100%"
   },
   cardLoading: {

@@ -88,6 +88,7 @@ import type { RootStackParamList } from "../types/navigation";
 import { mobileColors, mobileRadius, mobileShadows, mobileSpacing, mobileTypography, mobileKpiPalette, mobileStatusSurfaces, mobileFontSize } from "../theme/mobileTheme";
 import { getQueryErrorMessage, getUserFacingError } from "../lib/userFacingError";
 import { ScreenError } from "../components/kit";
+import { controlHeight, radius, semantic, spacing, typography } from "../theme/tokens";
 
 type Props = NativeStackScreenProps<RootStackParamList, "FarmFinance">;
 
@@ -1825,8 +1826,7 @@ const styles = StyleSheet.create({
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
+    borderColor: mobileColors.border
   },
   netLine: {
     ...mobileTypography.body,
@@ -1857,13 +1857,22 @@ const styles = StyleSheet.create({
   lineItem: { fontSize: mobileFontSize.md, color: mobileColors.textPrimary, marginBottom: 4 },
   rowBtns: { flexDirection: "row", gap: mobileSpacing.sm, flexWrap: "wrap" },
   chip: {
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: mobileSpacing.sm,
-    borderRadius: mobileRadius.pill,
-    backgroundColor: mobileColors.surfaceMuted
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface
   },
-  chipOn: { backgroundColor: mobileColors.accentSoft },
-  chipTx: { fontWeight: "700", color: mobileColors.textPrimary },
+  chipOn: {
+    backgroundColor: semantic.accentSoft,
+    borderColor: semantic.accent
+  },
+  chipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
   stackRow: { marginBottom: mobileSpacing.sm },
   stackLab: { fontSize: mobileFontSize.sm, marginBottom: 4, color: mobileColors.textPrimary },
   stackBar: {
@@ -1875,31 +1884,44 @@ const styles = StyleSheet.create({
   stackExp: { backgroundColor: mobileColors.error },
   stackRev: { backgroundColor: mobileColors.success },
   batchChip: {
-    paddingHorizontal: mobileSpacing.md,
-    paddingVertical: mobileSpacing.sm,
-    borderRadius: mobileRadius.pill,
-    backgroundColor: mobileColors.surfaceMuted,
-    marginRight: mobileSpacing.sm
+    minHeight: 40,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: semantic.border,
+    backgroundColor: semantic.surface,
+    marginRight: spacing.sm
   },
-  batchChipOn: { backgroundColor: mobileColors.accentSoft },
-  batchChipTx: { fontWeight: "600", color: mobileColors.textPrimary },
+  batchChipOn: {
+    backgroundColor: semantic.accentSoft,
+    borderColor: semantic.accent
+  },
+  batchChipTx: {
+    ...typography.label,
+    color: semantic.text
+  },
   marginBox: {
     marginTop: mobileSpacing.sm,
     padding: mobileSpacing.md,
     backgroundColor: mobileColors.background,
     borderRadius: mobileRadius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: mobileColors.border,
-    ...mobileShadows.card
+    borderColor: mobileColors.border
   },
   primaryBtn: {
-    backgroundColor: mobileColors.accent,
-    borderRadius: mobileRadius.md,
-    padding: mobileSpacing.md,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
-    marginTop: mobileSpacing.sm
+    justifyContent: "center",
+    backgroundColor: semantic.accent,
+    marginTop: spacing.sm
   },
-  primaryBtnTx: { color: mobileColors.onAccent, fontWeight: "800" },
+  primaryBtnTx: {
+    ...typography.section,
+    color: semantic.onAccent
+  },
   headerBtn: { marginRight: mobileSpacing.sm },
   headerBtnText: {
     color: mobileColors.accent,
@@ -1935,20 +1957,19 @@ const styles = StyleSheet.create({
     fontWeight: "800"
   },
   historicalBtn: {
-    marginTop: mobileSpacing.sm,
-    alignSelf: "stretch",
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: mobileSpacing.sm,
-    paddingHorizontal: mobileSpacing.md,
-    borderRadius: mobileRadius.pill,
-    borderWidth: 1,
-    borderColor: mobileColors.accent,
-    backgroundColor: mobileColors.background
+    borderWidth: 1.5,
+    borderColor: semantic.accent,
+    backgroundColor: semantic.surface,
+    marginTop: spacing.sm,
+    alignSelf: "stretch"
   },
   historicalBtnText: {
-    color: mobileColors.accent,
-    fontWeight: "700",
-    fontSize: mobileFontSize.md
+    ...typography.section,
+    color: semantic.accent
   }
 });

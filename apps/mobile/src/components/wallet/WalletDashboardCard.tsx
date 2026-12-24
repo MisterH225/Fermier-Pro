@@ -231,13 +231,12 @@ const styles = StyleSheet.create({
   },
   balanceCard: {
     backgroundColor: CARD_BG,
-    borderRadius: mobileRadius.xl,
+    borderRadius: mobileRadius.lg,
     paddingTop: mobileSpacing.sm,
     paddingHorizontal: mobileSpacing.md,
     paddingBottom: mobileSpacing.md,
     alignItems: "center",
-    position: "relative",
-    ...mobileShadows.card
+    position: "relative"
   },
   eyeBtn: {
     position: "absolute",

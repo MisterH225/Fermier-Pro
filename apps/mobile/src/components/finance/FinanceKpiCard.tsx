@@ -1,8 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { SmartChart } from "../charts";
-import { mobileColors, mobileRadius, mobileSpacing, mobileTypography, mobileKpiPalette } from "../../theme/mobileTheme";
-import { producerColors } from "../../theme/producerTheme";
-import { semantic } from "../../theme/tokens";
+import { mobileRadius, mobileSpacing } from "../../theme/mobileTheme";
+import { kpiTones, semantic, typography, type KpiTone } from "../../theme/tokens";
 
 /** Palettes pastel (réf. dashboard bien-être : orange, bleu, jaune, vert). */
 export type FinanceKpiPastelVariant = "orange" | "blue" | "yellow" | "green";
@@ -15,34 +14,12 @@ export type FinanceKpiVariant =
   | "expense"
   | "margin";
 
-const PASTEL: Record<
-  FinanceKpiPastelVariant,
-  { bg: string; accent: string; title: string; value: string }
-> = {
-  orange: {
-    bg: semantic.status.warning.subtle,
-    accent: mobileKpiPalette.gestation.accent,
-    title: mobileColors.textSecondary,
-    value: mobileColors.textPrimary
-  },
-  blue: {
-    bg: semantic.status.info.subtle,
-    accent: producerColors.chartBlue,
-    title: mobileColors.textSecondary,
-    value: mobileColors.textPrimary
-  },
-  yellow: {
-    bg: semantic.status.warning.subtle,
-    accent: producerColors.chartYellow,
-    title: mobileColors.textSecondary,
-    value: mobileColors.textPrimary
-  },
-  green: {
-    bg: producerColors.successMintBg,
-    accent: producerColors.chartGreen,
-    title: mobileColors.textSecondary,
-    value: mobileColors.textPrimary
-  }
+/** Chaque variante prend un des tons harmonisés des tuiles chiffre clé (`kpiTones`). */
+const TONE: Record<FinanceKpiPastelVariant, KpiTone> = {
+  orange: "teal",
+  blue: "sky",
+  yellow: "gold",
+  green: "green"
 };
 
 function resolvePastelVariant(variant: FinanceKpiVariant): FinanceKpiPastelVariant {
@@ -76,6 +53,7 @@ type Props = {
   value: string;
   deltaText?: string | null;
   sparklineValues?: number[];
+  /** @deprecated Le mini-graphe prend le ton de la variante ; gardé pour les appels existants. */
   sparklineColor?: string;
   variant: FinanceKpiVariant;
 };
@@ -85,24 +63,22 @@ export function FinanceKpiCard({
   value,
   deltaText,
   sparklineValues,
-  sparklineColor,
   variant
 }: Props) {
-  const pastel = resolvePastelVariant(variant);
-  const theme = PASTEL[pastel];
+  const tone = kpiTones[TONE[resolvePastelVariant(variant)]];
   const sparkH = 44;
-  const lineCol = sparklineColor ?? theme.accent;
+  const lineCol = tone.mark;
   const showSpark = Boolean(sparklineValues && sparklineValues.length > 1);
 
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.bg, minHeight: CARD_MIN_HEIGHT }
+        { backgroundColor: tone.surface, borderColor: tone.border, minHeight: CARD_MIN_HEIGHT }
       ]}
     >
       <Text
-        style={[styles.title, { color: theme.title }]}
+        style={styles.title}
         numberOfLines={2}
         ellipsizeMode="tail"
       >
@@ -113,7 +89,7 @@ export function FinanceKpiCard({
           style={[
             styles.value,
             {
-              color: theme.value,
+              color: tone.value,
               fontSize: valueFontSize(value)
             }
           ]}
@@ -128,7 +104,7 @@ export function FinanceKpiCard({
       <View style={styles.deltaSlot}>
         {deltaText ? (
           <Text
-            style={[styles.delta, { color: theme.title }]}
+            style={styles.delta}
             numberOfLines={1}
             ellipsizeMode="tail"
           >
@@ -170,12 +146,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderRadius: mobileRadius.lg,
     padding: mobileSpacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "transparent"
+    borderWidth: 1
   },
   title: {
-    ...mobileTypography.meta,
-    fontWeight: "600",
+    ...typography.label,
+    color: semantic.textMuted,
     flexShrink: 1
   },
   valueWrap: {
@@ -185,7 +160,7 @@ const styles = StyleSheet.create({
     marginTop: mobileSpacing.sm
   },
   value: {
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: -0.3,
     flexShrink: 1
   },
@@ -195,8 +170,8 @@ const styles = StyleSheet.create({
     justifyContent: "center"
   },
   delta: {
-    ...mobileTypography.meta,
-    fontWeight: "600"
+    ...typography.caption,
+    color: semantic.textMuted
   },
   sparkSlot: {
     minHeight: SPARK_SLOT_HEIGHT,
