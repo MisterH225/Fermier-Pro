@@ -162,3 +162,30 @@ UPDATE_SPACING_BASELINE=1 npx jest src/theme/__tests__/designTokensGuard.test.ts
 
 Ne jamais régénérer la baseline pour faire passer une **hausse** : utiliser
 `spacing.*`.
+
+## Kit de composants (`components/kit`)
+
+Une pièce par besoin, partagée par les cinq profils ; seul l'accent du profil
+actif change (`useKitAccent`). Les écrans migrent vers le kit écran par écran ;
+les anciens `PrimaryButton`, `Card`, `SurfaceCard`, `StatusBadge`,
+`EmptyStateCard` seront ensuite branchés dessus.
+
+| Besoin | Composant | Règle |
+|--------|-----------|-------|
+| Action | `Button` | 4 variantes (`primary`, `secondary`, `danger`, `text`), 52 px, pilule. Un seul `primary` par écran. |
+| Action en en-tête | `IconButton` | Rond 44 px, `label` obligatoire. |
+| Bloc | `Card` | Blanc, rayon 16, bordure fine, sans ombre. |
+| Saisie | `TextField` | Libellé au-dessus, 52 px, `suffix` pour l'unité, erreur sous le champ. |
+| Choix > 5 options | `SelectField` | Ouvre une feuille en bas d'écran. |
+| Choix 2 à 5 options | `ChipGroup` / `Chip` | Sélection = accent plein. |
+| Statut | `Badge` | Fond pastel, jamais plein. |
+| Message dans l'écran | `Note` | Info, réussite, avertissement, erreur avec « Réessayer ». |
+| Liste | `ListRow` | 64 px, tuile d'icône 40, une valeur à droite. |
+| Chiffre clé | `KpiTile` | Libellé, valeur, tendance. |
+| Rien à afficher | `EmptyState` | Dit quoi faire et propose le bouton. |
+| Chargement | `Skeleton`, `SkeletonList` | La roue reste dans les boutons. |
+| En-tête | `ScreenHeader` | `root` (titre 22 à gauche) ou `detail` (retour, titre 17 centré). |
+| Action principale | `ActionBar` | Fixe en bas, au-dessus de la zone de geste. |
+| Confirmation courte | `ToastProvider` / `useToast` | 2,5 s ; pas pour les erreurs. |
+
+`Alert.alert` ne sert plus qu'à confirmer une action destructrice.
