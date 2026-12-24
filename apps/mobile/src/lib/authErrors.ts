@@ -5,7 +5,7 @@ import {
 import { formatApiError } from "./apiErrors";
 
 const SMS_UNAVAILABLE =
-  "Impossible d’envoyer le SMS pour le moment. Vérifie ton numéro (+225…) puis réessaie dans une minute. " +
+  "Impossible d’envoyer le SMS pour le moment. Vérifiez votre numéro (+225…) puis réessayez dans une minute. " +
   "Si le problème persiste, le service SMS (Yellika) doit être vérifié côté serveur.";
 
 function looksLikeFetchResponseJson(raw: string): boolean {
@@ -44,7 +44,7 @@ function friendlySmsProviderMessage(message: string): string {
     m.includes("credit") ||
     m.includes("solde")
   ) {
-    return "Crédit SMS épuisé sur le compte Yellika. Réessaie plus tard ou contacte le support.";
+    return "Crédit SMS épuisé sur le compte Yellika. Réessayez plus tard ou contactez le support.";
   }
   if (m.includes("signature webhook")) {
     return "Configuration SMS invalide (secret hook Supabase). Contacte le support Fermier Pro.";

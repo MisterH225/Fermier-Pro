@@ -162,7 +162,7 @@ export function FarmMembersScreen({ route, navigation }: Props) {
                     Alert.alert(
                       canLeaveSelf ? "Quitter cette ferme ?" : "Retirer ce membre ?",
                       canLeaveSelf
-                        ? "Tu perdras l’accès à cette exploitation."
+                        ? "Vous perdrez l’accès à cette exploitation."
                         : "Le membre ne pourra plus accéder à la ferme.",
                       [
                         { text: "Annuler", style: "cancel" },

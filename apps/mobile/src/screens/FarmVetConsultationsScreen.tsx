@@ -163,7 +163,7 @@ export function FarmVetConsultationsScreen({ route, navigation }: Props) {
             <Text style={styles.emptyTitle}>Aucune consultation</Text>
             <Text style={styles.emptySub}>
               {filter === "all"
-                ? "Crée un dossier pour suivre un cas avec ton vétérinaire (pièces jointes via lien après dépôt sur le stockage)."
+                ? "Créez un dossier pour suivre un cas avec votre vétérinaire (pièces jointes via lien après dépôt sur le stockage)."
                 : "Aucun dossier pour ce filtre — essaie « Toutes » ou un autre statut."}
             </Text>
           </View>

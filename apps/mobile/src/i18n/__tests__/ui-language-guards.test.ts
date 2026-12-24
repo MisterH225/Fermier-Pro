@@ -87,6 +87,15 @@ describe("ui language guards (fr / en)", () => {
     expect(hits).toEqual([]);
   });
 
+  it("addresses the user with « vous », never « tu » (FR)", () => {
+    const informal =
+      /(?<![\p{L}\d_])(tu|toi|ton|ta|tes|tien|tienne)(?![\p{L}\d_])/iu;
+    const hits = frStrings
+      .filter(({ value }) => informal.test(stripInterpolation(value)))
+      .map(({ key, value }) => `${key}: ${value}`);
+    expect(hits).toEqual([]);
+  });
+
   it("rejects technical setup terms in user-facing copy", () => {
     const hits: string[] = [];
     for (const { key, value } of [...frStrings, ...enStrings]) {
